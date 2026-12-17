@@ -1,0 +1,1551 @@
+\documentclass[11pt]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[unicode,hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\kk}{\kappa}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\XX}{\mathcal X}
+\newcommand{\MM}{\mathcal M}
+\newcommand{\WW}{\mathcal W}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\id}{\mathrm{Id}}
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\Lie}{\operatorname{Lie}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\size}[1]{\left\lVert#1\right\rVert}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\e}{\mathrm e}
+\newcommand{\dif}{\,\mathrm d}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\rr}{\mathcal R}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\ve}{\boldsymbol v}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\scal}{\lambda}
+\newcommand{\rot}{\mathcal K}
+\newcommand{\Ht}{\mathcal H}
+\newcommand{\pulse}{\mathcal B}
+\newcommand{\of}{\mathsf A}
+\newcommand{\mult}{\mathfrak m}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\cl}{\mathrm{cl}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\av}{\mathfrak a}
+\newcommand{\snorm}[1]{\left(\sum_{b'\in\Z^r}\big\|#1\big\|_2^2\right)^{1/2}}
+\newcommand{\asnorm}[1]{\left(\sum_{a\in\Z^r}\big\|#1\big\|_2^2\right)^{1/2}}
+\numberwithin{equation}{section}
+\hypersetup{pdftitle={A finite lattice walk with a stationary density on complete real flags}}
+\title{A finite lattice walk with a stationary density\\ on complete real flags}
+\author{Generated with OpenAI Codex}
+\date{December 2026}
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\relax\fi
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\relax\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\hypersetup{pdfauthor={Generated with OpenAI Codex},
+  pdfcreator={LaTeX},
+  pdfproducer={pdfTeX},
+  pdfstartpage={},
+  pdfstartview={}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct a finitely supported symmetric probability on a cocompact lattice
+of $\SL_7(\R)$ whose support generates the lattice as a semigroup and whose
+stationary probability on complete unoriented flags has a square-integrable
+density. The step weights come from a broad shell in singular-value coordinates.
+The proof controls the densities of all iterates of rotation probability.
+It separates a scalar term with a Gaussian Fourier bound, then uses
+commuting root groups to distinguish contributions with different triangular
+displacements. The square-summed bound decays as $(1+n)^{-(d-1)/4}$ for
+the terms that require summation over lengths. The example gives a negative
+answer to the universal lattice question.
+\end{abstract}
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\small\raggedright
+\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}
+\hyphenpenalty=10000\relax
+\hrule height 0.35pt\relax\vskip 6pt
+Project initiated and shared by Ron Duvdevani. I selected the question and directed the AI workflow. Codex generated the mathematical argument, manuscript and Lean code. I claim no personal mathematical credit or priority for these arguments. I do not claim to understand or to have independently verified every step. I am sharing this draft for independent scrutiny.
+\par\smallskip
+\mbox{\textbf{Lean coverage}\enspace\textit{Partial formalization}.}
+\texttt{\detokenize{KLP.Shell.exists_regular_walk}} gives a generating shell in dimension seven for a different arithmetic lattice and shell center. \texttt{\detokenize{KLP.Telescope.packets}} gives a conditional estimate. \texttt{\detokenize{KLP.Endpoint.negative_of_orbit_integral_sq}} deduces nonsingularity under a uniform square bound. The main result is not proved in Lean. The bound for an actual walk and the full stated range of lattices remain in the written proof.
+\par\vskip 6pt\hrule height 0.35pt\relax
+\end{minipage}\par\medskip
+
+\section{Question, construction and proof strategy}
+
+Let $G=\SL_d(\R)$ and let $\Gamma$ be a discrete subgroup with a finite
+invariant volume on $G/\Gamma$. The question is whether every finite-support
+probability $\mu$ generating $\Gamma$ by positive words, for every $d\ge3$,
+has the following property. Every Borel probability $\nu$ on the full flag
+space $\XX$ satisfying
+\[
+ \nu(E)=\sum_{g\in\Gamma}\mu(g)\nu(\{x:gx\in E\})\qquad(E\text{ Borel})
+\]
+is carried by a Borel set of zero rotation probability. The following theorem
+provides counterexamples.
+
+\begin{theorem}\label{thm:main}
+Let $d\ge 7$ and let $\Gamma$ be a torsion-free cocompact lattice of
+$G=\SL_d(\R)$. There is a finitely supported symmetric probability on $\Gamma$
+generating it as a semigroup for which a stationary probability on complete
+unoriented real flags has an $L^2$ density relative to the rotation-invariant
+smooth probability.
+\end{theorem}
+
+We construct a lattice in Appendix~\ref{app:lattice}. Thus a single value
+$d=7$ suffices throughout. We make no assertion for the remaining dimensions
+or for the full range of discrete subgroups.
+
+\paragraph{Relation to earlier work.}
+Kaimanovich and Le Prince~\cite{KLP} constructed singular walks by
+choosing the probability. The question here, a lattice case of
+\cite[Conjecture 1.1]{KZ}, quantifies over all finite generating laws.
+The higher-rank results of Kim and Zimmer~\cite[Theorem 1.2]{KZ}
+and Lee, Tiozzo and van Limbeek~\cite[Theorems 1.2 and 3.1]{LTV}
+use infinite covolume. Our proof uses a compact quotient essentially.
+The construction of Benoist and Quint~\cite[Theorem 1.2]{BQ} gives
+finite laws with regular stationary densities for topologically dense
+subgroups. The rank-one result in \cite[Theorem 1.1]{Benard} concerns the
+projective line. Here the number of independent displacement coordinates
+enters a convergent series.
+
+\paragraph{Flags and Haar measure.}
+Let $K=\SO(d)$, let $N$ be the upper unitriangular group, let $P$ be the
+upper triangular subgroup with positive diagonal, and let $\MM$ be the finite
+group of diagonal signs in $K$. Write $B=\MM P$ for the full upper triangular
+subgroup of $G$. The first $i$ columns of $g$ span the $i$-plane of its
+flag for $1\le i<d$. The columns give nested subspaces without orientations.
+The stabilizer of the standard chain is exactly $B$, since preservation of
+each initial coordinate space is upper triangularity. One can choose an
+orthonormal frame adapted to any chain, adjusting the last sign for determinant
+one. The remaining freedom is right multiplication by $\MM$.
+Gram--Schmidt with positive diagonal gives the smooth factorization $G=KP$,
+with unique factors. In particular the continuous bijections
+\[
+ K/\MM\longrightarrow G/B\longrightarrow
+ \{(V_i)_{i=1}^{d-1}: V_1\subset\cdots\subset V_{d-1},\ \dim V_i=i\}
+\]
+are homeomorphisms by compactness and Hausdorffness, with the last space
+viewed inside the product of Grassmannians. We use this Borel structure.
+The action $g\cdot k=\pr_K(gk)$ on $K$ descends to the natural left action
+on $\XX=K/\MM$ because $\MM$ normalizes $P$. Haar probability $dk$ on
+$K$ projects to a probability $m$ of smooth positive density, since the
+projection to $K/\MM$ is a finite smooth covering. Averaging continuous
+functions over $K$ shows uniqueness among rotation-invariant probabilities.
+We use as a metric the sum of projective sine distances of the unit
+exterior vectors representing the subspaces. This is equivalent up to
+constant factors to a smooth Riemannian distance by the smooth embedding
+and compactness. Ball volumes of small radius $h$ are comparable to
+$h^{\dim\XX}$.
+
+Put $r=d-1$. For $t\in\R^r$ set $t_0=t_d=0$, $h_i(t)=t_i-t_{i-1}$, and write
+\[
+ a_t=\diag(\e^{h_1(t)},\ldots,\e^{h_d(t)}),\qquad
+ \alpha_{ij}(t)=h_i(t)-h_j(t),\qquad
+ \delta(t)=2\sum_{i=1}^r t_i.
+\]
+Thus $\delta$ is the logarithm of the determinant of conjugation by $a_t$ on $N$.
+For $g\in G$ write $\kk_i(g)=\log\|\wedge^i g\|$ and
+$\sigma_i(g,k)=\log\|(\wedge^i(gk))(e_1\wedge\cdots\wedge e_i)\|$.
+These are fundamental-weight coordinates. In particular
+\[
+ g=k_f a_{\kk(g)} k_b^{-1},\qquad
+ g k'=k a_t n,\qquad
+ t=t_g(k)=-\sigma(g^{-1},k)=\sigma(g,k')\le\kk(g),
+\]
+with the inequality coordinatewise. Here $k_f,k_b,k,k'\in K$, $n\in N$ and
+$k=g\cdot k'$. Specifying either $k$ or $k'$ determines the other uniquely.
+The singular frames $k_f,k_b$ are determined up to signs for regular $\kk(g)$.
+Write $s(t)=\min_i\alpha_{i,i+1}(t)$ and
+$d_g(k)=\delta(\kk(g)-t_g(k))\ge0$. We use the same symbol $t_p$ for the
+diagonal coordinate of $p\in P$ when no argument is supplied.
+The Haar normalizations are
+\[
+ dg=dk\,dp,\qquad dp=dn\,dt\quad(p=n a_t),\qquad
+ dp=\e^{\delta(t)}dt\,dn\quad(p=a_t n).
+\]
+Here $dn$ is Lebesgue measure on the strict upper entries. Left and
+right translations of $N$ have triangular Jacobian one. In the coordinates
+$n a_t$, right translations in $P$ preserve $dn\,dt$ and left multiplication
+by $p_0$ scales it by $\exp(\delta(t_{p_0}))$. The group $G$ is unimodular,
+as conjugation has determinant one on its Lie algebra (first take all
+matrices, then split off scalar matrices). Thus Haar measure in $KP$
+coordinates is, up to a constant, the indicated product by left $K$ and
+right $P$ invariance. Comparing volumes after left multiplication by $g$ gives
+\[
+ d(g\cdot k')=\e^{-\delta(\sigma(g,k'))}dk',\qquad
+ J_g(k)=\e^{\delta(t_g(k))},\qquad J_g(k)\,dk=dk'.
+\]
+In particular $J_g$ is the density of the forward pushforward of $dk$.
+
+\paragraph{One finite law.}
+Fix $b=b_R$ in the positive chamber with first and last simple gaps $R$ and all
+other gaps $R/10$. Use the width $L=c_0 R$ with $c_0>0$ sufficiently small and fixed.
+Choose a nonnegative smooth compactly supported $w$ on $\R^r$, positive in a neighborhood
+of zero and invariant by reversing coordinates. Define
+\begin{equation}\label{eq:step}
+ \psi(g)=L^{-r}\e^{-\delta(\kk(g))} w((\kk(g)-b)/L),\qquad
+ M_0=\sum_{g\in\Gamma}\psi(g),\qquad \mu(g)=\psi(g)/M_0.
+\end{equation}
+We take $R$ sufficiently large once all constants are fixed.
+All estimates denoted by $\lesssim$ have constants independent of $R$ and the
+number of steps, though they may depend on fixed ratios, charts and derivative orders.
+The letters $C,c$ may denote different positive constants at different occurrences.
+All Euclidean norms in a fixed finite-dimensional space may be interchanged up to constants.
+
+The support is finite since bounded singular values and their reciprocals
+give a compact set and $\Gamma$ is discrete. The step is symmetric by
+reversal of the fundamental coordinates under inversion.
+The singular-value change of variables has a constant times
+$\prod_{i<j}\sinh(\alpha_{ij}(t))$ as Jacobian on the positive chamber.
+Indeed, after left translation to the identity the two infinitesimal rotations
+for each $i<j$ contribute the off-diagonal vectors
+$(\e^{-\alpha_{ij}},-\e^{\alpha_{ij}})$ and $(-1,1)$, with determinant
+of modulus $2\sinh\alpha_{ij}$. The diagonal directions have constant
+Jacobian, the sign multiplicity is fixed, and the repeated singular-value
+locus has measure zero by the nonzero discriminant polynomial in matrix
+charts.
+
+Consequently $\int_G\psi$ is bounded above and below independently of $R$,
+as is $M_0$. For the latter assertion choose bounded Borel representatives
+for $\Gamma\backslash G$ by disjointifying a finite covering by precompact
+local sections. Each translate has the same positive volume. Right
+multiplication by this bounded set changes $\kk$ by $O(1)$ in all exterior
+powers by submultiplicativity in both directions. All translates based in
+the support lie in a slightly enlarged shell. Conversely the translates
+based in a prescribed open subregion of $\{w>0\}$, in scaled coordinates,
+cover the shell corresponding to any smaller closed ball in that subregion
+for large $R$. One may restrict to a compact subregion on which $w$ has
+a positive lower bound. On these translates the exponential weights are
+comparable to their values at the lattice point. In the chamber the Haar
+Jacobian is comparable to $\exp(\delta(t))$ throughout these regions.
+This also proves that each such fixed open subregion has $\mu$-mass bounded
+below.
+
+Cocompactness gives $g\in\Gamma$ with $\kk(g)=b+O(1)$ by writing $a_b=gc$
+for $c$ in the compact closure of the representative set.
+If $S_0$ is a fixed finite symmetric generating set of $\Gamma$, then $g$,
+$g^{-1}$ and every $gs$ for $s\in S_0$ belong to the support for large $R$.
+The words $g^{-1}(gs)$ supply $S_0$, and $g^{-1}g$ supplies the identity.
+This proves semigroup generation. Finite generation follows by following
+paths in the connected group through overlapping translates of a relatively
+compact open set covering the quotient. The possible relative translations
+at overlaps form a finite set by discreteness.
+
+For a tilt $\theta\in\C^r$ put
+\[
+ \LL_\theta f(k)=\sum_g\mu(g)J_g(k)
+ \e^{i\theta\cdot t_g(k)/L} f(g^{-1}\cdot k),\qquad \LL=\LL_0 .
+\]
+The equality $t_{g h}(k)=t_g(k)+t_h(g^{-1}\cdot k)$ follows by multiplying
+the two triangular coordinates. Thus $\LL_\theta^m$ uses the same formula
+with $\mu^{*m}$.
+
+\paragraph{Road map.}
+Our objective is $\sup_n\|\LL^n\one\|_2<\infty$. The proof estimates the
+pieces of $\LL^n\one$ at different displacements $t_g/L$ in the square
+sum of their $L^2$ norms. The inductive bound is a constant times
+\[
+ d_n=(1+n)^{-r/4}.
+\]
+There are two distinct reasons for this power. The scalar characteristic
+function decays like $\exp(-cn|\theta|^2)$ near zero, giving this $L^2$
+bound. For the remaining terms the induction itself provides the power,
+once displacements are separated in orthogonal frequency regions. The
+small factor needed to close the induction comes from averaging a
+mean-zero vector over a broad region in the diagonal group.
+
+We lift to $Z=\Gamma\backslash G$ to use the right action. First track a
+single negative root $X=E_{21}$. The frequencies that return below an
+expanding cutoff are estimated at their first return. After this separation
+the part staying high can be written as a long unrestricted product
+applied to a short terminal factor, up to small return terms. For each
+$i>2$, the relation $[E_{2i},E_{i1}]=X$ transfers the high-frequency
+information to $E_{i1}$. Moving a frequency test through the long product
+requires an estimate on the right singular flag under squared group
+weights. Symmetry of the law supplies this from the forward angular estimate.
+Finally the $r$ commuting groups $E_{i1}$, $2\le i\le d$, give independent
+logarithmic frequency coordinates. We use $r>4$ in the summability of $d_n$.
+
+For clarity, the small constants may be fixed in the following order. First take
+the threshold coefficient $\beta$ in Proposition~\ref{prop:exc} small against
+the single-step spectral gain. Then choose its kernel tail tolerance $\epsilon$
+and the fractional order $\gamma$, in that order. Next choose the tolerance
+$\eta$ of Proposition~\ref{prop:chart} small against $\beta$, and its defect
+tolerance $\epsilon'$ small against $\eta$. Choose the width ratio $c_0$ small
+enough for all these fixed margins. The long-prefix ratio in Proposition~\ref{prop:chart}
+is chosen after the smoothness cost of the short factor. The powers in the frequency tails and
+all fixed constants can be chosen before sending $R$ to infinity. In particular
+constants depending on $c_0$ never have to be uniform as $c_0$ tends to zero.
+
+\section{Weights in a displacement bin}\label{sec:bins}
+
+For $a\in\Z^r$, put $Q_a=L(a+[0,1)^r)$. For any finitely supported probability $p$ on $\Gamma$ set
+\[
+ H_{p,a}(k)=\sum_{t_g(k)\in Q_a}p(g)J_g(k).
+\]
+Subscripts $m$ in place of $p$ will mean $p=\mu^{*m}$. These angular
+densities descend to $\XX$.
+
+\begin{lemma}\label{lem:multiple}
+For $1/2<c<1$, uniformly over $k\in K$, $a\in\Z^r$ and $L\ge1$, we have
+\[
+ \sum_{g\in\Gamma:\ t_g(k)\in Q_a}\e^{-c d_g(k)}\lesssim L^r .
+\]
+Consequently, for terminal data $F_g$ on $K$,
+\begin{align*}
+ &\left\|\sum_{t_g(k)\in Q_a}p(g)J_g(k) F_g(g^{-1}\cdot k)\right\|_2^2\\
+ &\quad\lesssim L^r\sum_g p(g)^2\e^{\delta(\kk(g))}
+ \int_{\sigma(g,k')\in Q_a}\e^{-(1-c)\delta(\kk(g)-\sigma(g,k'))}|F_g(k')|^2 dk'.
+\end{align*}
+\end{lemma}
+\begin{proof}
+Replace the lattice points by disjoint translates $gV$ for a fixed open identity
+neighborhood $V$. Both $t_g(k)$ and $\kk(g)$ change by a bounded amount.
+For fixed $k$ the coordinates $g=k a_t n (k')^{-1}$ have Haar measure $dt\,dn\,dk'$,
+as seen by applying the preceding formula to $g^{-1}k=k'n^{-1}a_{-t}$.
+Let $\Delta_i(n)$ be the norm of the wedge of the first $i$ rows. Then
+$\kk_i(g)-t_i\ge\log\Delta_i(n)$ by that row of the exterior power.
+Also $\log(1+\|n\|+\|n^{-1}\|)\le C(1+d_g(k))$, since $n_{ij}$ for $j>i$
+is the minor on the first $i$ rows and columns $1,\ldots,i-1,j$.
+
+To check integrability of $\prod_i\Delta_i(n)^{-2c}$, write
+$n=\left(\begin{smallmatrix}n_0&x\\0&1\end{smallmatrix}\right)$.
+Take the lower triangular Cholesky factor $C_0$ of $n_0 n_0^t$ and put $x=C_0 y$.
+This has Jacobian one. The determinant lemma applied to the first $i$ rows gives
+\[
+ \Delta_i(n)^2=\Delta_i(n_0)^2\left(1+\sum_{j\le i} y_j^2\right).
+\]
+For $i=d-1$ take $\Delta_i(n_0)=1$. The integral in $y$ is bounded by that
+of $\prod_i(1+y_i^2)^{-c}$. Induction proves the first assertion. The second is
+weighted Cauchy--Schwarz followed by $k=g\cdot k'$.
+\end{proof}
+
+\begin{lemma}\label{lem:gain}
+Write $p=q*\mu$. Set
+\[
+ \mathfrak H_p(k)=\left(\sum_a H_{p,a}(k)^2\right)^{1/2},\qquad
+ B_p=\sum_g p(g)^2\e^{\delta(\kk(g))}.
+\]
+Then
+\[
+ B_p\lesssim L^{-r}\int_K\mathfrak H_p(k)\,\mathfrak H_q(k)\,dk .
+\]
+If the left sum is restricted to $s(\kk(g))\ge s_0>0$ and $k_f\MM$ in a
+Borel set $E\subset\XX$, one may restrict the right integral to the
+$C\e^{-s_0}$ neighborhood of $E$.
+\end{lemma}
+\begin{proof}
+For each $g$ there is a set of $k'$ of measure bounded below on which
+$0\le\kk(g)-\sigma(g,k')\le C$ coordinatewise. Take the leading principal
+minors of $k_b^{-1}k'$ bounded away from zero. In each exterior power, all
+other components of the image relative to the top one are $O(\e^{-s_0})$
+under the gap condition. Thus $k=g\cdot k'$ is as close as asserted to
+the singular flag, using the product of exterior projective metrics.
+
+For $g=h s'$ with $s'$ in the step support put
+$d=\kk(s')-t_{s'}(h^{-1}\cdot k)\ge0$.
+The cocycle identity and the step envelope give
+\[
+ p(g)\e^{\delta(\kk(g))}\lesssim L^{-r}
+ \sum_{h s'=g} q(h) J_h(k) \e^{-\delta(d)} .
+\]
+Here the sum is restricted to allowed steps. Suppose $\kk(g)\in Q_a$
+and let $a_0$ be a nearest integer vector to $b/L$.
+Since $t_h(k)=t_g(k)-\kk(s')+d$, its bin $a'$ satisfies
+$|a'-(a-a_0)|\le C+C|d|/L$.
+For fixed $g,h$ there is at most one $s'$, so the sum on the right is
+bounded by $C\sum_{a'}\e^{-c|a'-(a-a_0)|} H_{q,a'}(k)$.
+Multiply by $p(g)J_g(k)$ and integrate over the image of the chosen set of
+$k'$. On the left the change of variables cancels $J_g$ and the input
+set has measure bounded below. On the right, summing over $g$ in the
+Cartan bin costs $\sum_{|a''-a|\le C} H_{p,a''}(k)$ for the multiplier.
+Sum in $a$ and use Cauchy--Schwarz at each offset, then sum the exponential
+weights. The restriction to the enlarged set in the localized case follows
+from the same choice of inputs.
+\end{proof}
+
+\begin{lemma}\label{lem:angles}
+There are constants $C,c>0$ independent of $R$ such that
+\[
+ \|\LL\one\|_\infty\le C,\qquad
+ \sum_{s(\kk(g))<cRm}\mu^{*m}(g)^2\e^{\delta(\kk(g))}\le C^m\e^{-c Rm}
+ \quad (m\ge1).
+\]
+The primal operator $\mathcal P_0f(k)=\sum_g\mu(g)f(g\cdot k)$ on $\XX$
+contracts a fixed positive H\"older seminorm by $\e^{-cR}$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:multiple} and $\mu(g)J_g(k)\lesssim L^{-r}\e^{-d_g(k)}$
+give the first bound by summing the exponentially penalized distances of the bins
+from $b/L$. By symmetry and the positive-measure sets in Lemma~\ref{lem:gain},
+the right singular flags of the steps give any set at most $C$ times the Haar
+volume of its $C\e^{-cR}$ enlargement. In this use of inversion the forward frame
+of $g^{-1}$ is $k_b w_0$ with $w_0$ a signed reversal permutation in $K$.
+The associated flag map $(V_i)\mapsto(V_{d-i}^{\perp})$ is a Haar-preserving
+isometry for the product of the exterior projective metrics.
+
+For each fixed input flag, the probabilities that one of the leading minors of the
+relative orthogonal frame is below $x$ in modulus are therefore $O(x^c+\e^{-cR})$.
+For Haar measure the power bound follows by orthonormalizing independent Gaussian
+columns. The relevant absolute minor is the absolute determinant of the top
+square block divided by the norm of the full wedge. The latter has all positive
+moments and the determinant has a finite negative moment by successive
+Gram--Schmidt lengths. The enlargement is harmless because the absolute
+coordinates are Lipschitz on flags. In particular
+$\delta(\kk(g)-\sigma(g,k'))$ has a uniformly bounded small exponential moment,
+using also its deterministic $O(R)$ bound.
+
+Outside the exceptional minor sets with $x=\e^{-c'R}$ for two input flags, each
+projective exterior-power action contracts their distance by $C\e^{-c''R}$
+for small fixed $c'>0$. Indeed the ratio of the second singular value to the
+first is exponentially small, and each of the two image norms is at least
+$x$ times the top singular value. Apply this to the wedge of the two input
+unit vectors in that exterior power. On the exceptional set the Lipschitz cost
+is at most $\e^{CR}$. A sufficiently small power of the distance thus contracts in
+expectation as claimed.
+
+Additivity of $\sigma$ gives a bound $C^m$ on the exponential moment of the sum
+of the nonnegative one-step defects by conditioning successively. Since each step
+has all gaps at least a fixed positive multiple of $R$, a gap below $c Rm$ for
+the additive sum costs $C^m\e^{-c'Rm}$. Integrating over the same positive-measure
+sets of $k'$ transfers this to $\kk(g)$. Finally
+$\mu^{*m}(g)\e^{\delta(\kk(g))}\lesssim C^m$ by evaluating the term of
+$\LL^m\one$ on such a set. Multiplying proves the group-square estimate.
+\end{proof}
+
+
+\begin{lemma}\label{lem:primal}
+For a fixed sufficiently small real ball about zero in $\R^r$ set
+\[
+ \mathcal P_\theta f(x)=
+ \sum_g\mu(g)\e^{i\theta\cdot\sigma(g,x)/L} f(gx),
+ \qquad \omega_n(\theta)=\int_\XX \mathcal P_\theta^n\one\,dm .
+\]
+Uniformly on that ball,
+\[
+ \|\mathcal P_\theta^n\one\|_\infty\le\e^{-cn|\theta|^2},
+ \qquad \|\omega_n\|_{L^2(d\theta)}\lesssim d_n,\qquad
+ \omega_n(0)=1 .
+\]
+\end{lemma}
+\begin{proof}
+For a fixed $x$, write $V_x=\sigma(g,x)/L$ with $g$ of law $\mu$.
+These random vectors are uniformly bounded. Each of $r+1$ small
+balls about fixed affinely independent points of $\{w>0\}$ has probability
+bounded below for $(\kk(g)-b)/L$, by the mass comparison in Section~1.
+The same holds with slightly enlarged balls for $V_x-b/L$, uniformly in
+$x$, since $\mathbb E|\kk(g)-\sigma(g,x)|\le C$ by
+Lemma~\ref{lem:angles}. With small enough radii the variance of every
+unit linear functional of $V_x$ is bounded below. Indeed the range
+of its values on the centers has a positive minimum over unit functionals.
+Thus, using an independent copy $V_x'$ and $1-\cos t\gtrsim t^2$
+near zero,
+\[
+ 1-|\mathbb E\e^{i\theta\cdot V_x}|^2
+ =\mathbb E[1-\cos(\theta\cdot(V_x-V_x'))]\ge c|\theta|^2.
+\]
+
+Use a sufficiently small exponent $\tau>0$ in the H\"older seminorm
+$[f]$, decreasing the one in Lemma~\ref{lem:angles} if necessary by Jensen's
+inequality. The normalized wedge length
+$\exp(\sigma_i(g,x)-\kk_i(g))$ is Lipschitz in $x$ with uniform constant.
+It has a uniformly bounded negative moment of order $\tau$ by the defect
+estimate. For $a,b>0$ one has
+$|\log a-\log b|\le C_\tau |a-b|^\tau(a^{-\tau}+b^{-\tau})$.
+It follows that $\mathbb E|\sigma(g,x)-\sigma(g,y)|\le C\,\mathrm{dist}(x,y)^\tau$.
+Consequently
+\begin{align*}
+ [\mathcal P_\theta f]&\le\tfrac14[f]+C|\theta|\|f\|_\infty/L,\\
+ \|\mathcal P_\theta f\|_\infty&\le
+ (1-c_2|\theta|^2)\|f\|_\infty+C|\theta|[f].
+\end{align*}
+For the second inequality split the phase into its mean and a centered
+variable of size $O(|\theta|)$. In the centered term one may subtract a
+fixed value of $f$ from $f(gx)$. Put $q=1-c_2|\theta|^2/2\ge3/4$.
+Starting with $f=\one$ these inequalities give bounds $q^n$ and
+$A|\theta|q^n/L$ for the supremum norm and seminorm at time $n$,
+respectively. Take $A\ge4C$, then $L$ large enough that $CA/L\le c_2/2$.
+Integration of the resulting Gaussian bound gives the stated $L^2$ estimate.
+\end{proof}
+
+\section{The compact quotient and the lift}\label{sec:lift}
+
+Normalize the Haar measure $dz$ on $Z=\Gamma\backslash G$ to probability, and write
+$V$ for the covolume. Inversion identifies $Z$ with $G/\Gamma$ and sends the right action to
+the left action with inverses. In either model a fundamental region with
+its Haar volume induces the stated invariant measure by partition into
+translates. Since $\Gamma$ is torsion free, $\Gamma\cap K=\{1\}$ by
+discreteness and compactness. Thus the image of $K$ is embedded. The proof below uses only this intersection condition and cocompactness of the lattice.
+Use a section $z=\Gamma k u$ for $u$ in a small identity neighborhood in $P$.
+Indeed a compact thickening of $K$ meets only finitely many lattice translates
+of itself, and the nonidentity intersections disappear on shrinking.
+Choose a smooth nonnegative $\chi$ supported in a smaller neighborhood with
+$\int_P\chi\,du=V$. Take a smooth compactly supported nonnegative function $\xi$
+on $G$ whose periodization is one, equal to one near $K\supp\chi$ with the other
+representatives there given zero weight. Such a partition is obtained by choosing
+a bump equal to one on a smaller section and a finite partition in covering
+charts on the complement.
+
+Set
+\begin{align*}
+ J_\theta f(\Gamma k u)&=\chi(u)\e^{-i\theta\cdot t_u/L} f(k),\\
+ I_\theta F(k)&=V^{-1}\int_P \xi(kv)\e^{i\theta\cdot t_v/L} F(\Gamma k v)\,dv,\\
+ u_\theta&=J_\theta\one,\qquad \ell_\theta F=\int_K I_\theta F\,dk,\qquad
+ T_\theta=J_\theta\LL_\theta I_\theta .
+\end{align*}
+The first expression is extended by zero. These maps are bounded on the indicated
+$L^2$ spaces by the compact supports and finite multiplicity. Then
+$I_\theta J_\theta=\id$, $\ell_\theta u_\theta=1$, and
+$T_\theta^m=J_\theta\LL_\theta^m I_\theta$ for $m\ge1$.
+At zero tilt both chart operators preserve integrals.
+
+The exact action has a kernel smooth in three separate variables
+\begin{align}
+ T_\theta F(z)&=\int_P\WW_\theta(z,p,zp) F(zp)\,dp,\label{eq:lift}\\
+ \WW_\theta(z,p,y)&=
+ \frac{\chi(u)\e^{\delta(t_u)}\e^{i\theta\cdot t_p/L}}{V M_0}
+ \sum_{\Gamma k'v=y}\psi(u p v^{-1})\xi(k'v).\nonumber
+\end{align}
+Indeed for $g k'=k a_t n$ substitute $p=u^{-1}a_t n v$.
+Then $zp=\Gamma k'v$ and $dp=\e^{\delta(t-t_u)}dv$.
+Conversely each representative in the formula comes from a unique such $g$,
+using the uniqueness of $KP$ coordinates. Bi-invariance gives
+$\psi(g)=\psi(u p v^{-1})$.
+
+Let $A_\theta$ be the operator obtained by replacing
+$\WW_\theta(z,p,zp)F(zp)$ by $\int_Z\WW_\theta(z,p,y)F(y)dy$ in
+\eqref{eq:lift}. Integrating first in $p$ gives
+\begin{equation}\label{eq:rank}
+ A_\theta=a(\theta)u_\theta\otimes\ell_\theta,\qquad
+ a(\theta)=\frac{1}{VM_0}\int_P\psi(p)\e^{i\theta\cdot t_p/L}dp .
+\end{equation}
+Write $D_\theta=T_\theta-A_\theta$. In particular after separating the source
+variable, the target functions in $D_\theta$ have mean zero, including when an
+arbitrary smooth cutoff in $p$ is inserted before taking the difference.
+
+We record the uniform bounds for the separate kernel. Use a smooth nonnegative
+partition $\sum_{q\in\Z^r}\zeta(t-q)=1$ of bounded width in the unscaled
+variable $t=t_p$. For $p=a_t n$ the common absolute envelope, with $dp$ included
+and relative to $dt\,dn$, on bin $q$ is
+\begin{equation}\label{eq:envelope}
+ C L^{-r}\one_{|t-q|\le C}\one_{\kk(p)\in b+O(L)}
+ \e^{-\delta(\kk(p)-t)} .
+\end{equation}
+The bound holds for every fixed number of derivatives in the separate variables
+$z,y$ and in left or right increments of $p$, allowing the constant to depend on
+the order. Here one differentiates the kernel before multiplying by the measure.
+Indeed the charts change $\kk$ by $O(1)$. Each logarithmic exterior norm has
+uniformly bounded derivatives on this regular region. Normalize the exterior
+matrix to top singular value one and use the uniform isolation of that value
+under infinitesimal left and right multiplications. The same estimates hold
+for complex $\theta$ in a fixed ball since $|t|\le CR$. By the integral
+in Lemma~\ref{lem:multiple}, the envelope integrates to $O(L^{-r})$ for each
+$q$, and to $O(1)$ after summing $q$. The part with
+$\delta(\kk(p)-t)>S$ has the extra factor $C\e^{-cS}$. The same holds for
+$\log(1+\|n\|+\|n^{-1}\|)>S$.
+
+\section{Spectral facts on the right action}\label{sec:spectral}
+
+Write $\rr(p)F(z)=F(zp)$, and denote each infinitesimal right action by the
+same letter as its Lie algebra element. Spectral absolute values refer to
+the self-adjoint generator obtained by multiplying by $-i$. Write $\|F\|_{P,s}$
+for the sum of the $L^2$ norms of products of up to $s$ derivatives in a fixed
+basis of $\Lie(P)$. For a single skew derivative $X$, define
+$\|F\|_{X,\gamma}=\|(1+|X|)^\gamma F\|_2$.
+
+
+Here and below we use the usual spectral theorem for strongly continuous
+commuting one-parameter unitary groups. For clarity, each flow has a
+self-adjoint generator after the factor $-i$ by Stone's theorem. Commutation
+of the flows gives commuting spectral projections by uniqueness in the
+spectral theorem, so their product on rectangles extends to the joint
+projection measure. Conjugation of the flows by a group element transports
+this measure by the corresponding dual linear map. These facts apply
+since right translations preserve $dz$ and are strongly continuous by
+density of continuous functions on the compact quotient. In particular,
+for a smooth compactly supported $\varphi$ the operator $\varphi(-iX/B)$
+is an integral of $\rr(\exp(sX/B))$ against a fixed Schwartz function of
+$s$, by Fourier inversion. The commutators below are first computed on
+smooth functions. A smooth convolution in a single unipotent flow with
+Schwartz kernel preserves smoothness, since the adjoint has only polynomial
+growth along that flow. Smooth functions are dense in the graph norm of
+a single such generator and of its fractional powers used here. Indeed
+apply smooth spectral cutoffs tending to the identity, and for each fixed
+cutoff approximate its input in $L^2$ by smooth functions. We use ordinary
+$C^s$ norms on compact manifolds, equivalently sums of supremum norms of
+derivatives along a smooth frame when one is available.
+
+\begin{lemma}\label{lem:mix}
+Let $\rot_{ij}=E_{ij}-E_{ji}$. For a diagonal $a_t$ take $i,j$ attaining the
+largest difference of the $h_i(t)$, and set $H=\exp(\max h_i(t)-\min h_i(t))$.
+For $g=\exp(sE_{21})$ instead take $i=1,j=2$, $H=1+s^2$.
+In both cases, with $g=a_t$ in the first, for mean-zero $F,G_1$ one has
+\[
+ |\ip{\rr(g)F}{G_1}|\lesssim H^{-1/4}
+ (\|F\|_2+\|\rot_{ij}F\|_2)(\|G_1\|_2+\|\rot_{ij}G_1\|_2).
+\]
+In particular for $X=E_{21}$ and $0<\tau<1$,
+$\|\one_{|X|\le\tau}F\|_2\lesssim
+\tau^{1/4}(\|F\|_2+\|\rot_{12}F\|_2)$ for mean-zero $F$.
+\end{lemma}
+\begin{proof}
+Choose a third index $l$. The two root groups $E_{il},E_{jl}$ give a plane of
+commuting translations normalized by the indicated $g$ and by rotations in the
+$i,j$ plane. This plane has no fixed vectors in the mean-zero space.
+In fact a vector fixed by a full root group is fixed by the associated positive
+diagonal subgroup. In the corresponding $\SL_2$, multiply a lower unipotent
+of parameter $x\to0$ on either side by upper unipotents of parameters
+$(a-1)/x$ and $-(a-1)/(ax)$ respectively. The matrices tend to $\diag(a,a^{-1})$
+and the norm change on that vector tends to zero by unitarity. Contraction by
+powers of this diagonal makes the vector invariant by all root groups involving
+one of its two indices, which generate $G$. The $G$-invariants are constants.
+
+The joint spectral measure on the plane thus has no atom at the origin.
+For an angular set $E$ of normalized arc length $\epsilon$, its projection satisfies
+\[
+ \|\Pi_E F\|_2\lesssim \epsilon^{1/2}(\|F\|_2+\|\rot_{ij}F\|_2).
+\]
+Apply one-dimensional Sobolev embedding to the Hilbert-valued function
+$\vartheta\mapsto\Pi_E \rr(\exp(\vartheta\rot_{ij}))F$ and use rotational
+covariance and Fubini on both squared norms. The induced linear transformation
+on the plane has singular-value ratio comparable to $H$. Its dual sends the
+complement of exceptional arcs of length $O(H^{-1/2})$ into arcs of that size.
+Project the input on the exceptional arcs and the target on the image of their
+complement to prove the claim. Finally the squared norm of an interval average
+along $X$ of length $1/\tau$ dominates a constant times
+$\|\one_{|X|\le\tau}F\|_2^2$ by its spectral multiplier. Integrating the
+unipotent estimate gives the last assertion.
+\end{proof}
+
+\begin{lemma}\label{lem:initial}
+Uniformly for complex $\theta$ in a fixed bounded ball,
+$\|D_\theta u_\theta\|_2\lesssim L^{-r/2}$.
+\end{lemma}
+\begin{proof}
+Separate the source variable $z$ by a finite chart partition and Fourier series.
+For the coefficient at index $h$ one may insert an arbitrarily large fixed
+factor $(1+|h|)^{-A}$ in the envelope by differentiating the source.
+The outside Fourier factors are bounded, with each fixed derivative growing only
+polynomially in $h$. Omitting that summable index, the resulting expression
+inside the source multiplier is $\int \rr(a_t) F_t\,dt$, where $F_t$ has
+mean zero. It is an integral in $n$ of translates by $\rr(n)$ of the smooth
+target coefficient times $u_\theta$, with the corresponding Haar averages
+subtracted.
+
+For every $t$, the $L^2$ bound on $F_t$ is $C L^{-r}$ by \eqref{eq:envelope}
+and the triangular integral. Truncating at
+$\log(1+\|n\|+\|n^{-1}\|)\le S$ leaves a remainder of norm
+$C L^{-r}\e^{-cS}$ and gives a rotation derivative bound $C L^{-r}\e^{CS}$
+on the retained part by conjugation. In the scalar product of the terms at
+$t,t'$ take $S$ a small fixed multiple of $|t-t'|$. Lemma~\ref{lem:mix} gives
+\[
+ |\ip{\rr(a_t)F_t}{\rr(a_{t'}) F_{t'}}|
+ \lesssim L^{-2r}\e^{-c|t-t'|}.
+\]
+The possible $t$ have volume $O(R^r)=O(L^r)$. Integrate twice, take a square
+root and sum the omitted Fourier indices.
+\end{proof}
+
+The next estimate uses the noncommutativity of the upper and lower root groups.
+For $j>2$ set $U=E_{j1}$ and $Y=E_{2j}$. Then $[Y,U]=X$ and $X$ commutes with both.
+Write $D(p)=1+\|p\|+\|p^{-1}\|$.
+
+\begin{lemma}\label{lem:heis}
+Let $U=X$ or $U=E_{j1}$ for $j>2$, and let smooth $F$ have $X$ frequencies at least $A\ge1$ in modulus.
+For a fixed smooth compactly supported function $\varphi$, $1\le B\le A$ and $p\in P$,
+\[
+ \|\varphi(-iU/B)\rr(p)F\|_2\lesssim
+ D(p)^C (B/A)^{1/4}\|F\|_{P,1}.
+\]
+Furthermore, for $1\le B_0\le B_1\le A$, $D\ge3$, and a fixed sufficiently
+large integer $s_*$,
+\begin{align}
+ &\int_{K\times\{n\in N:D(n)\le D\}}
+ \sup_{\substack{p\in P,\ D(p)\le D\\ B_0\le B\le B_1}}
+ |[\varphi(-iU/B)\rr(p)F](\Gamma k n^{-1})|^2\,dk\,dn\nonumber\\
+ &\quad\lesssim
+ D^C(1+\log(B_1/B_0))^C (B_1/A)^c \|F\|_{P,s_*}^2 .\label{eq:trace}
+\end{align}
+\end{lemma}
+\begin{proof}
+Write $F=XG_1$, using a smooth high-pass inverse
+of $X$ equal to the inverse on $|X|\ge A$. Then
+$\|G_1\|_{P,1}\lesssim A^{-1}\|F\|_{P,1}$.
+Indeed split that inverse into dyadic pieces at frequencies $a=2^m A$,
+$m\ge0$, with a smooth cutoff vanishing below $A/2$ in modulus. Their
+convolution kernels have the form of $a^{-1}$ times dilates at spatial
+scale $1/a$ of bounded Schwartz profiles, so absolute moments of order $b$
+are bounded by $C_b a^{-1-b}$. Conjugating a $P$ derivative through the
+convolution produces polynomial coefficients in the integration variable
+times $P$ derivatives and an $X$ derivative with coefficient vanishing at zero,
+since $[X,\Lie(P)]\subset\Lie(P)+\R X$. Integrate the last term by parts,
+retaining $O(a^{-1})$, and sum. The same argument proves that smooth
+low-pass multipliers in $X$ at scales $\ge1$ are uniformly bounded in each
+$\|\cdot\|_{P,s}$. For products of derivatives, move $X$ derivatives to
+the left, then integrate by parts. A term with $k$ such derivatives has
+at least $k$ vanishing powers of the integration variable, since commutation
+cannot increase their number.
+
+Write $\Ad(p^{-1})X=c_p X+Z_p$ with $Z_p\in\Lie(P)$ and
+$|c_p|^{-1}+\|Z_p\|\lesssim D(p)^C$, where $c_p=p_{11}/p_{22}$.
+Express $\rr(p)F$ as
+$c_p^{-1}(X\rr(p)G_1-\rr(p)Z_pG_1)$. Thus
+\[
+ \|\one_{|X|\le A'}\rr(p)F\|_2
+ \lesssim D(p)^C(1+A') A^{-1}\|F\|_{P,1}.
+\]
+Taking $A'$ a fixed multiple of $B$ proves the first assertion when $U=X$.
+
+If $U=E_{j1}$, $j>2$, the joint spectral theorem for $U,X$ gives, for
+$0<B<A'$,
+\[
+ \|\one_{|U|\le B}f\|_2\le\|\one_{|X|\le A'} f\|_2+
+ C(B/A')^{1/3}(\|f\|_2+\|Yf\|_2).
+\]
+Remove the low $X$ part, which commutes with $\rr(\exp(tY))$.
+Average the squared projected norm of $\rr(\exp(tY))f$ for $0\le t\le h$.
+Conjugation replaces $U$ by $U-tX$, so the average on the retained part is
+at most $2B\|f\|_2^2/(h A')$. Replacing the translate by $f$ in norm costs
+at most $h\|Yf\|_2$. Choose $h=(B/A')^{1/3}$. Apply this to $f=\rr(p)F$.
+As $\Ad(p^{-1})Y\in\Lie(P)$ with polynomial cost, the first assertion
+follows with $A'=A^{3/4}B^{1/4}$, adjusting constants for the fixed support
+of $\varphi$ and using the trivial bound when $B$ is comparable with $A$.
+
+For the trace introduce a compact diagonal variable $a$ near the identity and
+evaluate at $\Gamma k n^{-1}a$. The parametrization $(k,n,a)\mapsto k n^{-1}a$
+has Haar measure in these coordinates. The multiplicity on the quotient within
+the indicated region is at most a polynomial in $D$. Indeed representatives
+there and their inverses have norm $O(D)$, so their pairwise ratios lie in a
+lattice norm ball of radius $O(D^2)$, which has polynomial cardinality by packing
+and the singular-value integration formula. For fixed $p,B$, the zero-order
+bound thus follows from the first assertion after integrating over $a$.
+For higher derivatives in $p,\log B$ and the trace variable $a$, use
+that a diagonal conjugation rescales $U$. A derivative in $\log B$
+replaces the multiplier by a smooth cutoff of the form $-x\varphi'(x)$.
+For the $a$ variable, move right translation by a nearby diagonal through
+the multiplier to obtain such a cutoff derivative and the action of a
+diagonal derivative conjugated by $p^{-1}$. This conjugate still lies in
+$\Lie(P)$. Thus $s$ derivatives cost only $C_s D^{C_s}\|F\|_{P,s}$ in
+the integrated $L^2$ norm, by the same multiplicity estimate. Use upper
+entries and logarithms of the diagonal of $p$ as parameters. The entire
+parameter set is covered by polynomially many unit boxes in $D$ and
+$1+\log(B_1/B_0)$, and the enlarged boxes have polynomial distortion
+since diagonal entries and their inverses stay polynomial in $D$. Factor
+changes of bounded size in $B$ are harmless for the first estimate.
+
+On each box in $(\log a,p,\log B)$ of total dimension $b_*$ apply a smooth
+cutoff supported in a slightly larger one. For fixed $k,n$ the sup norm
+is bounded by $C\|f\|_2^{1-t/s_*}\|f\|_{H^{s_*}}^{t/s_*}$ for
+$b_*/2<t<s_*$, by Fourier inversion and Cauchy--Schwarz with weight
+$(1+|\xi|^2)^{t/2}$ followed by interpolation by H\"older. Square, integrate
+in $k,n$ and apply H\"older once more. This retains a positive power of
+$B_1/A$ and allows the supremum inside the integral, including evaluation
+at $a=1$. Sum the boxes. The supremum over $p$ is independent of the
+coordinate $n$. This proves \eqref{eq:trace} for smooth $F$, which is
+the case used below.
+\end{proof}
+
+\section{Separating a scalar renewal}\label{sec:renew}
+
+We suppress $\theta$ on operators when convenient. We first estimate the transfer
+of high $X$ frequencies to frequencies well below the scale dictated by a step.
+
+\begin{lemma}\label{lem:leak}
+Let $T_W f(z)=\int_P W(z,p,zp) f(zp)dp$ with a smooth compactly supported kernel
+in $p$. Write $p=a_t n$, $\alpha=\alpha_{12}(t)$. Let $M_W(p)$ bound $W$
+and its first derivatives in the separate variables $z,y$ and in right increments
+of $p$. If $A\ge1$ and $B/(A\e^\alpha)\le1/2$ on the support, then
+\[
+ \|\one_{|X|\le B} T_W \one_{|X|\ge A}\|_{2\to2}
+ \lesssim A^{-1}\int_P(1+\e^{-\alpha}) D(n)^C M_W(p)\,dp.
+\]
+\end{lemma}
+\begin{proof}
+Since $\Ad(p^{-1})X=\e^\alpha(X+Z_n)$ with $Z_n\in\Lie(P)$ polynomial in $n$,
+differentiation and integration by parts give the identity
+\[
+ T_W X=X T_{\e^{-\alpha}W}-T_{\pulse(W)}.
+\]
+Here $\pulse(W)$ consists of $\e^{-\alpha}X_z W$, $X_y W$ and the negative
+divergence, with $y$ fixed, of $W$ times the field $p\mapsto pZ_n$ in $p$.
+The derivative of the target variable in the $Z_n$ direction cancels with its
+term in the total divergence on the graph $y=zp$. In particular
+\[
+ |\pulse(\e^{-j\alpha} W)|\le C(j+1)\e^{-j\alpha}
+ (1+\e^{-\alpha})D(n)^C M_W(p).
+\]
+Multiply the identity on the right by the high-pass inverse of $X$ and iterate
+the first term between the two spectral projections. The result is the sum over
+$j\ge0$ of the projected operators
+$-X^j T_{\pulse(\e^{-j\alpha}W)} X^{-(j+1)}$.
+The remainder has norm at most $2^{-j}\int_P M_W(p)dp$.
+For the domain justification, pair the differentiated identity on smooth
+vectors and extend it by continuity in the graph norm of $X$ on both sides.
+Smooth vectors for this purpose can be obtained by first convolving along
+$X$ with a compactly supported smooth approximate identity, then approximating
+the input to each fixed convolution by smooth functions in $L^2$. The derivative
+of a fixed convolution is bounded on $L^2$, and convolution approximates a
+graph-domain vector together with its derivative. The low projection and the
+high-pass inverse both take $L^2$ into that domain. Thus all iterations use
+legitimate pairings. The series is dominated by a constant times $\sum_j(j+1)2^{-j}$
+times the desired bound.
+\end{proof}
+
+Use the smooth partition $\zeta(t-q)$ in \eqref{eq:envelope}, writing $T_q$
+and $D_q$ for the corresponding operators, with centering performed on the
+same bin. Fix a real even smooth cutoff $\varphi$ equal to one on $[-1,1]$
+and supported in $[-2,2]$. For a string of labels $(q_1,\ldots,q_j)$, numbered
+from the terminal end toward the source, set
+\[
+ \Lambda_j=\max\{1,\exp(\alpha_{12}(q_1+\cdots+q_j)-(1-\beta)Rj)\},
+ \qquad P_j=\varphi(-iX/\Lambda_j).
+\]
+Here $\beta$ is a small fixed positive number. At the first step split $D_{q_1}$
+by $P_1$ and $1-P_1$. At each subsequent step apply $T_{q_j}$ to the surviving
+high part and again split by $P_j,1-P_j$. Sum over strings, calling the
+low part first produced at step $j$ the operator $E_j$, and the high part
+$G_j$. Put $G_0=\id$. Thus
+\begin{equation}\label{eq:renew}
+ T=A+E_1+G_1,\qquad T G_j=E_{j+1}+G_{j+1}\quad (j\ge1).
+\end{equation}
+Every $G_j$, $j\ge1$, has output of integral zero since its last Fourier
+multiplier vanishes at zero. The labels $q$ are used only for these splittings.
+The tilt always uses the actual displacement.
+
+\begin{proposition}\label{prop:exc}
+With $\beta,c_0$ sufficiently small there are $\gamma,c>0$ such that
+uniformly in a fixed complex neighborhood of zero,
+\begin{align*}
+ \|E_j\|_{X,\gamma\to X,\gamma}&\lesssim \e^{-cRj},\\
+ \|E_j\|_{2\to P,s}+\|G_j\|_{2\to P,s}&\le C_s^j,\qquad
+ \|E_j\|_{C^s\to C^s}+\|G_j\|_{C^s\to C^s}\le \e^{C_s Rj}
+ \quad (j\ge1).
+\end{align*}
+The second line holds for every fixed integer $s$ and also for the sum of
+individual string norms. The part of $G_j$ from strings with
+$\alpha_{12}(\sum q_i)<(1-\beta/2)Rj$ has $L^2$ operator norm
+$O(\e^{-cRj})$. The remaining part is supported at $|X|\ge\exp(\beta Rj/2)$.
+All assertions hold for any fixed number of tilt derivatives on a smaller ball.
+\end{proposition}
+\begin{proof}
+The integrated envelopes bound each bin operator on $L^2$ by unitarity and
+Cauchy--Schwarz for the target mean. Positive-root and diagonal derivatives of
+the output are obtained by the left change of variables in $p$ absorbing the
+shift in $z$, leaving only derivatives of the separate source and kernel with
+the modular factor. All such envelopes have bounded sums. For the centered
+mean the same assertion follows by differentiating the source alone.
+The uniform bounds for the $X$ multipliers in these norms were proved in
+Lemma~\ref{lem:heis}. In the full $C^s$ norm the adjoint shifts on the support
+cost $\e^{O_s(R)}$, and the convolution defining $P_j$ has a Schwartz kernel
+at scale at most one, with all polynomial moments uniformly bounded. This proves
+the second line.
+
+The total deficit of $\alpha_{12}(\sum q_i)$ relative to $Rj$ is at most
+$C(c_0R+1)j+C\sum_i\delta(\kk(p_i)-t_i)$ on the kernel support.
+The envelopes have bounded exponential moments of each defect, summed over bins,
+by \eqref{eq:envelope}. Choose the shell width ratio sufficiently small after
+$\beta$. The poor strings therefore have total absolute operator cost
+$C^j\e^{-c\beta Rj}$, giving the final assertion about $G_j$.
+
+For $j\ge2$, first discard the poor strings of length $j-1$ and the current
+kernel with defect above $\epsilon R(j-1)$, inserting a smooth cutoff in the
+latter with transition of bounded width. The costs are
+$C^j\e^{-c\beta R(j-1)}$ and $C^j\e^{-c\epsilon R(j-1)}$ in $L^2$.
+For the retained portion the input has frequency at least
+$\Lambda_{j-1}\ge\exp(\beta R(j-1)/2)$. The ratio
+$2\Lambda_j/(\Lambda_{j-1}\e^{\alpha_{12}(t_j)})$ is at most
+$C\exp(-(1-\beta)R)$ when the output threshold exceeds one.
+At the lower floor it is at most
+$C\exp(-\beta R(j-1)/2+C\epsilon R(j-1))$.
+The weight $(1+\e^{-\alpha_{12}(t_j)})D(n_j)^C$ in Lemma~\ref{lem:leak}
+is at most $C\exp(C\epsilon R(j-1))$, by the same defect control.
+Thus for $\epsilon$ small after $\beta$, that lemma and summation give an
+exponential gain in $Rj$. The cost of the output $X,\gamma$ norm is at most
+$\exp(C\gamma Rj)$ by the cutoff and bounded displacement of each step,
+so choose $\gamma$ small after the tail tolerances.
+
+For $j=1$, use the centered operator. Keep only the range
+$|\alpha_{12}(t)-R|\le\beta R/10$ and defect $\le\epsilon R$, with smooth
+transitions of bounded width. The discarded tails have an exponential gain
+as above. In each bin factor $\rr(a_t n)=\rr(a_q)\rr(a_{t-q}n)$.
+Separate the smooth source variable into summable smooth multipliers as in
+Lemma~\ref{lem:initial}. For one term the target after averaging over $t,n$
+but before $\rr(a_q)$ is centered. It has $L^2$ norm bounded by the integrated
+bin envelope times $\|f\|_2$, and $\rot_{12}$ derivative bounded by that
+envelope times $C\e^{C\epsilon R}\|f\|_{X,1}$.
+For the latter estimate, conjugation through $a_{t-q}n$ sends $X$ to a
+bounded multiple of $X$ plus a $P$ derivative with coefficients polynomial
+in $D(n)$. Move the $P$ derivatives onto the smooth kernel by integration
+by parts, including the diagonal variables, exactly as in Lemma~\ref{lem:leak}.
+The positive root $E_{12}$ gives only $P$ derivatives. The source Fourier
+series may use arbitrarily many derivatives before taking this one derivative,
+so the termwise estimates and one derivative of each outside multiplier are
+summable.
+
+After $\rr(a_q)$ the frequencies below $\exp(R/4)$ in $X$ are exponentially
+small on $X,1$ by Lemma~\ref{lem:mix}, since $\alpha_{12}(q)$ is near $R$.
+Multiplication by an outside smooth factor sends the remaining frequencies
+below the cutoff $2\Lambda_1\le\exp(2\beta R)$ with error at most
+$C\exp(-R/4+2\beta R)$ times its $C^1$ norm. This follows by expressing the
+high part as $X$ of its bounded inverse and integrating by parts once.
+After summing, the retained operator has $X,1\to L^2$ norm $O(\e^{-c_*R})$
+with a fixed $c_*>0$ for all small $\beta,\epsilon$.
+Interpolate with the $L^2$ bound. Explicitly truncate the input at
+$|X|\le\exp(c_* R/2)$ and use $L^2$ on the rest to get gain
+$\exp(-c_*\gamma R/2)$ on $X,\gamma$, $0<\gamma<1$.
+The output cost on retained bins is at most $C\e^{2\beta\gamma R}$.
+Choose $\beta$ small against $c_*$, then $\epsilon$ as above and $\gamma$ small
+enough for all discarded tails. All estimates hold on a fixed complex ball by
+the envelope argument. Analyticity and Cauchy estimates prove the derivative
+claims.
+\end{proof}
+
+\subsection{The scalar coefficients}
+
+Write $\av(H)=\int_Z H\,dz$. On a fixed small complex ball about zero,
+$\av(u_\theta)$ is bounded away from zero since it equals
+$V^{-1}\int_P\chi(u)\e^{-i\theta\cdot t_u/L}\,du$. Put
+\[
+ F_0=\frac{u_\theta}{\av(u_\theta)},\qquad
+ QH=H-F_0\av(H),\qquad F_l=\sum_{s=1}^l Q E_s F_{l-s}\quad(l\ge1).
+\]
+The bound for $E_s$ gives, with constants uniform on that ball,
+\begin{equation}\label{eq:smallF}
+ \|F_l\|_{X,\gamma}\lesssim\e^{-cRl},\qquad
+ \|F_l\|_{C^1}\le\exp(CR(l+1)).
+\end{equation}
+Indeed $F_0$ and $Q$ are uniformly bounded in the indicated norms and
+there are at most $2^l$ compositions of $l$. The vectors are smooth for
+each fixed $l$. The first estimate applies to any fixed number of tilt
+derivatives on a smaller ball by Cauchy estimates.
+
+\begin{lemma}\label{lem:scalar}
+For real $\theta$ in a fixed small ball, with $\omega_k$ as in
+Lemma~\ref{lem:primal}, one has
+\begin{equation}\label{eq:expansion}
+ T_\theta^n F_0=\sum_{j+l+k=n}\omega_k(\theta)G_j(\theta)F_l(\theta).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Suppress $\theta$ and set $C_0=F_0$ and
+$C_n=A C_{n-1}+\sum_{s=1}^n E_s C_{n-s}$ for $n\ge1$.
+Then
+\[
+ T^n F_0=\sum_{j=0}^n G_j C_{n-j}.
+\]
+Indeed the identity starts with $G_0=\id$. Applying $T$ and using
+\eqref{eq:renew} produces exactly the terms of the next identity,
+with $A C_n$ and all the $E_s$ terms forming its $j=0$ term.
+Every $G_j$, $j\ge1$, has integral zero at the output. The lift gives
+\[
+ \av(C_n)=\av(T^n F_0)=\int_K\LL_\theta^n\one\,dk
+ =\sum_g\mu^{*n}(g)\int_K\e^{i\theta\cdot\sigma(g,k')/L}\,dk'
+ =\omega_n(\theta).
+\]
+The two tilts have the same sign by the change of variables $k=g\cdot k'$.
+Since $QA=0$ by \eqref{eq:rank}, one has
+$C_n=F_0\omega_n+\sum_{s=1}^n Q E_s C_{n-s}$. Induction gives
+$C_n=\sum_{l+k=n} F_l\omega_k$. Substitution proves the lemma.
+\end{proof}
+
+\section{The angular induction and the long prefix}\label{sec:chart}
+
+At induction level $n_0\ge1$ assume
+\begin{equation}\label{eq:ih}
+ \|\mathfrak H_m\|_{L^2(K)}
+ =\left(\sum_{a\in\Z^r}\|H_{m,a}\|_2^2\right)^{1/2}
+ \le M d_m \qquad(0\le m<n_0)
+\end{equation}
+for a fixed $M\ge1$. Our task is to extend this to $n_0$ with the same $M$.
+All bounds below are independent of $n_0,M,R$, apart from the displayed
+factors.
+
+\begin{lemma}\label{lem:balls}
+For $1\le m<n_0$ we have $B_m\lesssim L^{-r} M^2 d_m^2$.
+For any fixed $D_0>0$, any integer $p\ge1$ and any flag ball $B$ of radius
+$h=\exp(-D_0Rp)$,
+\begin{align*}
+ \int_B\mathfrak H_m^2 &\le C_{D_0}^p M^2 d_m^2\vol(B),\\
+ \sum_{\substack{k_b\MM\in B\\s(\kk(g))\ge(2D_0+1)Rp}}
+ \mu^{*m}(g)^2\e^{\delta(\kk(g))}
+ &\le C_{D_0}^p L^{-r} M^2 d_m^2\vol(B).
+\end{align*}
+In the sum $k_b$ denotes the right singular frame of $g$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:gain} and Cauchy--Schwarz give the unrestricted bound by
+\eqref{eq:ih}, since $d_{m-1}\lesssim d_m$.
+
+Take $k=\lceil C_{D_0}'p\rceil$ so that the oscillation of
+$\mathcal P_0^k f$ for a H\"older cutoff $\one_B\le f\le\one_{2B}$
+is at most $h^{\dim\XX}$. This follows from Lemma~\ref{lem:angles} and
+the seminorm bound $C h^{-\tau}$ for such a cutoff. Its mean after these
+steps is at most $C^k\vol(2B)$ by the bound for $\|\LL\one\|_\infty$,
+hence $\|\mathcal P_0^k\one_B\|_\infty\le C^k\vol(B)$.
+If $m\ge2k$, positivity and Cauchy--Schwarz on the first $k$ increments
+of the transfer give
+\[
+ H_{m,a}^2\le C^k\sum_{|a'-a|\le Ck}\LL^k(H_{m-k,a'}^2).
+\]
+Indeed $|t_s|/L\le C$ for every step, the number of possible bins
+is polynomial in $k$, and the total weight at the output is bounded by
+$\|\LL^k\one\|_\infty\le C^k$. Sum in $a$, absorbing the polynomial
+overlap into $C^k$, integrate over $B$ by duality and apply \eqref{eq:ih}
+and $d_{m-k}\lesssim d_m$. For $m<2k$, use
+$\mathfrak H_m\le\LL^m\one\le C^m$ and absorb $d_m^{-2}$ in $C_{D_0}^p$.
+This also works for $m=0$. Fixed dilations of the ball are allowed by the
+same proof. Now Lemma~\ref{lem:gain} localized on a ball gives the stated
+group bound for the forward singular flag, since the enlargement is at
+most $h$ and the angular estimate applies at $m$ and $m-1$. Inversion
+preserves $\mu^{*m}$, $\delta(\kk(g))$ and $s(\kk(g))$. Its effect on
+flags described in Lemma~\ref{lem:angles} gives the right singular flag bound.
+\end{proof}
+
+We test a frequency of the output of a prefix of length $m$. Here $m<n_0$,
+$\theta$ is real in the small ball, $b'$ is a coarse bin index and $\zeta_0$
+is a fixed smooth bump supported a bounded distance from zero.
+For $z=\Gamma k u$ in the source chart write
+\begin{equation}\label{eq:prefix}
+ S_{b'} F(z)=\chi(u)\sum_g\mu^{*m}(g)\e^{\delta(t)}
+ \zeta_0(t/L-b')\e^{i\theta\cdot(t-t_u)/L} I_\theta F(k'),
+ \qquad gk'=k a_t n.
+\end{equation}
+We have the simultaneous estimate
+\begin{equation}\label{eq:prefixbound}
+ \snorm{S_{b'} F}\lesssim M d_m\|F\|_2 .
+\end{equation}
+Indeed use Lemma~\ref{lem:multiple} on the bounded number of displacement
+bins meeting each bump, then sum the squares in $b'$, keeping the
+restriction on $\sigma(g,k')$ until this sum is taken. The overlap is
+bounded. By Lemma~\ref{lem:balls} the $L^{-r}$ in $B_m$ cancels the
+$L^r$ in the multiplicity bound. For the terminal integral use
+\[
+ \int_{K\times P}\one_{v\in C'} |F(\Gamma k'v)|^2\,dk'\,dv\lesssim \|F\|_2^2
+\]
+for a fixed compact set $C'$, by finite multiplicity.
+The proof works for bounded absolute-value majorants of all chart
+multipliers with comparable compact supports, also after any fixed number
+of tilt derivatives with the phase $\e^{i\theta\cdot b'}$ removed. In
+fact $(t-t_u+t_v)/L-b'$ is uniformly bounded on the supports.
+A restriction to $d_g(k)>D_1$ gains an extra $C\e^{-cD_1}$ by the
+penalty in Lemma~\ref{lem:multiple}. A restriction to $s(\kk(g))<c_1Rm$
+gains $C\e^{-cRm}$ by the group-square estimate in Lemma~\ref{lem:angles},
+for a sufficiently small fixed $c_1$. This exponential absorbs the factors
+$L^r$, $d_m^{-2}$ and $C^m$. The last two assertions refer to $m\ge1$.
+For $m=0$ we simply take the identity operator with the sole label $b'=0$.
+
+\begin{proposition}\label{prop:chart}
+Let $2\le i\le d$, $U=E_{i1}$. Fix $C_0$ and suppose $m\ge C_1p$,
+$p\ge1$, with $C_1$ sufficiently large. Suppose the smooth function $F$ has
+$X$ frequencies of modulus at least $\exp(\beta Rp/2)$ and
+\[
+ \|F\|_{P,s_*}\le H,\qquad \|F\|_{C^1}\le\exp(C_0Rp)H.
+\]
+For $\eta>0$ sufficiently small relative to $\beta$, and $L/R$ sufficiently
+small after $\eta$, let $B_*=B_*(b')=\exp(\alpha_{1i}(L b')+\eta Rp)$.
+Then
+\begin{equation}\label{eq:low}
+ \snorm{\varphi(-iU/B_*) S_{b'} F}
+ \lesssim \e^{-cRp} M d_m H .
+\end{equation}
+There is a decomposition $S_{b'} F=S_{b'}^{\rm reg}F+S_{b'}^{\rm err}F$ with
+\begin{align}
+ \snorm{S_{b'}^{\rm err}F}&\lesssim \e^{-cRp} M d_m\|F\|_2,\nonumber\\
+ \snorm{\e^{-\alpha_{1i}(Lb')}U S_{b'}^{\rm reg} F}
+ &\lesssim M d_m\exp(C L+C Rp)\|F\|_{C^1} .\label{eq:high}
+\end{align}
+The last two bounds do not require the spectral hypothesis on $F$.
+\end{proposition}
+
+\begin{proof}
+Discard $s(\kk(g))<c_1Rm$ and use a smooth cutoff retaining $d_g(k)\le\epsilon'Rp$,
+vanishing above $2\epsilon'Rp$, with $\epsilon'$ small after $\eta$.
+The preceding discussion proves the error bound. On the remaining part
+\[
+ s(t)\ge c_1Rm/2,\qquad D(n)\le C\e^{C\epsilon' Rp},\qquad
+ |\alpha_{1i}(t)-\alpha_{1i}(Lb')|\le CL.
+\]
+The scale $B_*$ is between $\e^{\eta Rp/2}$ and $\e^{2\eta Rp}$ times
+$\exp(\alpha_{1i}(t))$. If the regular part is empty there is nothing to show.
+
+\paragraph{Moving the projection.}
+Write the smooth projection as the integral of $\rr(\exp(w U))$
+against a fixed Schwartz kernel in $s$, with $w=s/B_*$. Restrict to
+$|s|\le\exp(\eta Rp/10)$ by its rapid tail and \eqref{eq:prefixbound}.
+Write $z\exp(wU)=\Gamma k_s u_s$ in an enlarged section. Whenever either the
+shifted or the original amplitude is nonzero, the change in the source is small.
+Direct multiplication gives
+\[
+ g^{-1}k_s=k' d_s n^{-1} a_{-t} u u_s^{-1},\qquad
+ d_s=n^{-1}\exp\big(w\Ad(a_{-t}u)U\big)n.
+\]
+Since $u$ is upper triangular, $\Ad(u)U$ equals $c(u)U$,
+$c(u)=u_{ii}/u_{11}>0$, plus terms $E_{ab}$ with $a\le i$, $b\ge1$ and
+$(a,b)\ne(i,1)$, including possible diagonal terms. Every other term is scaled
+by at most $\exp(\alpha_{1i}(t)-c_1Rm/2)$ under $\Ad(a_{-t})$. Consequently
+\begin{align*}
+ \|d_s-1\|&\lesssim \exp(-c\eta Rp),\\
+ d_s&=d_s^0+O(\exp(-c_1Rm/3)),\qquad
+ d_s^0=n^{-1}\exp\big(w c(u)\exp(\alpha_{1i}(t))U\big)n .
+\end{align*}
+If only the shifted term is admitted, begin with that term and the inverse
+shift to see that the original data lie on the slightly enlarged supports.
+In detail the same calculation bounds the relative change in the diagonal by that
+of the source coordinates and of a near-identity upper triangular factor.
+These are $O(\exp(-c\eta Rp))$ on both sides. The formula for
+$d_s$ is linear in $w$ after subtracting the identity since $U^2=0$.
+The reverse estimate uses the unipotent of the admitted shifted term.
+The small diagonal change then controls the original defect, so the
+original unipotent lies in the enlarged range by the row estimate.
+
+Write $k'd_s=k'_s v_s$ by $KP$, where $v_s=1+O(\exp(-c\eta Rp))$.
+The new time is $t_s=t+t_{u_s}-t_u-t_{v_s}$. In the integral defining
+$I_\theta F(k'_s)$ put $v_{\rm old}=v_s v$. Right Haar gives
+\begin{align*}
+ \e^{\delta(t_s)}dv_{\rm old}&=\e^{\delta(t+t_{u_s}-t_u)}dv,\\
+ t_s-t_{u_s}+t_{v_{\rm old}}&=t-t_u+t_v.
+\end{align*}
+Replace the smooth amplitudes at $u_s,t_s,k'd_s v$ by their values at
+$u,t,k'v$ but retain $F(\Gamma k'd_s v)$ at its moved argument. The
+amplitude errors are $O(\exp(-c\eta Rp))$. To estimate them in $L^2$ undo
+the $v$ substitution and apply \eqref{eq:prefixbound} at the shifted source,
+with absolute-value majorants on enlarged compact supports. Unitarity handles
+the shift separately in each bin before summing squares. Thus these errors need no derivative of $F$.
+
+Now replacing $d_s$ by $d_s^0$ costs
+$O(\exp(-c_1Rm/3+C_0Rp))H$ in the terminal argument, acceptable for $C_1$
+large. Completing the integral in $s$ back to the real line is harmless even
+with the crude $C^1$ bound by choosing a sufficiently high fixed order of
+rapid decay. The terminal expression now takes the form
+\begin{equation}\label{eq:graph}
+ [\varphi(-iU/B)\rr(nv)F](\Gamma k'n^{-1}),\qquad
+ B=B_*\exp(-\alpha_{1i}(t))/c(u),\qquad 1\le B\le\e^{3\eta Rp}.
+\end{equation}
+The argument $\Gamma k'n^{-1}$ varies with the right singular frame.
+
+\paragraph{Integration over the right singular frame.}
+Apply Lemma~\ref{lem:multiple} to the projected sum and use Cauchy--Schwarz
+in the bounded $v$ range. The Haar volume of the $u$ range is bounded.
+Take a common supremum below for all relevant translated vectors and
+scales. Now sum the squared bounds over $b'$ using the bounded overlap
+of the restrictions $|t/L-b'|\le C$ for each $g,k'$. It suffices to bound
+\begin{equation}\label{eq:right}
+ C L^r\sum_g \mu^{*m}(g)^2\e^{\delta(\kk(g))}
+ \int_K\one_{\rm restricted}\mathcal V(\Gamma k'n_g(k')^{-1})\,dk',
+\end{equation}
+where $n_g(k')$ is the normalized unipotent from $gk'=k a_t n$,
+$D_*=C\e^{C\epsilon'Rp}$ and
+\[
+ \mathcal V(y)=\sup_{\substack{p'\in P,\ D(p')\le D_*\\ 1\le B\le\e^{3\eta Rp}}}
+ |[\varphi(-iU/B)\rr(p')F](y)|^2 .
+\]
+The restriction here consists of $s(\kk(g))\ge c_1Rm$ and
+$\delta(\kk(g)-\sigma(g,k'))\le 2\epsilon' Rp$. The function $\mathcal V$ has
+Lipschitz norm at most $\exp(CRp)H^2$ by the convolution formula, polynomial
+growth of the adjoint along $U$, and the $C^1$ bound on $F$. Taking a supremum
+does not increase a uniform Lipschitz constant.
+
+For fixed $k'$, put $v'=k_b^{-1} k'$. On the restricted portion all leading
+minors of $v'$ have absolute values at least $c\exp(-C\epsilon'Rp)$.
+Indeed the top coordinate in each exterior power is that minor, and the rest
+after division by the largest singular value has norm at most $\exp(-c_1Rm)$.
+Write the Gauss decomposition $v'=l d u'$ with $l$ lower unipotent, $d$ diagonal
+signed, $u'$ upper unipotent. All factors and fixed-order derivatives are bounded
+by $C\exp(C\epsilon'Rp)$ by the minors formulas. Moreover
+\[
+ n_g(k')=u'+O(\exp(-c_1Rm+C\epsilon'Rp)).
+\]
+Indeed set $A=a_{\kk(g)}$ and write $AlA^{-1}=k_0 b_0$ in QR coordinates.
+The left side differs from identity by that amount, so the same holds for
+$b_0$. Moving the signs of $d$ into the orthogonal factor and removing the
+diagonal of the remaining triangular factor gives
+\[
+ n_g(k')=d^{-1} A^{-1}\operatorname{diag}(b_0)^{-1} b_0 A d u'.
+\]
+Conjugation by $A^{-1}$ contracts upper entries. The other factors cost at
+most another $\exp(C\epsilon'Rp)$, proving the approximation.
+
+Replace $n_g(k')$ in \eqref{eq:right} by $u'$ at error negligible for
+$m\ge C_1p$. Indeed the change in the argument costs at most
+$C\exp(-c_1Rm+C\epsilon'Rp)$ in a fixed smooth metric by polynomial bounds
+for inversion and multiplication, and $L^r B_m\lesssim M^2 d_m^2$.
+For each $k'$ dominate the restricted integrand by a nonnegative
+function of $k_b\MM$ using smooth cutoffs in the squared minors on a slightly
+larger region. Its supremum and Lipschitz constant are at most
+$\exp(C_2Rp)H^2$ for fixed $C_2$ independent of $C_1$. The signed diagonal
+ambiguity of $k_b$ leaves $u'$ unchanged, as is seen by moving a left sign
+matrix through the lower triangular factor.
+
+Choose $D_0=C_2+2$, then $C_1$ large enough that
+$c_1C_1\ge 2D_0+1$. Cover the flag space by bounded-overlap balls of
+radius $\exp(-D_0Rp)$ using a maximal separated set. On each such ball
+the supremum of the majorant is bounded by the average plus
+$O(\e^{-Rp})H^2$. Lemma~\ref{lem:balls} now bounds the group sum in
+\eqref{eq:right} for fixed $k'$ by $C^p L^{-r} M^2 d_m^2$ times the
+Haar integral of this majorant plus the same additive error inside the
+parentheses. The factor $L^r$ in front cancels.
+
+For Haar right flags, changing variables to $u'$ costs at most
+$C\exp(C\epsilon'Rp)$ in the Jacobian. In fact $k_b\mapsto k_b^{-1}k'$ preserves
+Haar measure and turns the sign quotient into a left sign quotient.
+On the open cell, the map back from $u'$ is given by orthonormalizing its
+successive rows using a lower triangular matrix. This is unique up to row
+signs. All rows, inverse matrices and derivatives of the inverse change of
+variables have polynomial bounds in $D(u')$ by the Gram--Schmidt formulas
+(each successive distance to the preceding span is at least
+$\|(u')^{-1}\|^{-1}$). Thus the remaining integral in $k',u'$ is bounded
+by \eqref{eq:trace}, enlarging $D_*$ if necessary. Including the Jacobian
+cost gives
+\[
+ C\exp(C\epsilon'Rp)(1+Rp)^C
+ \exp(-c(\beta/2-3\eta)Rp)H^2 .
+\]
+Take $\eta$ sufficiently small against $\beta$, then $\epsilon'$ sufficiently
+small against $\eta$. Increasing $R$ absorbs the polynomial factors and $C^p$.
+Taking a square root proves \eqref{eq:low}.
+
+\paragraph{Upper frequency bound.}
+Differentiate the same chart formula at $w=0$. Each derivative of $k'_s,t_s$
+and the cutoff factors costs at most $C\exp(\alpha_{1i}(t)+C\epsilon'Rp)$
+by the expression for $d_s$ and smooth QR coordinates near identity.
+Use \eqref{eq:prefixbound} with absolute majorants and the full $C^1$ bound
+for the short terminal symbol. This proves \eqref{eq:high}.
+\end{proof}
+
+\section{From displacement bins to orthogonal frequencies}\label{sec:packets}
+
+Use the $r$ forms
+\[
+ \of a=(\alpha_{1i}(a))_{i=2}^d .
+\]
+The matrix $\of$ has integer entries and is injective, since equality
+of all $h_i(a)$ and $\sum h_i(a)=0$ imply $a=0$. The commuting generators
+$U_i=E_{i1}$ for $2\le i\le d$ have joint orthogonal spectral projections
+$\Pi_B$, $B\in\N_0^r$, defined by
+\[
+ |\xi_i|\in[\e^{LB_i},\e^{L(B_i+1)})
+\]
+with shell zero also including all smaller frequencies. Extend $\Pi_B$
+by zero to all other $B\in\Z^r$. These projections exhaust the space.
+Choose a smooth $\rho$ supported in a small real neighborhood of zero
+inside $(-\pi,\pi)^r$, with $(2\pi)^r\rho(0)=1$.
+For $\theta$ in a smaller real ball put
+\[
+ W_{j,l,a}(\theta)=\int_{\R^r}\rho(\xi)\e^{-ia\cdot\xi}
+ G_j(\theta+\xi)F_l(\theta+\xi)\,d\xi\qquad(a\in\Z^r).
+\]
+For fixed $j,l$ the sum over $a$ is absolutely convergent and equals
+$G_j(\theta)F_l(\theta)$ by Fourier series. We will bound this sum
+using the relation between $a$ and $B$.
+
+\begin{proposition}\label{prop:packets}
+Under \eqref{eq:ih}, for $1\le j\le n_0$, $l\ge0$, any fixed integer
+$N_0>r$ and all $\Delta\in\Z^r$ we have
+\begin{equation}\label{eq:packets}
+ \asnorm{\Pi_{\of a+\Delta} W_{j,l,a}(\theta)}
+ \lesssim M\ee_R\e^{-cRl}d_j(1+|\Delta|)^{-N_0},
+ \qquad\ee_R\longrightarrow0 .
+\end{equation}
+In particular
+\begin{equation}\label{eq:total}
+ \|G_j(\theta)F_l(\theta)\|_2
+ \lesssim M\ee_R\e^{-cRl}d_j.
+\end{equation}
+\end{proposition}
+\begin{proof}
+We use the maximum norm on integer vectors. First omit the projection.
+The exact identity
+\begin{equation}\label{eq:duhamel}
+ G_j F_l=T^{j-p}G_pF_l-\sum_{s=p+1}^j T^{j-s}E_s F_l
+ \qquad(1\le p\le j)
+\end{equation}
+follows directly from \eqref{eq:renew}. In particular the long product is
+unrestricted by the auxiliary stopping labels. Use $p=1$ first. Write
+$H_s=G_1F_l$ for $s=1$ and $H_s=E_s F_l$ for $s\ge2$.
+By Proposition~\ref{prop:exc}, \eqref{eq:smallF} and
+Lemma~\ref{lem:initial}, their $L^2$ norms on a fixed complex ball are bounded
+by
+\[
+ C L^{-r/2}\ (s=1,l=0),\qquad C\e^{-cRl}\ (s=1,l>0),\qquad
+ C\e^{-cR(s+l)}\ (s\ge2).
+\]
+For the first bound use $G_1F_0=(D_\theta u_\theta-E_1u_\theta)/\av(u_\theta)$.
+
+Partition the true prefix displacement of $T^{j-s}$ into smooth bins
+of $t/L$ with a partition of unity in \eqref{eq:prefix}. For zero length
+use the single identity bin. Denote the resulting operator by
+$S_{b'}(\theta+\xi)$. For a fixed offset $h=a-b'$ take the square sum in
+$a$, so the bin label varies with $a$. For any analytic terminal vector
+$H$ one has
+\begin{align}
+ &\asnorm{\int \rho(\xi)\e^{-ia\cdot\xi}
+ S_{a-h}(\theta+\xi)H(\theta+\xi)\,d\xi}\nonumber\\
+ &\hspace{1cm}\le C_Q M d_{j-s}(1+|h|)^{-Q}
+ \sup_{\theta'\text{ in the complex ball}}\|H(\theta')\|_2.\label{eq:ibp}
+\end{align}
+Indeed remove $\e^{ib'\cdot(\theta+\xi)}$ from the bin operator.
+Integrate by parts in a coordinate of maximal $|h_i|$ if $h\ne0$.
+The centered operator derivatives obey \eqref{eq:prefixbound} simultaneously
+in the bins. Use Cauchy estimates on $H$, the triangle inequality for
+the Hilbert space of sequences, and the compact support of $\rho$.
+The real balls are chosen so $\theta+\xi$ stays in a fixed smaller complex
+ball. Only the front constant depends on $Q$.
+Since $d_{j-s}\le(1+s)^{r/4}d_j$, summing over $s,h$ gives
+\begin{equation}\label{eq:unproj}
+ \asnorm{W_{j,l,a}}\lesssim
+ M(L^{-r/2}+\e^{-cR})\e^{-c'Rl} d_j .
+\end{equation}
+In the portion $|a|>C_3j$ for a sufficiently large fixed $C_3$,
+any additional fixed power of $1+|a|$ may be inserted on the left by
+increasing $Q$, since $|b'|\le Cj$ on every contributing bin.
+
+We prove a bound with exponent $2N_0$ in \eqref{eq:packets} without the
+small factor, then take the geometric mean with \eqref{eq:unproj}.
+Put $D=1+|\Delta|$ and $B=\of a+\Delta$. Consider large $D$ only.
+If $D>C_4(j+l+1)$ for a large fixed $C_4$, first take $|a|\ge c_4D$
+with $c_4$ small depending only on $\of$. We can assume $c_4 C_4>C_3$
+and use the extra powers after \eqref{eq:unproj}. For $|a|<c_4D$
+one has $|B|\ge D/2$. Where $\Pi_B\ne0$, a positive spectral coordinate
+therefore costs $\exp(-LD/2)$ by taking one $U_i$ derivative.
+The $C^1$ bound for $W_{j,l,a}$ is $\exp(CR(j+l+1))$ by
+Proposition~\ref{prop:exc} and \eqref{eq:smallF}. Taking $C_4$ large after
+$L/R$ is fixed absorbs this loss and the $O(D^r)$ possible indices, with
+the desired $d_j\e^{-c'Rl}D^{-2N_0}$ to spare.
+
+Hence suppose $D\le C_4(j+l+1)$. If $l\ge\log(2+D)$, half the exponential
+in $l$ in \eqref{eq:unproj} supplies the desired power for large $R$.
+Otherwise set $p=\lceil\log(2+D)\rceil$ in \eqref{eq:duhamel}. For all
+sufficiently large $D$ we have $m=j-p\ge C_1p$, with the constant of
+Proposition~\ref{prop:chart}. All $s>p$ terms have an extra $\exp(-cRp)$
+by \eqref{eq:ibp}, sufficient for the desired decay. For $G_p F_l$ the
+strings with deficient cumulative $\alpha_{12}$ have $L^2$ cost
+$C^p\exp(-cRp-cRl)$ on the complex ball, again sufficient after
+\eqref{eq:ibp}. The remaining part $F$ has $X$ frequencies of modulus
+at least $\exp(\beta Rp/2)$, $\|F\|_{P,s_*}\le C^p\exp(-cRl)$ and
+$\|F\|_{C^1}\le\exp(CRp)$ since $l\le p$. It satisfies the hypotheses
+of Proposition~\ref{prop:chart} with $H=C^p\exp(-cRl)$ and a fixed large
+$C_0$.
+
+For $|h|\ge c_5D$ with $c_5>0$ small use \eqref{eq:ibp} with $s=p$.
+The cost $C^p(1+p)^{r/4}$ is polynomial in $D$ with a base $C$ independent
+of $Q$. Choose $Q$ so the sum in $h$ has the required decay.
+For the remaining offsets choose $i$ with $|\Delta_i|$ maximal.
+Then $B_i-\alpha_{1i}(b')=\Delta_i+\alpha_{1i}(h)$ has the same sign as
+$\Delta_i$ and modulus at least $c_6D$.
+For negative sign, the smooth cutoff of \eqref{eq:low} is identically one
+on the tested shell whenever $\Pi_B\ne0$, including $B_i=0$. Thus the
+square sum at this fixed $h$ is bounded in norm by
+$C\e^{-cRp} M d_m H$ before integration against $\rho$.
+For positive sign, use the split in \eqref{eq:high}. If the regular
+part is nonempty, then
+$\alpha_{1i}(Lb')\ge c_1Rm/2-CL>0$, so $B_i\ge1$. Dividing the derivative
+bound by the frequency lower bound $\exp(LB_i)$ and summing in squares
+costs at most
+\[
+ C M d_m\exp(-c_6LD+CL+CRp)\|F\|_{C^1}.
+\]
+The first exponential decay absorbs all losses for large $D$, since
+$p=O(\log D)$. The error part costs at most $C\e^{-cRp} M d_m H$.
+Integration by the triangle inequality and summation over the $O(D^r)$
+offsets cost only a polynomial, including the ratio $d_m/d_j$.
+Increasing $R$ supplies the claimed power of $D^{-1}$, retaining
+$\exp(-c'Rl)$ since $l\le p$. The thresholds on $D$ can all be fixed
+before letting $R$ grow. This proves \eqref{eq:packets} by the geometric
+mean argument.
+
+For fixed $\Delta$ the projections $\Pi_{\of a+\Delta}$ are pairwise
+orthogonal as $a$ varies by injectivity of $\of$. Thus the left side
+of \eqref{eq:packets} is exactly the norm of the sum of its projected
+vectors. Summing over $\Delta$ proves \eqref{eq:total}. One may first
+take a finite set of $a$, use the estimate for its partial sum, then
+use the absolute convergence of the Fourier series.
+\end{proof}
+
+\section{Closing the induction}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Choose a nonnegative Schwartz function $\Phi$ with smooth Fourier transform
+supported in the small real tilt ball and with $\Phi\ge1$ on an enlargement
+of $[0,1]^r$. For instance use the squared modulus of a sufficiently slowly
+varying Fourier transform of a smooth bump of positive integral, rescaled by
+a constant. Write
+$\Phi(x)=(2\pi)^{-r}\int\widehat\Phi(\theta)\e^{i x\cdot\theta}d\theta$.
+The $a$th Fourier coefficient on $[-\pi,\pi]^r$ of
+$\widehat\Phi(\theta)T_\theta^{n_0} u_\theta$ is, on the chart,
+\[
+ \chi(u)\sum_g\mu^{*n_0}(g) J_g(k)
+ \Phi((t_g(k)-t_u)/L-a)\ge\chi(u) H_{n_0,a}(k),
+\]
+since $t_u$ is bounded there. By Bessel's inequality, or Parseval,
+and $u_\theta=\av(u_\theta)F_0$ with bounded scalar,
+\begin{equation}\label{eq:bessel}
+ \|\mathfrak H_{n_0}\|_{2}
+ \le C\|T_\theta^{n_0}F_0\|_{L^2(d\theta;L^2(Z))},
+\end{equation}
+where the integral on the right is over the small real ball.
+The chart contributes the fixed positive factor $V^{-1}\int\chi^2$ to
+the squared norm of each lower bound.
+
+For $r>4$ the sequence $d_n$ is summable and
+$\sum_{j+k=n}d_j d_k\le C d_n$ by splitting at $n/2$. Also
+$\sum_{l\le n}\e^{-cRl}d_{n-l}\le C d_n$, since
+$d_{n-l}/d_n\le(1+l)^{r/4}$.
+Use \eqref{eq:expansion}, the $L^2(d\theta)$ estimate of
+Lemma~\ref{lem:primal}, \eqref{eq:smallF} for $j=0$ and
+\eqref{eq:total} for $j>0$. This gives
+\[
+ \|\mathfrak H_{n_0}\|_2\le
+ C\sum_{l+k=n_0}\e^{-cRl}d_k+
+ C M\ee_R\sum_{\substack{j+l+k=n_0\\ j\ge1}}
+ d_j\e^{-cRl}d_k
+ \le (C_5+C_6 M\ee_R)d_{n_0}.
+\]
+At time zero the sole occupied bin is the zero bin and the density is one.
+Fix $M\ge\max(1,2C_5)$ and then fix one $R$ sufficiently large that all
+estimates hold and $C_6\ee_R\le1/2$. This closes \eqref{eq:ih} for every
+$n_0$.
+
+The integrated estimate has closed the induction on the sum of squares
+over bins. For the density summed over all bins we use the expansion again,
+this time at $\theta=0$. Since $\omega_k(0)=1$ for
+all $k$, summation of \eqref{eq:smallF} and \eqref{eq:total} over $j,l$
+gives $\sup_n\|T_0^n u_0\|_2<\infty$. The lift identifies this with
+$\sup_n\|\LL^n\one\|_2<\infty$ up to a fixed positive factor.
+These densities are nonnegative of mass one and descend to $\XX$.
+Their Ces\`aro averages admit a weakly converging subsequence in $L^2(m)$.
+The limit $f$ is nonnegative by testing on indicators and has integral
+one by testing against the constant. For the now fixed finite law $\LL$
+is bounded on $L^2(m)$ by the smooth change of variables on the compact
+flag space. Applying $\LL-\id$ to the averages gives
+$(\LL^n\one-\one)/n$, which tends to zero in norm. Thus $\LL f=f$.
+For every Borel set $E$, the probability $\nu=fm$ satisfies
+\[
+ \nu(E)=\int_E\LL f\,dm
+       =\sum_g\mu(g)\int_{\{x:gx\in E\}}f(x)\,dm(x).
+\]
+If $m(E)=0$ then $\nu(E)=0$, so $\nu(\XX\setminus E)=1$.
+This contradicts the required null-set criterion for singularity.
+\end{proof}
+
+\appendix
+\section{An explicit lattice}\label{app:lattice}
+
+Let $a=2^{1/4}$, $\mathcal O=\Z[a]$, $E=\mathbb Q(a)$,
+with involution $a\mapsto-a$. The real embeddings $\sigma_+,\sigma_-$ send
+$a$ to $a,-a$, and the complex embedding $\tau$ sends it to $ia$.
+The image of $\mathcal O^d$ in $\R^d\oplus\R^d\oplus\C^d$ is a full lattice
+$\Lambda$ by the Vandermonde determinant. On $E^d$ take
+$h(x,y)=\sum x_j\overline{y_j}$, using the indicated involution.
+Consider the determinant-one $\mathcal O$-linear automorphisms preserving $h$
+and project to the first real component. Their other components are the inverse
+transpose and a unitary matrix. Thus boundedness in the first component bounds
+the entire integral automorphism and the subgroup is discrete.
+
+For compactness let $g\in G$ act on this real vector space by
+$(g,g^{-t},I)$. The lattices $g\Lambda$ have fixed covolume and a uniform
+positive shortest-vector bound. Indeed for nonzero $x$ the algebraic integer
+$h(x,x)\in\Z[\sqrt2]$ has nonzero integral norm to $\mathbb Q$, since its
+other embedding is $\|\tau x\|^2>0$. Therefore
+\[
+ 1\le |\ip{g\sigma_+x}{g^{-t}\sigma_-x}|\,\|\tau x\|^2.
+\]
+For completeness, in dimension $N$ a Euclidean lattice of bounded covolume
+and shortest length bounded below has a basis of bounded length. Choose
+a shortest vector $v$. Packing the balls of radius $\|v\|/2$ bounds
+$\|v\|$ above in terms of the covolume. Since $v$ is primitive, orthogonal
+projection perpendicular to it gives a lattice of covolume divided by
+$\|v\|$. After subtracting the nearest multiple of $v$ from a lift, the
+component parallel to $v$ has length at most $\|v\|/2$. Thus the new
+shortest length is at least $\sqrt{3}\|v\|/2$. Induct on $N$ and lift
+a projected basis by the same rule, adjoining $v$.
+For any $g_n$ we may therefore
+pass to a subsequence and choose bases of $\Lambda$ whose transformed bases
+converge to a nonsingular real basis since the absolute covolume is fixed.
+Multiplication by $a$ commutes with
+the action, so its integral matrices in the chosen bases are bounded and may
+be taken constant. The values of $h$ on basis pairs and the $E$-linear determinant
+on basis $d$-tuples also become constant after passage to a subsequence.
+Indeed they lie in $\mathcal O$, their Archimedean coordinates are preserved by
+the action, and all are bounded by convergence of the transformed bases.
+Thus the map from the first chosen basis to the $n$th is an integral
+$\mathcal O$-linear automorphism preserving $h$ and determinant. Its first
+real component $\gamma_n$ lies in the prescribed group, and $g_n\gamma_n$
+remains in a compact subset of $G$. Every sequence of cosets thus admits a convergent subsequence.
+The quotient is a second countable manifold, hence compact. A bounded
+fundamental set gives finite positive invariant volume as in Section~3.
+
+Pass to the finite-index subgroup acting trivially modulo $3$ on $\Lambda$.
+If a nonidentity element had finite order, a suitable power would have prime
+order $q$ and the form $I+3^k B$, $k\ge1$, with $B$ not zero modulo $3$.
+Taking the $q$th power gives a contradiction modulo $3^{k+1}$ if $q\ne3$
+and modulo $3^{k+2}$ if $q=3$. This gives the torsion-free lattice required
+for the construction.
+
+\section{Scope of verification and provenance}\label{app:scope}
+
+The target in the accompanying Lean project is \texttt{KLP.Question}.
+The sign here is its negation. The subgroup defined by
+\texttt{KLP.parabolic} equals $B$ since the complete set of upper triangular
+matrices in $G$ is already a subgroup. The quotient action and the
+normalization of \texttt{KLP.SmoothReference} are those of Section~1.
+The law in \eqref{eq:step} is represented by its positive support and the
+same weights embedded in the extended nonnegative reals. The last display
+of the main proof is \texttt{KLP.Stationary}, and its following sentence
+negates \texttt{KLP.Singular}. The proof constructs a stationary probability
+directly and uses no uniqueness theorem.
+
+The Lean theorem \texttt{KLP.Endpoint.negative\_of\_orbit\_integral\_sq}
+covers the implication from the uniform square bound on real densities of
+the forward orbit to the negative answer, given the lattice, law and
+reference measure. It uses a setwise Ces\'aro limit with a uniform modulus
+of absolute continuity. A full signed Lean proof has not yet been verified.
+The first page summarizes the scope of the Lean results.
+The research, drafting and internal adversarial checks in this project used
+OpenAI Codex agents. The argument builds on an independent agent's broad
+shell construction, with a new square-sum induction and scalar estimate
+in this version. No human referee report or priority claim is implied.
+
+\begin{thebibliography}{10}
+\bibitem{Benard}
+T.~B\'enard, \emph{Proof of the singularity conjecture for discrete
+subgroups of $\SL_2(\R)$}, 2026.
+\href{https://arxiv.org/abs/2609.17506v3}{arXiv:2609.17506v3}.
+\bibitem{BQ}
+Y.~Benoist and J.-F.~Quint,
+\href{https://www.imo.universite-paris-saclay.fr/~yves.benoist/prepubli/15regularity.pdf}
+{\emph{On the regularity of stationary measures}},
+Israel J. Math. \textbf{226} (2018), 1--14.
+\bibitem{KLP}
+V.~A.~Kaimanovich and V.~Le Prince,
+\emph{Matrix random products with singular harmonic measure},
+Geom. Dedicata \textbf{150} (2011), 257--279.
+\href{https://arxiv.org/abs/0807.1015v1}{arXiv:0807.1015v1}.
+\bibitem{KZ}
+D.~M.~Kim and A.~Zimmer, \emph{A note on the singularity conjecture for
+infinite covolume discrete subgroups}, 2025.
+\href{https://arxiv.org/abs/2508.05756v1}{arXiv:2508.05756v1}.
+\bibitem{LTV}
+H.~Lee, G.~Tiozzo and W.~van Limbeek,
+\emph{Singularity of Furstenberg measure of infinite covolume discrete
+subgroups in higher rank}, Int. Math. Res. Not. \textbf{2026} (22), rnag242.
+Numbering here refers to
+\href{https://arxiv.org/abs/2508.06329v1}{arXiv:2508.06329v1}.
+\end{thebibliography}
+\end{document}

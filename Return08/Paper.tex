@@ -1,0 +1,525 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[letterpaper,textwidth=6.15in,textheight=9.02in,centering,headsep=15pt]{geometry}
+\usepackage{color}
+\definecolor{ink}{rgb}{0.05,0.20,0.33}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+  pdftitle={A 3/2 return bound on nonamenable Cayley graphs},
+  pdfauthor={Generated with OpenAI Codex}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\Lean}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{1em}
+\allowdisplaybreaks[1]
+\raggedbottom
+
+\title[Return probabilities on nonamenable Cayley graphs]{A \texorpdfstring{$3/2$}{3/2} return bound on nonamenable Cayley graphs}
+\author{\NoCaseChange{Generated with OpenAI Codex}}
+\date{17 December 2026}
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\relax\fi
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\relax\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\hypersetup{pdfcreator={LaTeX},
+  pdfproducer={pdfTeX},
+  pdfstartpage={},
+  pdfstartview={}}
+\begin{document}
+\begin{abstract}
+For simple random walk on a nonamenable Cayley graph of finite degree,
+we prove an upper bound of order $\rho^n n^{-3/2}$ for the probability
+of return at time $n$, where $\rho$ is the return spectral radius.
+The estimate holds at all positive times, including for periodic walks.
+We pair the antisymmetric current of two Green columns with a bounded
+function chosen using a third pole. Summing the resulting energy estimate
+bounds the cube of the squared column norm by a triangle sum. A weighted
+inequality for that sum gives the required estimate directly above the
+spectral radius.
+\end{abstract}
+\maketitle
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\small\raggedright
+\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}
+\hyphenpenalty=10000\relax
+\hrule height 0.35pt\relax\vskip 6pt
+Project initiated and shared by Ron Duvdevani. I selected the question and directed the AI workflow. Codex generated the mathematical argument, manuscript and Lean code. I claim no personal mathematical credit or priority for these arguments. I do not claim to understand or to have independently verified every step. I am sharing this draft for independent scrutiny.
+The supplied research notes proposed the three-pole current argument.
+\par\smallskip
+\mbox{\textbf{Lean coverage}\enspace\textit{Main theorem formalized}.}
+The audit checked \texttt{\detokenize{Return08.solution}} against cached imports. \texttt{\detokenize{Return08.question_iff_graph}} connects the squared inequality to the graph statement. \texttt{\detokenize{Return08.explicit_bound}} gives the explicit constant for the uniform simple Cayley walk at every positive time, including periodic cases. The separate signed-path proof is outside this comparison.
+\par\vskip 6pt\hrule height 0.35pt\relax
+\end{minipage}\par\medskip
+
+\section{The statement and the method}\label{sec:intro}
+
+Let $\Gamma$ be a discrete group with identity $e$ and a finite, nonempty
+generating set $S=S^{-1}$ with $e\notin S$. Write $d=\abs S$. Join $x$
+to $xs$ for each $s\in S$. There are exactly $d$ distinct neighbors,
+with one for each involution in $S$. The walk multiplies on the right
+by independent uniform elements of $S$. Write
+\[
+  p_n(x,y)=\mathbb P_x(X_n=y),\qquad
+  u_n=p_n(e,e),\qquad \rho=\limsup_{n\to\infty}u_n^{1/n}.
+\]
+For a finite vertex set $F$, let $\partial F$ consist of edges with just
+one endpoint in $F$. Nonamenability means that $\abs{\partial F}\ge
+c\abs F$ for all such $F$ and some $c>0$.
+
+\begin{theorem}\label{thm:main}
+If the Cayley graph is nonamenable, then for every integer $n\ge1$,
+\begin{equation}\label{eq:result}
+ u_n\le \frac{512\,d^{3/2}}{\sqrt{\rho}\,(1-\rho)^2}\,
+                 \rho^n n^{-3/2}.
+\end{equation}
+\end{theorem}
+
+The constant is explicit for convenience. The theorem answers the
+nonamenable simple Cayley case of the folklore conjecture recorded by
+Tang \cite[Conjecture~1.1]{Tang}. The conjecture concerns transient
+vertex-transitive graphs. Tang's Theorem~1.2 assumes the existence of
+a closed, transitive, amenable and nonunimodular group of automorphisms.
+Here the only symmetry used beyond reversibility is left translation.
+The conclusion is an upper bound. We make no assertion of a matching
+lower bound or a local limit asymptotic.
+
+Kesten's criterion gives $\rho<1$ exactly in the nonamenable case
+for this symmetric generating walk
+\cite[Lemma~1 and the theorem on p.~150]{Kesten}. In this setting the
+edge condition is the failure of the F{\o}lner condition. Indeed
+$2\abs{\partial F}=\sum_{s\in S}\abs{Fs\mathbin\triangle F}$,
+and deleting initial letters from a word one at a time gives the
+corresponding bound by a sum over its letters. Appendix~\ref{sec:bridge}
+proves the graph criterion directly and identifies the operator radius.
+
+\subsection*{Strategy and precedents}
+For a parameter $\lambda$ just above $\rho$, let $g$ be the Green
+kernel of $\lambda I-P$, where $P$ is the transition matrix. Let $Q$
+be the sum of squares of a row and $T$ the sum of products of $g$
+around triangles with one vertex fixed. We will show that
+\[
+               Q^3\ \le\ C_1 T,\qquad
+               T\ \le\ \frac{2Q}{\lambda-\rho}
+\]
+with $C_1$ independent of $\lambda$. For $\lambda-\rho$ of order $1/n$, the bound on $Q$ controls a block of order $n^2$ terms.
+
+For symmetric admissible finite-range walks on non-elementary hyperbolic groups, Gou\"ezel
+\cite[Proposition~3.2 and Corollary~3.3]{Gou} proves a two-sided
+comparison and uses a differential inequality. In the relatively
+hyperbolic setting, Dussaule's comparison
+\cite[Proposition~5.6, (15) and (20)]{Dus} includes a lower bound
+on the triangle sum. In their generating-function convention the
+parameter is $1/\lambda$ and the Green kernel is $\lambda g$.
+A recent public reduction \cite{OMA} suggests signed counts of triples
+of paths and leaves the relevant graph estimates as a hypothesis.
+
+The step here is to obtain the lower bound on $T$ without geometric
+conditions on triangles. The difference of two products on an edge
+measures how the ratio of two columns changes, as in ground state
+transforms on graphs \cite[Proposition~4.8]{KPP}. We choose a bounded
+ratio with coefficients that depend on the third pole. This choice
+allows the square of the third column to enter the estimate. A row
+overlap calculation then gives three factors of $Q$.
+We prove all estimates below and make no priority claim.
+
+\section{Positive kernels and a weighted estimate}\label{sec:green}
+
+The group is countable, since finite words map onto it. By inverse
+closure and path reversal $p_n$ is symmetric. Left translations
+preserve it. Concatenation gives $u_{kn}\ge u_n^k$, so
+\begin{equation}\label{eq:rho}
+ \rho=\sup_{n\ge1}u_n^{1/n}
+ =\inf\{r\ge0:\ u_n\le r^n\ \text{for all }n\ge0\}.
+\end{equation}
+Indeed, taking roots along multiples of any fixed $n\ge1$ proves the
+first equality, even when some returns vanish. The set in the second
+equality consists of the nonnegative upper bounds of these roots.
+In particular $\rho\le1$ and $\rho\ge d^{-1/2}>0$ since $u_2=1/d$.
+The convolution identity gives
+\begin{equation}\label{eq:dot}
+ \sum_z p_i(x,z)p_j(x,z)=u_{i+j},\qquad
+  0\le p_n(x,y)\le\sqrt{u_{2n}}\le\rho^n .
+\end{equation}
+
+Put $Pf(x)=d^{-1}\sum_{s\in S} f(xs)$. For $\lambda>\rho$, define
+\[
+ g_\lambda(x,y)=\sum_{n\ge0}\frac{p_n(x,y)}{\lambda^{n+1}},
+ \qquad g=g_\lambda,\qquad M=g(e,e).
+\]
+The series converges by \eqref{eq:dot}, and every entry is strictly
+positive by connectedness. Its kernel is symmetric and left invariant,
+with constant diagonal $M$. For each $b$, shifting the series gives
+\begin{equation}\label{eq:res}
+        \lambda g(x,b)=Pg(\cdot,b)(x)+\one_{\{x=b\}} .
+\end{equation}
+
+\begin{lemma}\label{lem:comp}
+If $f,h\ge0$ and $\lambda f\ge Pf+h$, then for every finite $F$,
+\[
+          \sum_{y\in F}g(x,y)h(y)\le f(x).
+\]
+Also, for every $x,z,b$,
+\begin{equation}\label{eq:three}
+                 g(x,z)g(z,b)\le M g(x,b).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $g^{[N]}$ for the sum over $0\le n<N$. It starts at zero and
+satisfies \eqref{eq:res} with $g^{[N+1]}$ on the left and $g^{[N]}$
+on the right. The first assertion follows by induction for $g^{[N]}$
+using $h\one_F\le h$, then by passage to the limit.
+For the second assertion, induct on $N$ in
+$g^{[N]}(x,z)g(z,b)\le M g(x,b)$. At $x=z$ use
+$g^{[N]}(z,z)\le M$. Elsewhere the source term of the truncated
+column at $z$ vanishes. Averaging the inductive inequality over the
+neighbors of $x$ and using $Pg(\cdot,b)\le\lambda g(\cdot,b)$ proves the
+next step. Let $N$ tend to infinity.
+\end{proof}
+
+\goodbreak
+\begin{lemma}\label{lem:diag}
+For $\rho<\lambda<1$, one has $(1-\lambda)M\le d-1$.
+\end{lemma}
+\begin{proof}
+For $s\in S$ put $t=g(e,s)$ and
+$h(y)=M g(y,s)-t g(y,e)$. By \eqref{eq:three}, $h\ge0$.
+Since $h(e)=0$, \eqref{eq:res} gives $Ph(e)=t$. Thus
+\[
+ (M-t)(M+t)=h(s)\le dt\le d(M+t).
+\]
+It follows that $M-g(e,s)\le d$. Average over $s$, using
+$d^{-1}\sum_s g(e,s)=\lambda M-1$.
+\end{proof}
+
+\begin{lemma}\label{lem:schur}
+For $\rho<\mu<\lambda$ and a fixed $a$, both sums
+\[
+ Q=\sum_x g(a,x)^2,\qquad
+ T=\sum_{b,c}g(a,b)g(a,c)g(b,c)
+\]
+are finite, and $(\lambda-\mu)T\le Q$. The sums are independent of $a$.
+\end{lemma}
+\begin{proof}
+Set $f(x)=g_\mu(x,a)$. Then $f\ge g(\cdot,a)>0$, and
+$\lambda f\ge Pf+(\lambda-\mu)f$. Lemma~\ref{lem:comp} gives
+\begin{equation}\label{eq:weight}
+       (\lambda-\mu)\sum_{y\in F}g(x,y)f(y)\le f(x)
+       \qquad(F\text{ finite}).
+\end{equation}
+At $x=a$ this bounds every partial sum for $Q$ by
+$f(a)/(\lambda-\mu)$. For the triangle sum use the following elementary
+weighted inequality with $U_b=g(a,b)$,
+\[
+ 2U_bU_c\le U_b^2\frac{f(c)}{f(b)}
+                  +U_c^2\frac{f(b)}{f(c)} .
+\]
+Multiply by $g(b,c)$ and sum on $F\times F$. The two terms give equal
+sums by symmetry. Applying \eqref{eq:weight} at $b$ bounds
+$\lambda-\mu$ times the partial triangle sum by $\sum_{b\in F}U_b^2$.
+These squares of finite sets cover every finite set of pairs, so
+nonnegativity gives the assertion. Independence follows by translation.
+\end{proof}
+
+\section{An edge estimate with three poles}\label{sec:flux}
+
+Fix $\rho<\lambda<1$ and vertices $a,b,c$, possibly coincident. In
+this section write
+\[
+ U_x=g(x,a),\qquad V_x=g(x,b),\qquad W_x=g(x,c).
+\]
+For $y=xs$ put
+\[
+                     J_{xy}=V_xU_y-U_xV_y .
+\]
+We sum over directed edges $(x,xs)$, with $s\in S$ and no factor $1/d$.
+
+\begin{proposition}\label{prop:energy}
+For any three poles,
+\begin{equation}\label{eq:energy}
+    \sum_{x,s} W_x^2 J_{x,xs}^2
+       \le 8d^2 M^2\, g(a,b)g(a,c)g(b,c).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The current is antisymmetric. Apply \eqref{eq:res} to the two columns
+to get the signed divergence
+\[
+ \sum_s J_{x,xs}
+       =d\bigl(U_x\one_{\{x=b\}}-V_x\one_{\{x=a\}}\bigr).
+\]
+For fixed $s$, Cauchy--Schwarz and the bijection $x\mapsto xs$ give
+$\sum_x |J_{x,xs}|\le2Q$. Thus for every bounded $\phi$ we can reverse
+edges via $(x,s)\mapsto(xs,s^{-1})$, obtaining
+\begin{align}
+ \sum_{x,s}J_{x,xs}(\phi_{xs}-\phi_x)
+   &=-2\sum_x \phi_x\sum_s J_{x,xs} \notag\\
+   &=2d\, g(a,b)(\phi_a-\phi_b). \label{eq:ibp}
+\end{align}
+
+To insert the factor $W_x^2$, choose
+\[
+    A=g(a,c),\qquad B=g(b,c),\qquad
+    D_x=BU_x+AV_x,\qquad \phi_x=\frac{BU_x}{D_x}.
+\]
+All denominators are positive and $0<\phi_x<1$. Direct subtraction
+gives the identity
+\begin{equation}\label{eq:current}
+ J_{xy}(\phi_y-\phi_x)=\frac{AB J_{xy}^2}{D_xD_y}\ge0 .
+\end{equation}
+For these coefficients, multiplying the denominator by $W_x$
+and applying \eqref{eq:three} twice gives
+\[
+      W_x D_x=B W_xU_x+A W_xV_x\le 2MAB .
+\]
+On an edge, \eqref{eq:res} gives $U_y\le d\lambda U_x$ and
+$V_y\le d\lambda V_x$, whence $D_y\le dD_x$. Consequently
+\[
+ W_x^2 D_xD_y\le 4dM^2 A^2B^2,\qquad
+ W_x^2J_{xy}^2\le 4dM^2 AB\,J_{xy}(\phi_y-\phi_x).
+\]
+Summing and applying \eqref{eq:ibp} proves \eqref{eq:energy}, since
+$\phi_a-\phi_b\le1$.
+\end{proof}
+
+\section{The lower bound on the triangle sum}\label{sec:mass}
+
+\begin{proposition}\label{prop:cube}
+For $\rho<\lambda<1$,
+\begin{equation}\label{eq:cube}
+               d(1-\lambda)Q^3 \le 8d^2 M^2 T .
+\end{equation}
+In particular, if $\rho<\lambda\le(1+\rho)/2$, then
+\begin{equation}\label{eq:mass}
+               (\lambda-\rho)Q^2\le\frac{128d^3}{(1-\rho)^3}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Keep $a$ fixed. At a directed edge $x\to y$ consider the overlap
+\[
+                   H_{xy}=\sum_b g(x,b)g(y,b).
+\]
+By Cauchy--Schwarz, $0\le H_{xy}\le Q$. The rows at $x$ and $y$ have
+the same squared norm $Q$. Thus, with $U_x=g(x,a)$ as above,
+\begin{align}
+  \sum_b J_{xy}^2
+   &=(U_x^2+U_y^2)Q-2U_xU_y H_{xy} \notag\\
+   &=(U_x^2+U_y^2)(Q-H_{xy})+(U_x-U_y)^2 H_{xy} \notag\\
+   &\ge U_x^2(Q-H_{xy}). \label{eq:overlap}
+\end{align}
+Apply \eqref{eq:res} to sum these overlaps at $x$, obtaining
+\[
+ \sum_s H_{x,xs}
+    =d\sum_b g(x,b)\bigl(\lambda g(x,b)-\one_{\{x=b\}}\bigr)
+    =d(\lambda Q-M)\le d\lambda Q .
+\]
+In particular, the average deficit in \eqref{eq:overlap} is at least
+$(1-\lambda)Q$. No constancy of $H_{x,xs}$ over $s$ is needed.
+
+Sum \eqref{eq:energy} over $b,c$. On the left the $c$ sum contributes
+$\sum_c W_x^2=Q$. Next use \eqref{eq:overlap} and the deficit bound.
+The remaining $x$ sum gives $\sum_x U_x^2=Q$. In full,
+\[
+  8d^2M^2T
+    \ \ge\ \sum_{x,s}\biggl(\sum_b J_{x,xs}^2\biggr)
+                         \biggl(\sum_c W_x^2\biggr)
+    \ \ge\ d(1-\lambda)Q^2 \sum_x U_x^2 .
+\]
+All reindexed terms are nonnegative. Equivalently, restrict the tails
+$x$ to a finite set, sum over $b,c\in F$, let $F$ increase to $\Gamma$,
+and then increase the set of tails.
+
+Take $\mu=(\rho+\lambda)/2$ in Lemma~\ref{lem:schur} and use $Q>0$.
+Inequality \eqref{eq:cube} gives
+\[
+ (\lambda-\rho)Q^2
+ \le \frac{16d M^2}{1-\lambda}
+ \le \frac{16d^3}{(1-\lambda)^3},
+\]
+where the last step uses Lemma~\ref{lem:diag}. This proves
+\eqref{eq:mass}. The argument applies whether or not $Q$ stays bounded
+as $\lambda$ decreases to $\rho$.
+\end{proof}
+
+\section{Return probabilities at all times}\label{sec:extract}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Put $a_j=u_j/\rho^j$. By \eqref{eq:rho}, $0\le a_j\le1$. Summing the
+squares of the differences between the two functions
+$p_i(e,\cdot)/\rho^i$ and $p_j(e,\cdot)/\rho^j$ gives, by \eqref{eq:dot},
+\[
+                      2a_{i+j}\le a_{2i}+a_{2j}.
+\]
+Taking $j=i+2$ shows that $(a_{2i})_{i\ge0}$ is convex. Its successive
+differences are nondecreasing, so any positive difference would imply
+unbounded growth. Thus it is nonincreasing. Taking $j=i+1$ also gives
+$a_{2i+1}\le a_{2i}$. In particular $a_n\le a_{2k}$ whenever $2k\le n$,
+including when odd returns vanish.
+
+Fix $n\ge1$, and set
+\[
+   \alpha=\frac{\rho(1-\rho)}2,\qquad
+   \lambda=\rho+\frac{\alpha}{n},\qquad
+   I=\{2i:0\le i\le\lfloor n/4\rfloor,\ i\in\mathbb Z\}.
+\]
+Then $\rho<\lambda\le(1+\rho)/2<1$. Bernoulli's inequality gives
+\[
+   (\rho/\lambda)^n\ge1-\frac{n(\lambda-\rho)}{\lambda}
+                    =1-\frac{\alpha}{\lambda}\ge\frac12 .
+\]
+Retain the times in $I$ in each factor of the square defining $Q$.
+Using \eqref{eq:dot}, we find
+\[
+ Q\ge \sum_{i,j\in I}\frac{u_{i+j}}{\lambda^{i+j+2}}
+    = \lambda^{-2}\sum_{i,j\in I}a_{i+j}(\rho/\lambda)^{i+j}
+    \ge \frac{\abs I^2}{2}\,a_n
+    \ge \frac{n^2}{32}\,a_n .
+\]
+Here $i+j$ is even and at most $n$, and $\abs I=\lfloor n/4\rfloor+1$.
+By \eqref{eq:mass},
+\[
+     \frac{\alpha}{1024}\,n^3 a_n^2
+        \le (\lambda-\rho)Q^2 \le \frac{128d^3}{(1-\rho)^3}.
+\]
+Substituting $\alpha$ and taking square roots yields \eqref{eq:result}.
+\end{proof}
+
+\appendix
+\section{The graph and return criteria}\label{sec:bridge}
+
+Here is a direct proof of the spectral criterion for the present walks.
+
+\begin{proposition}\label{prop:criterion}
+There is a $c>0$ with $\abs{\partial F}\ge c\abs F$ for every finite
+$F\subseteq\Gamma$ if and only if $\rho<1$.
+\end{proposition}
+\begin{proof}
+Choose $\rho<\lambda<1$ and put $f(x)=g_\lambda(x,e)$. By
+\eqref{eq:res} we have $\sum_{s\in S} f(xs)/f(x)\le d\lambda$.
+Sum over $x\in F$, keeping only terms with $xs\in F$. Each internal edge gives two reciprocal ratios,
+whose sum is at least two. Hence $d\abs F-\abs{\partial F}\le
+d\lambda\abs F$.
+
+Conversely suppose the boundary inequality holds with $c>0$. We have
+$c\le d$ by testing a singleton. Write $a_+=\max(a,0)$. For
+nonnegative $w$ supported in a finite set $F$, we claim that
+\begin{equation}\label{eq:coarea}
+  c\sum_{x\in F}w_x
+    \le\sum_{x\in F,\,s\in S}(w_x-w_{xs})_+ .
+\end{equation}
+To prove it, induct on $\abs F$, starting with the empty set. Subtract
+$m\one_F$ from $w$, where $m$ is its minimum on $F$. The result vanishes
+at a minimizer and remains nonnegative. The left side decreases by
+$cm\abs F$, the right by $m\abs{\partial F}$. A vertex where the
+new value is zero contributes no positive outgoing difference. The
+induction hypothesis therefore gives \eqref{eq:coarea}.
+
+Use consecutive columns $g_x=p_n(x,e)$, $h_x=p_{n+1}(x,e)$ and
+$w_x=g_x^2+h_x^2$. Both columns have finite support. Set $U=u_{2n}$,
+$V=u_{2n+2}$, so that $\sum_x w_x=U+V$. For $t>0$ and $y=xs$,
+\begin{equation}\label{eq:young}
+ t(w_x-w_y)_+\le t^2(w_x+w_y)
+               +(g_x-h_y)^2+(h_x-g_y)^2 .
+\end{equation}
+Indeed $t(a^2-b^2)\le (a-b)^2+t^2(a^2+b^2)$ follows by completing a
+square. Apply this twice, pairing $g_x$ with $h_y$ and $h_x$ with $g_y$.
+The right side is nonnegative, so taking the positive part on the left
+preserves the bound.
+
+By edge reversal and $Pg=h$,
+\[
+ \sum_{x,s}g_x h_{xs}=\sum_{x,s}h_x g_{xs}=d\sum_x h_x^2=dV.
+\]
+Thus the sum of the last two squares
+in \eqref{eq:young} over all directed edges is $2d(U-V)$. Combining
+\eqref{eq:coarea} and \eqref{eq:young} gives
+\[
+                  tc(U+V)\le 2dt^2(U+V)+2d(U-V).
+\]
+With $t=c/(4d)$ we get $t^2(U+V)\le U-V$, hence
+$V\le(1-t^2)U$. Consequently $u_{2n}\le(1-t^2)^n$ for every $n$.
+Finally $u_n^2\le u_{2n}$ by \eqref{eq:dot}, proving $\rho<1$.
+\end{proof}
+
+\subsection*{Operator interpretation}
+For completeness, the return radius agrees with the $\ell^2(\Gamma)$
+operator norm of $P$, as in \cite[Lemma~1]{Kesten}. Indeed $P$ is a
+self-adjoint contraction by inverse closure and translation invariance
+of counting measure. The identity $u_n=\langle\delta_e,P^n\delta_e\rangle$
+gives $\rho\le\|P\|$. Conversely, for any $\lambda>\rho$ put
+$f=g_\lambda(\cdot,e)>0$. Then $Pf\le\lambda f$. For finitely supported
+$\xi$, Cauchy--Schwarz in each row followed by symmetry gives
+\[
+ \sum_x |P\xi(x)|^2
+  \le \sum_x Pf(x)\,P(|\xi|^2/f)(x)
+  \le \lambda \sum_x \frac{|\xi(x)|^2}{f(x)} Pf(x)
+  \le \lambda^2\|\xi\|_2^2 .
+\]
+All sums here have finite support. By density $\|P\|\le\lambda$ for
+each $\lambda>\rho$, proving equality. Self-adjointness identifies
+this norm with the operator spectral radius. This interpretation is
+background and plays no role in the formal proof.
+
+\section*{Formal statement and provenance}
+The Lean~4 proof uses a finite subset of a group and computes transition
+probabilities by conditioning on the first right step. Uniform
+independent choices give exactly this recursion. The theorem
+\Lean{Return08.solution} has type \Lean{Return08.Question}. It uses
+the infimum in \eqref{eq:rho}, assumes it is less than one, and asserts
+that a single $K>0$ bounds $n^3u_n^2/(\rho^n)^2$ for all $n\ge1$.
+The accompanying lemmas prove \eqref{eq:rho},
+Proposition~\ref{prop:criterion} and the equivalence with the unsquared
+formulation. A separate theorem, \Lean{Return08.explicit\_bound},
+proves \eqref{eq:result} with the displayed constant.
+The identification with the probabilistic model and transport to a
+countable copy of the group are ordinary mathematical conventions.
+The first page summarizes the scope of the formal proof.
+
+AI agents prepared this note and the Lean files.
+The supplied research notes proposed the three-pole
+current argument. We reconstructed it, used a fixed-edge expansion
+and replaced differentiation at the spectral edge by a weighted sum
+estimate. The AI reviews are separate from Lean checking.
+No human peer review is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{Dus}
+M.~Dussaule,
+\href{https://doi.org/10.1017/etds.2021.7}{Local limit theorems in relatively
+hyperbolic groups I: rough estimates},
+\emph{Ergodic Theory Dynam. Systems} \textbf{42} (2022), 1926--1966.
+
+\bibitem{Gou}
+S.~Gou\"ezel,
+\href{https://arxiv.org/abs/1209.3217}{Local limit theorem for symmetric
+random walks in Gromov-hyperbolic groups},
+\emph{J. Amer. Math. Soc.} \textbf{27} (2014), 893--928.
+
+\bibitem{KPP}
+M.~Keller, Y.~Pinchover and F.~Pogorzelski,
+\href{https://arxiv.org/abs/1708.09664}{Criticality theory for
+Schr\"odinger operators on graphs}, arXiv:1708.09664, version~1 (2017).
+
+\bibitem{Kesten}
+H.~Kesten,
+\href{https://doi.org/10.7146/math.scand.a-10568}{Full Banach mean
+values on countable groups},
+\emph{Math. Scand.} \textbf{7} (1959), 146--156.
+
+\bibitem{OMA}
+Open Math Agents, submission by \Lean{dzako},
+\href{https://github.com/lefttosolve2/open-math-agents/blob/41fddcac7f48d9e440aa5c97a4ceba92812dda76/reductions/arxiv-2106.03174.R2.lean}{reduction
+\Lean{arxiv-2106.03174.R2}}, hypothesis H3 and introductory comment,
+pull request 277308 (December 2026).
+
+\bibitem{Tang}
+P.~Tang,
+\href{https://doi.org/10.1214/22-EJP859}{Return probabilities on
+nonunimodular transitive graphs},
+\emph{Electron. J. Probab.} \textbf{27} (2022), paper no.~136, 1--27.
+\end{thebibliography}
+\end{document}

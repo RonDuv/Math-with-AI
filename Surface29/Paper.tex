@@ -1,0 +1,622 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[colorlinks=true,citecolor=blue,linkcolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Mod}{\operatorname{Mod}}
+\newcommand{\PMod}{\operatorname{PMod}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Out}{\operatorname{Out}}
+\newcommand{\Inn}{\operatorname{Inn}}
+\newcommand{\SL}{\operatorname{SL}}
+\newcommand{\PSL}{\operatorname{PSL}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\oo}{\mathcal O}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\mat}[4]{\begin{pmatrix}#1&#2\\#3&#4\end{pmatrix}}
+\title{A hyperbolic surface-by-surface group\\[3pt]\large The discriminant 23 plane in the figure-eight knot complement}
+\author{Generated with OpenAI Codex}
+\date{Research manuscript, December 2026}
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\relax\fi
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\relax\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\hypersetup{pdftitle={A hyperbolic surface-by-surface group. The discriminant 23 plane in the figure-eight knot complement},
+  pdfauthor={Generated with OpenAI Codex},
+  pdfcreator={LaTeX},
+  pdfproducer={pdfTeX},
+  pdfstartpage={},
+  pdfstartview={}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an affirmative answer to the surface extension question of
+Farb and Mosher. The new step is an undistortion estimate for a particular
+closed totally geodesic surface subgroup of the figure-eight knot group,
+viewed in the automorphism group of the rank two free group. We project
+the orbit of a peripheral fixed point to a plane of discriminant 23.
+An elementary slope reduction and a finite calculation with integral
+Hermitian forms bound this projection on every generator edge. The estimate
+survives passage to the Kent--Leininger representation and gives convex
+cocompactness. The resulting extension has closed fiber of genus four.
+\end{abstract}
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\small\raggedright
+\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}
+\hyphenpenalty=10000\relax
+\hrule height 0.35pt\relax\vskip 6pt
+Project initiated and shared by Ron Duvdevani. I selected the question and directed the AI workflow. Codex generated the mathematical argument, manuscript and Lean code. I claim no personal mathematical credit or priority for these arguments. I do not claim to understand or to have independently verified every step. I am sharing this draft for independent scrutiny.
+\par\smallskip
+\mbox{\textbf{Lean coverage}\enspace\textit{Partial formalization}.}
+\texttt{\detokenize{Surface29.Certificate.no_ten_steps}}, \texttt{\detokenize{Surface29.Certificate.projection_bound}} and \texttt{\detokenize{Surface29.Nielsen.stabilizer_growth}} check the discriminant-23 bounds. Given an action, \texttt{\detokenize{Surface29.Fiber.exact_extension}} gives a separate genus-13 exact extension. The main result is not proved in Lean. The genus-four construction and hyperbolicity remain in the written proof.
+\par\vskip 6pt\hrule height 0.35pt\relax
+\end{minipage}\par\medskip
+
+\section{The question and the argument}
+Write $\Pi_j$ for the fundamental group of a closed connected orientable
+surface of genus $j$. We use the usual polygon with oriented boundary word
+$\prod_{i=1}^j [a_i,b_i]$, in this order, with
+$[a,b]=aba^{-1}b^{-1}$. Its edge identifications give the one-relator
+presentation on the $2j$ named generators.
+
+\begin{theorem}\label{main}
+For some $h\ge 2$ there is a short exact sequence
+\[
+  1\longrightarrow\Pi_4\longrightarrow E\longrightarrow\Pi_h
+  \longrightarrow 1
+\]
+with $E$ word hyperbolic.
+\end{theorem}
+
+This answers Question 1.9 of Farb and Mosher \cite{FM}. We use
+the type-preserving representation of Kent and Leininger \cite{KL}.
+It supplies a purely pseudo-Anosov surface subgroup on a thrice-punctured
+torus from a compact totally geodesic surface in a cyclic cover of
+the figure-eight knot complement. To invoke the theorem of Bestvina,
+Bromberg, Kent and Leininger \cite{BBKL} we must bound intrinsic word
+length from above by ambient word length, uniformly on the entire
+surface group. Purity alone gives no such estimate in the argument.
+
+Here is how our choice of surface enters. Forget one of the three
+punctures and act on the fundamental group of the once-punctured torus.
+In the resulting automorphism group an orbit of peripheral subgroups
+can be evaluated at ideal points of $\HH^3$. The full automorphism group
+need not act on $\HH^3$ for this to be useful. The figure-eight group
+acts equivariantly, and a generator edge anywhere in the larger group
+gives, up to symmetries, a pair of points related by a positive word in
+two specified matrices. If the projection to our plane were long,
+eleven consecutive positions in this word would give integral Hermitian
+forms in a fixed list of 163. The transition graph has no path that
+long. This gives the required bound even for ambient words with arbitrary
+inverses and cancellations.
+
+\section{Coordinates for the bundle}\label{coords}
+Let $K=F(a,b)$, $c=[a,b]$, and put
+\[
+ \phi(a)=aba,\qquad \phi(b)=ba,\qquad
+ \Lambda=K\rtimes_\phi\langle t\rangle,\qquad tkt^{-1}=\phi(k).
+\]
+The Nielsen maps $R=(a,ba)$ and $S=(ab,b)$, denoted by the images of
+$(a,b)$, fix $c$ and $\phi=R\circ S$. Its matrix on column vectors in
+homology is $L=\mat{2}{1}{1}{1}$. The once-punctured torus bundle with this
+monodromy is the figure-eight knot complement \cite[\S4.1]{KL}.
+Indeed the outer action determines the semidirect product up to
+changing the stable letter by an element of $K$, by
+$\Out(K)=\GL_2(\ZZ)$ \cite[p.~393]{Nielsen17}. We use its complete finite-volume
+hyperbolic structure, with one cusp, and regard $c$ as a peripheral
+element. Conjugation on $K$ defines an embedding
+$j\colon\Lambda\to\Aut(K)$ since $L$ has infinite order and $K$ is centerless.
+
+Put $u=(1+\sqrt{-3})/2$, $\oo=\ZZ[u]$, so $u^2=u-1$. Set
+\begin{align*}
+ A&=\mat{1+u}{-1}{1}{0},&
+ B&=\mat{2u}{1}{1}{1-u},&
+ T&=\mat{1-u}{u-1}{-1}{1+u},\\
+ C&=A^{-1}BA^{-1},&
+ D&=CA,&
+ M&=\mat{1}{u}{1}{0}.
+\end{align*}
+The matrices $A,B,C,D,T$ have determinant one, while $\det M=-u$
+is a unit. Multiplication gives
+\begin{equation}\label{eq:intertwine}
+ TA=BT,\qquad TC=DT,\qquad M\overline A=CM,\qquad
+ M\overline B=DM .
+\end{equation}
+
+\begin{lemma}\label{holonomy}
+The projective representation $\rho$ of $\Lambda$ sending $(a,b,t)$ to
+$(A,C,T)$ is a complete holonomy, up to an isometry of $\HH^3$.
+The parabolic $\rho(c)$ fixes $p=u$.
+\end{lemma}
+\begin{proof}
+Take the complete holonomy. Lift its two free generators and the
+stable letter to $\SL_2(\CC)$. Signs can be chosen to give exact
+conjugation relations. Changing the sign of the first generator changes
+the sign discrepancy in the second relation, then changing the second
+generator corrects the first relation without affecting the second.
+Write $x,y,z$ for the traces of the first, second and their product.
+The relations give $y=z$, $x=xz-y$.
+The commutator is parabolic with trace $-2$, since trace $2$ would
+make the pair reducible. Indeed the first generator is loxodromic
+(the intersection of the fiber with a cusp subgroup is generated by
+a conjugate of $c$). In fact the boundary torus of the truncated
+mapping torus fibers over the circle with connected fiber the
+boundary circle of the truncated fiber. Its subgroup in the kernel of
+the bundle map is generated by that circle. This also describes the
+intersection for any conjugate cusp, and $a$ has nonzero fiber
+abelianization. For a diagonal first generator with eigenvalues
+$\lambda,\lambda^{-1}$ and second generator $(b_{ij})$, the commutator
+trace is $2-(\lambda-\lambda^{-1})^2 b_{12}b_{21}$. A reducible pair
+would put a nonabelian free group in a solvable group.
+
+The trace identity for the commutator gives
+$x^2+y^2+z^2-xyz=0$. Substituting $y=z=x/(x-1)$ and using $x\ne0$
+gives $x^2-3x+3=0$. After complex conjugation if necessary,
+$(x,y,z)=(1+u,2-u,2-u)$, precisely the traces of $A,C,AC$.
+These traces determine the irreducible pair up to conjugacy.
+In a diagonalization of the first matrix the two diagonal entries
+of the second are fixed by $y,z$, and the determinant fixes the
+nonzero product of its off-diagonal entries. Diagonal conjugation
+accounts for the remaining choice. The exact intertwiner is unique
+up to scalars by irreducibility, so \eqref{eq:intertwine} identifies
+the stable letter as well. Direct calculation gives the stated fixed
+point, also the unique fixed point of $T$.
+\end{proof}
+
+\section{The planes and their projections}\label{planes}
+Use the upper half-space model with ideal coordinate $z\in\CC\cup\{\infty\}$.
+Let $\PP$ consist of the hyperbolic planes with ideal circles
+\begin{equation}\label{eq:form}
+ (\bar z,1)H(z,1)^{\mathsf t}=0,\qquad
+ H=\mat{e}{r}{\bar r}{d},\quad e,d\in\ZZ,\quad r\in\oo,\quad
+ N(r)-ed=23,
+\end{equation}
+where $N(x+yu)=x^2+xy+y^2$. No norm is $23$ since norms modulo
+three are squares. Thus $e\ne 0$, and we normalize the sign by $e>0$.
+The center and radius are $-r/e$ and $\sqrt{23}/e$. The family contains
+the plane $P_0$ over $|z|^2=23$. It is invariant under complex conjugation
+and $\GL_2(\oo)$, since the inverse image under $g$ uses $g^*Hg$
+and $N(\det g)=1$. It is locally finite in $\HH^3$.
+In fact a compact set has height bounded below, so a plane meeting it
+has bounded $e$, then bounded $r$ and hence finitely many possibilities.
+
+\begin{lemma}\label{surface}
+Let $\Lambda_2$ be the subgroup of even $t$-exponent in $\Lambda$.
+The group $H_0$ of elements of $\Lambda_2$ preserving $P_0$ and its
+orientation acts freely and cocompactly there. It is a closed orientable
+surface group of genus at least two, and every nonidentity element
+is loxodromic in $\HH^3$.
+\end{lemma}
+\begin{proof}
+All the planes avoid the open horoball of height $>\sqrt{23}$ at
+infinity. The matrix of translation by $-u$ is integral unimodular,
+as is that of $z\mapsto-1/z$, so the same assertion holds for a fixed
+horoball at $p$ and all its $\Lambda$-translates. By the single-cusp
+finite-volume description, the complement of the orbit of a sufficiently
+small such cusp neighborhood has compact quotient. Hence every point
+of $P_0$ can be taken by $\Lambda$ into a fixed compact set $J$.
+Only finitely many translates of $P_0$ meet $J$. Choosing one group
+element for each of those planes and pulling back $J$ proves cocompactness
+of the stabilizer. Both further restrictions have finite index.
+Freeness and properness follow from the manifold action. The quotient
+is a compact oriented hyperbolic surface, and its nonidentity deck
+transformations have axes on the plane.
+\end{proof}
+
+Write $\pr_P$ for nearest-point projection to a plane $P$. It is
+nonexpanding and extends continuously to ideal points off the bounding
+circle. In fact for the hemisphere of center $c_0$ and radius $r_0$,
+the foot of infinity is its top and
+\begin{equation}\label{eq:foot}
+ \tanh d\bigl(\pr_P(z,s),\pr_P\infty\bigr)
+ =\frac{2r_0|z-c_0|}{|z-c_0|^2+s^2+r_0^2}.
+\end{equation}
+To see this translate and scale to the unit hemisphere. Minimizing the
+hyperbolic cosine of the distance to $(w,\sqrt{1-|w|^2})$ amounts to
+minimizing $(|z|^2+s^2+1-2\Re(\bar w z))/\sqrt{1-|w|^2}$. This gives
+$w=2z/(|z|^2+s^2+1)$ and $|w|$ is the hyperbolic tangent of the distance
+to the top. The formula also gives the extension by taking limits.
+
+For a fixed $\xi=g\infty$ with $g\in\GL_2(\oo)$, and fixed $o\in\HH^3$,
+\begin{equation}\label{eq:horoball}
+ \sup_{P\in\PP} d(\pr_P\xi,\pr_P o)<\infty .
+\end{equation}
+Indeed apply $g^{-1}$ and bound \eqref{eq:foot} by
+$r_0/\sqrt{r_0^2+s^2}$, where $s$ is now fixed and $r_0\le\sqrt{23}$.
+In particular all such ideal points are off all the circles.
+
+For a closed round disk $U$ on the ideal sphere let $\mathcal H(U)$
+denote its closed hyperbolic half-space. We will also use the following
+bound, independent of the arithmetic of the planes.
+\begin{lemma}\label{shadow}
+For concentric Euclidean disks $U'\subset\operatorname{int} U$ of
+positive radii, the projection of $\mathcal H(U')$ to any plane whose
+ideal circle misses $U$ has uniformly bounded diameter.
+\end{lemma}
+\begin{proof}
+By a similarity and inversion take $U,U'$ to the exterior disks of
+radii $1,R$, centered at zero, with $R>1$. The plane becomes a
+hemisphere with $|c_0|+r_0\le 1$. For points in the exterior of the
+radius $R$ hemisphere,
+$D_0=(|z-c_0|^2+s^2)^{1/2}\ge R-1+r_0\ge Rr_0$.
+Thus \eqref{eq:foot} is at most $2R/(R^2+1)<1$.
+\end{proof}
+
+\section{The finite calculation}\label{finite}
+Use the two closed disks
+\[
+ U=\{z:|z-2u|\le 4/5\},\qquad V=\{z:|z|\le 4/5\}.
+\]
+For $g\in\{A,B\}$ and a normalized form $H$ write $H\cdot g$ for
+$g^*Hg$ with sign normalized. This represents the plane $g^{-1}P$.
+A word in $A,B$ is called positive when it uses just those letters.
+
+\begin{lemma}\label{cert}
+\leavevmode
+\begin{enumerate}
+\item Each three-letter positive word $g$ takes $U$ strictly into its
+interior, and $g^{-1}$ takes $V$ strictly into its interior.
+\item Let $\mathcal S$ consist of the normalized forms of
+\eqref{eq:form} whose circles meet both $U$ and $V$. There are no
+eleven successive forms $H_0,\ldots,H_{10}$ in $\mathcal S$ satisfying
+$H_{i+1}=H_i\cdot g_i$ for $g_i\in\{A,B\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We give the full integer tests. For a matrix
+$g=\mat{a'}{b'}{c'}{d'}$ of determinant one and disk center $p'$
+set
+\[
+ X=a'p'+b',\quad Y=c'p'+d',\quad
+ q=25N(Y)-16N(c'),\qquad l=25X\bar Y-16a'\bar c'.
+\]
+For $q>0$ the image disk has center $l/q$ and radius $20/q$,
+as follows by substituting $g^{-1}z$ into the disk inequality.
+It suffices to have $q>25$ and $F=(4q-100)^2-25N(l-p'q)>0$.
+The pairs $(q,F)$ are as follows.
+\begin{center}
+\begin{tabular}{c rr rr}
+\hline
+&\multicolumn{2}{c}{$g,\ p'=2u$}&\multicolumn{2}{c}{$g^{-1},\ p'=0$}\\
+$g$&$q$&$F$&$q$&$F$\\\hline
+$AAA$&813&6693429&413&1087429\\
+$AAB$&992&8081824&717&2973399\\
+$ABA$&992&8081824&1017&9099099\\
+$ABB$&717&2973399&992&8081824\\
+$BAA$&788&3847804&513&452979\\
+$BAB$&1017&9099099&992&8081824\\
+$BBA$&513&452979&788&3847804\\
+$BBB$&413&1087429&813&6693429\\
+\hline
+\end{tabular}
+\end{center}
+
+A circle meeting both disks has diameter at least $2/5$, so
+$1\le e\le5\sqrt{23}<24$. Meeting $V$ gives
+$|r|\le\sqrt{23}+4e/5<24$. As $N(x+yu)$ is at least $3x^2/4$
+and $3y^2/4$, the range $-28\le x,y\le28$ suffices.
+The test for meeting the disk with center $p'$ is
+$|\sqrt{N(r+ep')}-\sqrt{23}|\le4e/5$. Equivalently, for
+$n=N(r+ep')$, test
+\[
+ J(n,e)\colon\quad
+ \max\{25(n+23)-16e^2,0\}^2\le2500\cdot23 n .
+\]
+Here is the remaining enumeration. The input to the matrix operations is
+over $\oo$, with multiplication reduced by $u^2=u-1$.
+\begin{verbatim}
+S = empty set
+for e in [1..23], x,y in [-28..28]:
+    r = x + y*u
+    if e divides N(r)-23 and J(N(r),e) and J(N(r+2*e*u),e):
+        insert [[e,r],[conj(r),(N(r)-23)/e]] in S
+repeat five times:
+    E = {(H,normalize(adjoint(g) H g)) for H in S and g in {A,B}}
+    E = {(H,K) in E with K in S}
+    S = first_coordinates(E) intersect second_coordinates(E)
+\end{verbatim}
+The update keeps vertices having both a successor and a predecessor
+in the old set. The sizes, including the initial set, are
+\[
+             163,\quad 40,\quad 18,\quad 10,\quad 4,\quad 0 .
+\]
+Each pruning preserves the interior of every path in the old set, so
+a path on eleven vertices would leave its central vertex after five
+prunings. This proves the claim.
+\end{proof}
+
+\section{Uniform projection for positive words}\label{positive}
+\begin{proposition}\label{bounded}
+Fix $o\in\HH^3$. There is a constant $C_o$ such that for every
+$P\in\PP$ and every positive word $W$ in $A,B$,
+\[
+             d(\pr_P o,\pr_P Wo)\le C_o .
+\]
+The same conclusion holds with $o$ replaced by any fixed
+$\xi\in\GL_2(\oo)\infty$, with a constant depending on $\xi$,
+and with the alphabet $C,D$ in place of $A,B$.
+\end{proposition}
+\begin{proof}
+First suppose the ideal circle of $P$ misses $U$.
+We claim $d(\pr_P o,\pr_P Wo)\le C_+$ independently of $P,W$.
+Indeed by Lemma~\ref{cert}(1) there is a concentric smaller closed disk
+$U'\subset\operatorname{int}U$ containing all eight images $gU$.
+Every nonempty product $Z$ of three-letter blocks takes
+$\mathcal H(U)$ into $\mathcal H(U')$ since isometries take half-spaces
+to half-spaces with the corresponding ideal disks. Take a fixed
+$o_+\in\mathcal H(U')$. Write $W=ZF$ with the remaining word $F$
+of length at most two. The distance from $Wo$ to $Zo_+$ is bounded by
+$\max_F d(Fo,o_+)$, and both $Zo_+$ and $o_+$ belong to $\mathcal H(U')$,
+even when $Z$ is empty. Lemma~\ref{shadow} and nonexpansion give the
+claim. With $V$ and the inverse alphabet the identical argument gives
+a bound $C_-$ for $d(\pr_P o,\pr_P W^{-1}o)$ when the circle misses $V$.
+
+Now write $W=g_1\cdots g_n$, let $G_i=g_1\cdots g_i$, $G_0=1$,
+and put $y_i=\pr_P G_i o$. Consecutive $y_i$ have distance at most
+$D_1=\max\{d(o,Ao),d(o,Bo)\}$. Apply the preceding implications to
+$P_i=G_i^{-1}P$. The remaining suffix is positive, and the reversed
+prefix uses the inverse alphabet. Consequently
+\begin{align*}
+  \partial_\infty P_i\cap U=\varnothing &\implies d(y_i,y_n)\le C_+,\\
+  \partial_\infty P_i\cap V=\varnothing &\implies d(y_i,y_0)\le C_-.
+\end{align*}
+Set $C_* = \max(C_+,C_-)$. If $d(y_0,y_n)>2C_*+11D_1$, choose
+the first $i$ with $d(y_0,y_i)>C_*+5D_1$. Then
+$d(y_0,y_i)\le C_*+6D_1$ and $d(y_i,y_n)>C_*+5D_1$.
+The eleven indices $i-5,\ldots,i+5$ exist and their points are more
+than $C_*$ from both endpoints. The corresponding planes meet both
+ideal disks at infinity. They give the forbidden path of
+Lemma~\ref{cert}(2), since $P_{j+1}=g_{j+1}^{-1}P_j$.
+This proves the bound with no monotonicity assumption on the projections.
+
+For $\xi$ use \eqref{eq:horoball} at both endpoints, applying it to
+$W^{-1}P$ at the second. Finally the isometry $z\mapsto M\bar z$
+(in fractional linear notation) permutes $\PP$, preserves the set
+$\GL_2(\oo)\infty$ and intertwines the two alphabets by
+\eqref{eq:intertwine}.
+\end{proof}
+
+\section{Every ambient edge}\label{edges}
+Let $Q=\langle c\rangle$ and let $\mathcal Q$ be its set of conjugates
+in $K$. This set carries an action of $\Aut(K)$, since any automorphism
+preserves the conjugacy class of $c$ up to inversion. For example this
+follows by checking $R,S$, sign changes, the swap, and inner
+automorphisms, which generate by Nielsen's theorem \cite[\S1]{Nielsen}. Write $kQ$ in
+this section for the \emph{conjugate} $kQk^{-1}$ under that action.
+Each $q\in\mathcal Q$ has an evaluation $\xi(q)$, the unique fixed
+point of $\rho(q)$ in the ideal sphere. Thus $\xi(kQ)=\rho(k)p$,
+and
+\begin{equation}\label{eq:equiv}
+   \xi(j(\lambda)q)=\rho(\lambda)\xi(q)\qquad(\lambda\in\Lambda).
+\end{equation}
+All evaluations belong to $\GL_2(\oo)\infty$.
+
+\begin{lemma}\label{normalize}
+For every $\alpha\in\Aut(K)$ the unordered pair
+$\{\alpha Q,\alpha(aQ)\}$ is a simultaneous $j(\Lambda)$-translate
+of a pair $\{Q',wQ'\}$, where $(x,y)$ is one of
+\[
+              (a,aba),\qquad(b,ba),
+\]
+$Q'=\langle[x,y]\rangle$ and $w$ is a positive word in $x,y$.
+\end{lemma}
+\begin{proof}
+First consider automorphisms stabilizing the unoriented homology
+line of $a$. Their matrices have first column $(\pm1,0)^{\mathsf t}$
+and second column $(n,\pm1)^{\mathsf t}$. They are therefore generated,
+modulo inner automorphisms, by $R$ and the separate inversions of $a,b$.
+Each preserves the orbit under simultaneous $K$-translation of
+$\{Q,aQ\}$. In fact $R$ fixes both entries. Inverting $a$ gives
+$\{a^{-1}Q,a^{-2}Q\}$. Inverting $b$ gives
+$\{b^{-1}Q,ab^{-1}Q\}=b^{-1}c^{-1}\{Q,aQ\}$.
+The inner group is normal, so these generator checks suffice.
+
+Write a homology line in the projective coordinate $s=m/n$ of a vector
+$(m,n)$. The fixed slopes of $L$ are the irrational roots of
+$s^2-s-1=0$. On the two complementary intervals the iterates of the
+closed intervals from $\infty$ to $L\infty=2$ (through positive
+slopes) and from $0$ to $L0=1$ cover the respective intervals.
+Indeed on either component $L$ is increasing in interval order,
+has no fixed point there and has its two limiting fixed points at
+the ends. Thus for some $k\in\ZZ$ the first column of the matrix
+of $\phi^k\alpha$, up to overall sign, is a nonnegative integral
+combination of the columns of one of the indicated bases $(x,y)$.
+They are bases since $b=a^{-1}(aba)a^{-1}$ and $a=b^{-1}(ba)$.
+The coefficients are coprime by unimodularity.
+
+By subtraction of the smaller coefficient from the larger, any
+nonnegative primitive column can be obtained from a coordinate vector
+by the two elementary additions. Hence it is the first column of a
+product $\delta$ of $R,S$ and, if needed, the swap. This automorphism
+fixes $Q$ and takes $a$ to a positive word.
+Let $\beta$ send $(a,b)$ to $(x,y)$. Then
+$(\beta\delta)^{-1}\phi^k\alpha$ stabilizes the line of $a$.
+By the first paragraph the pair for $\phi^k\alpha$ is a simultaneous
+$K$-translate of the one for $\beta\delta$. Its entries before this
+translation are $Q'=\beta Q$ and $wQ'$ with $w=\beta\delta(a)$.
+Undoing $\phi^k=j(t^k)$ proves the assertion.
+\end{proof}
+
+\begin{theorem}\label{aut}
+The restriction $j|_{H_0}\colon H_0\longrightarrow\Aut(K)$ is a
+quasi-isometric embedding for word metrics.
+\end{theorem}
+\begin{proof}
+Consider the map
+\[
+      F(\alpha)=\pr_{P_0}\xi(\alpha Q) .
+\]
+Take the generating set consisting of $R,S$, the swap, the two
+inversions and conjugations by $a,b$, and their inverses. On right
+multiplication by a generator we need only consider the pairs
+$\{Q,aQ\}$, $\{Q,bQ\}$, their translates and degenerate pairs before
+applying $\alpha$. This follows from the computations in
+Lemma~\ref{normalize}, including that inversion of a generator takes
+$Q$ to $a^{-1}Q$ or $b^{-1}Q$ respectively. The swap fixes $Q$ and
+takes the first pair to the second. Since simultaneous $K$-translations
+remain such translations under automorphisms, Lemma~\ref{normalize}
+covers all these edges.
+
+By \eqref{eq:equiv} the translating element can be moved onto the
+plane by taking its inverse, keeping the plane in $\PP$. The evaluations
+of $Q'$ are fixed choices ($Ap$ and $Cp$, respectively, since
+$[a,aba]=aca^{-1}$ and $[b,ba]=bc^{-1}b^{-1}$). The two alphabets
+of matrices for $w$ are precisely $(A,B)$ and $(C,D)$. Thus
+Proposition~\ref{bounded} gives one bound on the length of the image
+of every edge, and $F$ is Lipschitz.
+
+For $h\in H_0$ we have $F(j(h))=\rho(h)F(1)$ since $h$ preserves
+$P_0$. This orbit map is a quasi-isometry onto a coarsely dense subset
+of $P_0$ by Lemma~\ref{surface} and the \v Svarc--Milnor lemma.
+Consequently for constants $c_1,c_2$ independent of $h$,
+\[
+                  |h|_{H_0}\le c_1 |j(h)|_{\Aut(K)}+c_2 .
+\]
+The reverse bound follows from finite generation.
+\end{proof}
+
+\section{Returning to closed surfaces}\label{return}
+Let $T^2=\mathbb R^2/\ZZ^2$, let $f$ be induced by $L$ and use
+$z=(1/5,2/5)$, $w=fz$, $X=\{0,z,w\}$ as in \cite[\S4]{KL}.
+Thus $f^2$ fixes $X$ pointwise. Since $\det(L-I)=-1$, the only fixed
+point of $f$ is zero. On its complement $f$ is fixed-point-free and
+its mapping class has infinite order by the homology action.
+Write $T_Y=T^2\setminus Y$ and
+identify $K=\pi_1(T_{\{0\}},z)$ by the horizontal and vertical basis.
+Let $\Gamma$ be the mapping torus group of $f^2$ on $T_{\{0\}}$,
+with stable letter $\tau$ at $z$ acting by $f^2_*$.
+
+We use Corollary 15, Theorem 18 and the case of forgetting $w$
+in Lemma 20 of \cite{KL}. These give a homomorphism
+\[
+        \Delta\colon \Gamma\longrightarrow\PMod(T_X)
+\]
+taking each nonperipheral nonidentity element to a pseudo-Anosov.
+Forgetting $w$ sends a fiber element $k$ to the point push of $z$
+along $k$ (with the reverse-push convention of \cite[\S2]{KL}) and
+$\tau$ to the class of $f^2$ on $T_{\{0,z\}}$.
+Filling $z$ as a marked basepoint gives the action of this last pure
+mapping class group on $K$. In the convention of multiplication by
+concatenation, the reversed push acts by $v\mapsto kvk^{-1}$.
+Indeed an isotopy from the representing map to the identity tracks
+$z$ along $k$, and applying the isotopy to a based loop gives the
+conjugation formula by reading the boundary of the homotopy square.
+
+Denote the composite homomorphism from $\PMod(T_X)$ to $\Aut(K)$
+by $B_0$. The outer classes of $f^2_*$ and $\phi^2$ agree by their
+common homology matrix $L^2$. Choose $k_0\in K$ with
+$f^2_*=\Inn(k_0)\circ\phi^2$. Thus
+\[
+ \eta\colon\Gamma\xrightarrow{\ \cong\ }\Lambda_2,\qquad
+ \eta|_K=\mathrm{id},\quad \eta(\tau)=k_0 t^2,\qquad
+ B_0\Delta=j\eta.
+\]
+The relation gives the homomorphism, surjectivity follows from the
+images of $K,\tau$, and the exponent map and restriction to $K$
+prove injectivity. In particular we have accounted for the possible
+inner change of stable letter. Peripheral elements of $\Gamma$ belong
+to rank two free abelian groups. Their nonidentity images under $\eta$
+are parabolic since the centralizer of a loxodromic in a torsion-free
+discrete group of orientation-preserving isometries of $\HH^3$ is cyclic.
+
+Put $H_1=\eta^{-1}(H_0)$. By Lemma~\ref{surface} and the preceding
+paragraph, $\Delta$ embeds $H_1$ as a purely pseudo-Anosov subgroup.
+By Theorem~\ref{aut} and Lipschitz continuity of $B_0$ for word metrics,
+\[
+ |h|_{H_1}\le c_3 |B_0\Delta(h)|_{\Aut(K)}+c_4
+             \le c_5 |\Delta(h)|_{\PMod(T_X)}+c_4\qquad(h\in H_1).
+\]
+The pure group has finite index in $\Mod(T_X)$, so this gives
+undistortion there as well. The surface $T_X$ is of finite type
+and complexity three, and $H_1$ is finitely generated. The Main
+Theorem of \cite{BBKL} now gives convex cocompactness, in particular
+a quasiconvex orbit for the Teichm\"uller metric.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Use the connected cyclic triple cover of $T_X$ obtained by sending
+the three positively oriented peripheral loops to $1\in\ZZ/3$
+and both handle generators to zero. This respects the surface relation
+and is surjective. Fill in the ends upstairs, obtaining a closed
+connected oriented surface $S$ and a branched cover $q\colon S\to T^2$
+with one point of local degree three above each element of $X$.
+Riemann--Hurwitz gives $\chi(S)=-6$, so $S$ has genus four.
+By \cite[Proposition 22]{KL} there is a finite-index subgroup
+$U_q<\Mod(T_X)$, an injection $q^*\colon U_q\to\Mod(S)$ and a
+$q^*$-equivariant isometric embedding of Teichm\"uller spaces.
+
+Let $H_2=H_1\cap\Delta^{-1}(U_q)$, of index $d$ in $H_1$. If $H_1$
+has genus $h_1$, the corresponding connected finite cover gives
+$H_2\cong\Pi_h$ with $h=1+d(h_1-1)\ge2$. The $\Delta(H_2)$-orbit of
+the chosen Teichm\"uller point is at bounded Hausdorff distance from
+the $\Delta(H_1)$-orbit by finite index. Its geodesic segments are
+therefore uniformly close to the smaller orbit. The isometric embedding
+takes these segments to the unique Teichm\"uller geodesics between the
+corresponding points upstairs. Hence $q^*\Delta(H_2)$ has a quasiconvex
+orbit in the Teichm\"uller space of $S$.
+
+Identify $\pi_1(S)$ with $\Pi_4$. Via Dehn--Nielsen--Baer let
+$\theta\colon\Pi_h\to\Out(\Pi_4)$ be the resulting injective monodromy.
+With $\kappa\colon\Aut(\Pi_4)\to\Out(\Pi_4)$ the quotient map, take
+\[
+ E=\kappa^{-1}(\theta(\Pi_h)),\qquad
+ \iota(s)=\Inn(s),\qquad
+ \pi(e)=\theta^{-1}(\kappa(e))
+\]
+where $\theta^{-1}$ is defined on the image. Centerlessness gives
+injectivity of $\iota$, the quotient map gives surjectivity of $\pi$,
+and $\ker\pi=\Inn(\Pi_4)=\iota(\Pi_4)$. Generators of the kernel together
+with lifts of generators of the quotient give a finite generating set.
+This is the natural extension for the finitely generated subgroup $q^*\Delta(H_2)$ of the mapping
+class group of the closed surface $S$. The implication (2) to (3)
+of Hamenst\"adt's theorem \cite[p.~3]{Ham} makes $E$ word hyperbolic.
+In particular an ordinary finite word metric satisfies the four-point
+inequality with a single additive constant, which may be rounded up to
+an integer. No splitting has been used.
+\end{proof}
+
+\paragraph{Scope and verification.}
+\begingroup\setlength{\emergencystretch}{3em}
+The projection calculation concerns the specified subgroup of
+$\Aut(K)$. It makes no claim of undistortion for the entire figure-eight
+group, nor does it prove that purity in general implies convex
+cocompactness. The integer tests are given in the proof of
+Lemma~\ref{cert}. The conventional proof invokes
+the external theorems indicated above. The Lean target
+\texttt{Surface29.Question} uses the polygon presentation, existential
+quantification over the two maps, and a shortest-word metric defined by
+all length thresholds. A complete Lean proof is outstanding.
+\par\endgroup
+
+\paragraph{Provenance.}
+This manuscript, the construction, computations and internal reviews
+were developed by OpenAI language-model agents. No human review or
+priority determination is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{BBKL} M.~Bestvina, K.~Bromberg, A.~E.~Kent and C.~J.~Leininger,
+\emph{Undistorted purely pseudo-Anosov groups},
+\href{https://arxiv.org/abs/1608.01583v3}{arXiv:1608.01583v3}.
+\bibitem{FM} B.~Farb and L.~Mosher, \emph{Convex cocompact subgroups
+of mapping class groups}, Geometry \& Topology \textbf{6} (2002),
+91--152, \href{https://arxiv.org/abs/math/0106190}{arXiv:math/0106190}.
+\bibitem{Ham} U.~Hamenst\"adt, \emph{Word hyperbolic extensions of
+surface groups}, \href{https://arxiv.org/abs/math/0505244v2}{arXiv:math/0505244v2}.
+\bibitem{KL} A.~E.~Kent and C.~J.~Leininger, \emph{Atoroidal surface
+bundles}, \href{https://arxiv.org/abs/2405.12067v2}{arXiv:2405.12067v2}.
+\bibitem{Nielsen17} J.~Nielsen, \emph{Die Isomorphismen der allgemeinen,
+unendlichen Gruppe mit zwei Erzeugenden}, Math. Ann. \textbf{78} (1917),
+385--397, \href{https://doi.org/10.1007/BF01457113}{doi:10.1007/BF01457113}.
+\bibitem{Nielsen} J.~Nielsen, \emph{Die Isomorphismengruppe der freien
+Gruppen}, Math. Ann. \textbf{91} (1924), 169--209.
+\end{thebibliography}
+\end{document}

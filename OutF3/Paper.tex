@@ -1,0 +1,1069 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,geometry,color}
+\usepackage[hidelinks]{hyperref}
+\geometry{margin=1in}
+\definecolor{emphasis}{rgb}{0.04,0.31,0.47}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parskip}{0.16ex}
+\setlength{\parindent}{1.2em}
+\widowpenalty=8000
+\clubpenalty=8000
+\newtheorem{theorem}{Theorem}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Out}{\operatorname{Out}}
+\newcommand{\Inn}{\operatorname{Inn}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\title{A cube of Nielsen moves and linearity of $\Out(F_3)$}
+\author{Generated with OpenAI Codex}
+\date{13 December 2026}
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\relax\fi
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\relax\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\hypersetup{pdftitle={A cube of Nielsen moves and linearity of Out(F3)},
+  pdfauthor={Generated with OpenAI Codex},
+  pdfcreator={LaTeX},
+  pdfproducer={pdfTeX},
+  pdfstartpage={},
+  pdfstartview={}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct a faithful complex representation of $\Out(F_3)$ of
+dimension $14\,112$. A Nielsen move is encoded by two opposite half
+twists on edges of a cube. Marking a vertex and choosing an orientation
+turn the construction into a permutation of sixteen frames with labels in
+the seven-strand braid group modulo its full twist. To detect the kernel
+we use a tuple of eight words in $F_3$ whose stabilizer is exactly the
+inner automorphism group. We give the presentation and matrix arguments
+and a Lean~4 formalization.
+\end{abstract}
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\small\raggedright
+\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}
+\hyphenpenalty=10000\relax
+\hrule height 0.35pt\relax\vskip 6pt
+Project initiated and shared by Ron Duvdevani. I selected the question and directed the AI workflow. Codex generated the mathematical argument, manuscript and Lean code. I claim no personal mathematical credit or priority for these arguments. I do not claim to understand or to have independently verified every step. I am sharing this draft for independent scrutiny.
+\par\smallskip
+\mbox{\textbf{Lean coverage}\enspace\textit{Main theorem formalized}.}
+The audit checked \texttt{\detokenize{OutF3.solution}} against cached imports. \texttt{\detokenize{OutF3.cube_kernel}} identifies the kernel as the inner automorphisms. \texttt{\detokenize{OutF3.solution_14112}} and \texttt{\detokenize{OutF3.out_14112}} give the dimension and a faithful complex representation of $\Out(F_3)$ in dimension 14,112. The separate dimension-336 claim lies outside this comparison.
+\par\vskip 6pt\hrule height 0.35pt\relax
+\end{minipage}\par\medskip
+
+\section{The construction}
+Let $F$ be the free group on $a,b,c$. Write $\Inn(F)$ for the inner
+automorphisms and $\Out(F)=\Aut(F)/\Inn(F)$. We answer the question
+posed by Bridson and Vogtmann \cite[\S2.4, Question~15]{BV}.
+\begin{theorem}\label{thm}
+There is an injective homomorphism $\Out(F)\to\GL_{14\,112}(\C)$.
+Equivalently, there is a homomorphism $\rho:\Aut(F)\to\GL_{14\,112}(\C)$
+such that for every $\phi\in\Aut(F)$,
+\[
+ \rho(\phi)=1\quad\Longleftrightarrow\quad
+ \exists g\in F\;\;\forall x\in F,\quad\phi(x)=gxg^{-1}.
+\]
+\end{theorem}
+
+We compose maps from right to left. A letter is a generator or its inverse. Write $\bar x=x^{-1}$ and
+$|x|$ for the underlying generator. For $|x|\ne|y|$ the Nielsen
+automorphism $E_{xy}$ takes $x$ to $\bar y x$ and fixes the other
+two underlying generators. The group of signed permutations of the
+basis acts on letters and commutes with the bar operation.
+Write $D$ for inversion of $c$.
+
+Index eight positions by the vertices of a cube. In a
+move $E_{xy}$ the two edges parallel to $|y|$ on one face perpendicular
+to $|x|$ receive opposite half twists. A marked vertex and an orientation
+give a coordinate frame in which the other seven vertices can be braided.
+The reason for using all sixteen frames is that moving the marked
+vertex changes the braid coordinates. The resulting changes fit together
+by the multiplication rule below. Section~\ref{relations} verifies the
+relations and kills inner automorphisms. Section~\ref{detect} recovers
+the outer automorphism by reading the same crossing words on a tuple.
+All definitions and proofs are algebraic.
+
+\subsection{Labelled permutations}
+Let $B$ be the group on $s_1,\ldots,s_6$ with relations
+\[
+ s_i s_j=s_j s_i\quad(|i-j|>1),\qquad
+ s_i s_j s_i=s_j s_i s_j\quad(|i-j|=1).
+\]
+This is the braid group on seven strands. Let $Q$ be its quotient by
+the normal closure of the full twist $z=(s_1\cdots s_6)^7$.
+Write $s_k$ also for its image in $Q$.
+
+
+For a group $G$ and a finite set $I$, an element of $W(I,G)$ consists of a
+permutation $p$ of $I$ and a label $f_i\in G$ for each $i\in I$.
+The multiplication is
+\[
+ p(xy)=p(x)p(y),\qquad f_i(xy)=f_{p(y)i}(x) f_i(y).
+\]
+The identity has trivial permutation and labels. The inverse
+of $x$ has permutation $p(x)^{-1}$ and label $f_{p(x)^{-1}i}(x)^{-1}$
+at $i$. Associativity follows by substituting the rule twice.
+A faithful representation of $G$ on a nonzero complex vector space $U$
+gives a faithful representation on $\bigoplus_{i\in I} U$ by sending
+summand $i$ to summand $p(i)$ via the matrix of $f_i$. Indeed the image
+of each summand determines the permutation, and then the block on that
+summand determines the label.
+
+Take $I=\Z/8\Z\times\{+,-\}$, $W=W(I,Q)$. Number positions $0$ through $7$.
+For $0\le j\le 6$ define $b_j\in W$ to interchange $j$ and $j+1$,
+leaving the frame sign unchanged. At $(i,+)$ its label is
+\[
+ \begin{array}{c|ccc}
+ r=(j-i)\bmod 8 & 0 & 1\le r\le 6 & 7\\ \hline
+ f_{(i,+)}(b_j)& (s_1\cdots s_6)^{-1} & s_r &(s_6\cdots s_1)^{-1}.
+ \end{array}
+\]
+At $(i,-)$ use the word obtained by replacing each $s_k$ by
+$s_{7-k}^{-1}$. This prescription applies to the displayed words.
+Define $d\in W$ by $(i,\eta)\mapsto(7-i,-\eta)$ with all labels trivial.
+
+\subsection{Edge words}
+Use the following order of vertices, with coordinates in the order $a,b,c$.
+\[
+\begin{array}{c|cccccccc}
+ \text{position}&0&1&2&3&4&5&6&7\\\hline
+ \text{vertex}&000&100&110&010&011&111&101&001
+\end{array}
+\]
+For an edge with endpoints $u<v$, its half twist is the crossing word
+\[
+ h_{uv}=t b_u t^{-1},\qquad
+ t=b_{v-1}^{e} b_{v-2}^{e}\cdots b_{u+1}^{e},\qquad
+ e=\begin{cases}-1 &(u,v)=(1,6),(2,5),\\
+                  1 &\text{otherwise}.\end{cases}
+\]
+An empty product is $1$. In particular $h_{u,u+1}=b_u$.
+
+Write $\chi(x)=1$ for a positive letter and $-1$ for a negative one.
+Let $A_1=|x|$, $A_2=|y|$, and $A_3$ be the remaining axis.
+For positive $y$ take the two $A_2$-edges on the face with $A_1$-bit
+$(1-\chi(x))/2$. For each such edge $uv$ with $A_3$-bit $k$ use the factor
+\[
+ h_{uv}^{-\chi(x)\operatorname{sgn}(A_1,A_2,A_3)(2k-1)},
+\]
+where the permutation sign is relative to $(a,b,c)$. Multiply in the
+order $k=1,0$ for positive $x$ and $k=0,1$ for negative $x$.
+The resulting word is $\omega_{xy}$. Set $\omega_{x\bar y}=\omega_{xy}^{-1}$.
+Write $e_{xy}$ for the value of $\omega_{xy}$ in $W$. We will send
+$E_{xy}$ to $e_{xy}$ and $D$ to $d$.
+
+\begin{center}
+\begin{minipage}[c]{0.405\linewidth}
+\setlength{\unitlength}{1pt}
+\begin{picture}(166,117)
+\small
+\thinlines
+\put(17,13){\line(1,0){91}}
+\put(17,13){\line(0,1){66}}
+\put(17,79){\line(1,0){91}}
+\put(17,79){\line(3,2){36}}
+\put(108,13){\line(3,2){36}}
+\put(108,79){\line(3,2){36}}
+\put(53,103){\line(1,0){91}}
+\multiput(17,13)(6,4){6}{\qbezier(0,0)(1.5,1)(3,2)}
+\multiput(53,37)(0,6){11}{\line(0,1){3}}
+\multiput(53,37)(6,0){15}{\line(1,0){3}}
+{\color{emphasis}\thicklines
+\put(108,13){\line(0,1){66}}
+\put(144,37){\line(0,1){66}}
+\put(98,49){\makebox(0,0){$-$}}
+\put(154,70){\makebox(0,0){$+$}}}
+\put(17,13){\circle*{3.6}}
+\put(108,13){\circle*{3.6}}
+\put(108,79){\circle*{3.6}}
+\put(17,79){\circle*{3.6}}
+\put(53,103){\circle*{3.6}}
+\put(144,103){\circle*{3.6}}
+\put(144,37){\circle*{3.6}}
+\put(53,37){\circle*{3.6}}
+\put(8,10){\makebox(0,0){$0$}}
+\put(110,5){\makebox(0,0){$1$}}
+\put(101,86){\makebox(0,0){$2$}}
+\put(8,80){\makebox(0,0){$3$}}
+\put(52,112){\makebox(0,0){$4$}}
+\put(145,112){\makebox(0,0){$5$}}
+\put(153,34){\makebox(0,0){$6$}}
+\put(57,28){\makebox(0,0){$7$}}
+\end{picture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.565\linewidth}
+\small
+For example $E_{\bar a b}$ sends $a$ to $ab$. Select the face on
+which the $a$-bit is $1$. Its two edges in the $b$-direction are
+$12$ and $56$. Use the negative crossing on $12$ and the positive
+crossing on $56$. This gives the word $b_1^{-1}b_5$. Dashed lines
+show the three edges incident to the hidden vertex $7$.
+\end{minipage}
+\end{center}
+
+\section{From the words to automorphisms}\label{relations}
+
+Let $S$ denote the signed permutation group on $a,b,c$. For letters
+$x,y$ on distinct axes, $r_{xy}\in S$ takes $x\mapsto\bar y$,
+$y\mapsto x$ and fixes the third generator. We will apply
+Theorem~\ref{nielsen}, proved in Appendix~\ref{nielsen-app}. It gives
+sufficient equations for the assignment of group elements to $S$ and
+the $E_{xy}$ to extend to a homomorphism on the actual group $\Aut(F)$.
+
+\subsection{The signed permutations}
+In $W$ put
+\[
+ U=e_{ba}^{-1}e_{ab}e_{\bar b a},\qquad
+ V=e_{cb}^{-1}e_{bc}e_{\bar c b},\qquad
+ Z=d,\quad Y=ZV,\quad X=YZYU.
+\]
+The intended arguments of $U,V,Z$ are $r_{ab},r_{bc},D$.
+Those of $X,Y,Z$ are the unsigned swaps of $a,b$ and $b,c$ and
+the sign change of $c$, respectively. We use the following finite
+calculations, with the complete verification below.
+\begin{align}
+ X^2=Y^2=Z^2&=1, &
+ XYX=YXY,\qquad YZYZ&=ZYZY,\qquad XZ=ZX. \label{eqcox}
+\end{align}
+
+For clarity we show that these equations suffice. Every signed permutation
+has a unique word of the form $H K Z^\delta$ in the corresponding
+generators, with
+\[
+ H\in(1,X,YX,ZYX,YZYX,XYZYX),\quad
+ K\in(1,Y,ZY,YZY),\qquad \delta\in\{0,1\}.
+\]
+Indeed the images of $a$ under the six $H$ are $a,b,c,\bar c,\bar b,\bar a$.
+After removing $H$, the four $K$ are distinguished by where they send
+$b$, leaving just the sign of $c$. To see that the same word prescription
+gives a homomorphism into $W$, the table records rewriting $gH=H'g'$.
+An entry $(i,g')$ uses the $i$th $H$ in the list, starting with index $0$.
+\[
+\begin{array}{c|cccccc}
+ &0&1&2&3&4&5\\\hline
+ X&(1,1)&(0,1)&(2,Y)&(3,Y)&(5,1)&(4,1)\\
+ Y&(0,Y)&(2,1)&(1,1)&(4,1)&(3,1)&(5,Y)\\
+ Z&(0,Z)&(1,Z)&(3,1)&(2,1)&(4,Z)&(5,Z)
+\end{array}
+\]
+Similarly for $g'K=K'g''$ the rows for $Y,Z$ are
+\[
+\begin{array}{c|cccc}
+ &0&1&2&3\\\hline
+ Y&(1,1)&(0,1)&(3,1)&(2,1)\\
+ Z&(0,Z)&(2,1)&(1,1)&(3,Z).
+\end{array}
+\]
+Each entry follows from \eqref{eqcox} by cancellation or a braid
+relation and commutation, for example
+$YXYZYX=XYXZYX=XYZXYX=XYZYXY$. Absorb $g''$ using $Z^2=1$.
+Thus left multiplication by each generator is respected. This proves
+the homomorphism assertion by induction. Call the map $s\colon S\to W$.
+In particular $s(r_{ab})=U$ and $s(r_{bc})=V$ by the definitions
+of $X,Y,Z$.
+
+\subsection{The remaining equations}
+For each pair $(g,p)=(U,r_{ab}),(V,r_{bc}),(Z,D)$ and each of
+the twelve choices of $x,y$ with positive $y$, check
+\begin{equation}\label{eqequiv}
+ g e_{xy} = e_{p(x)p(y)} g.
+\end{equation}
+The inverse rule $e_{x\bar y}=e_{xy}^{-1}$ follows from the definition.
+Thus \eqref{eqequiv} holds for all signed choices and then, by
+multiplication, for $(s(p),p)$ for every $p\in S$.
+
+Write $A=e_{ab}$. Our last six finite checks are
+\begin{align}
+ Aw&=wA\quad(w=e_{cb}, e_{\bar a c}, e_{\bar a b}), \label{eqcom}\\
+ A e_{bc}&= e_{bc}e_{ac}A,\qquad
+ A e_{\bar b c}=e_{\bar b c}A e_{a\bar c}, \label{eqchains}\\
+ A e_{\bar a b}e_{cb}e_{\bar c b}&=1. \label{eqinner}
+\end{align}
+Now \eqref{n-ind} follows from the first instance of \eqref{eqcom}
+by relabeling and, if necessary, inverting the second commuting element.
+Indeed the two distinct targets leave only one axis for the multipliers.
+For \eqref{n-opp}, the second and third instances cover distinct and
+coincident multiplier axes, using inversion again. The group $S$ is
+transitive on triples of letters with distinct underlying generators,
+so \eqref{eqchains} gives both \eqref{n-chain} and \eqref{n-chainbar}.
+Equation \eqref{n-rot} for $x=a,y=b$ is the definition of $U$. All other
+instances follow by \eqref{eqequiv} and $p r_{xy} p^{-1}=r_{p(x)p(y)}$.
+Theorem~\ref{nielsen} now gives a homomorphism
+$\Phi\colon\Aut(F)\to W$ taking $E_{xy}$ to $e_{xy}$ and $D$ to $d$.
+
+The automorphism $E_{ab} E_{\bar a b} E_{cb} E_{\bar c b}$ is conjugation by
+$b^{-1}$, as seen by applying it to the basis. By \eqref{eqinner} it
+belongs to $\ker\Phi$. Conjugating by signed permutations gives all
+basis conjugations. Products of these give all inner automorphisms, so
+$\Inn(F)\subseteq\ker\Phi$.
+
+\subsection{Verification of the finite equations}\label{finite}
+There are $6+36+6=48$ tests. The first six in the listing use the
+equivalent power relations $(XY)^3=(YZ)^4=(XZ)^2=1$ after testing the
+three squares. The other tests use the word for the left side times
+the inverse of the word for the right side. For a test word, start at
+each of the $16$ frames and scan from right to left, prepending the
+current label and updating the frame. For an inverse use the inverse
+label at the preceding frame. This computes precisely $p$ and $f$ by
+the multiplication rule. In all cases the frame returns to its origin.
+
+Here is the elementary verification of the labels. For each resulting
+word $v$ of exponent sum $42h$ append $z^{-h}$, which does not affect
+its value in $Q$. Use signed indices for letters. A sweep replaces a
+negative letter followed by a positive one by the appropriate word
+\[
+ (-i,j)\quad\longrightarrow\quad
+ \begin{cases}
+  ()&i=j,\\
+  (j,-i)&|i-j|>1,\\
+  (j,i,-j,-i)&|i-j|=1 .
+ \end{cases}
+\]
+These are identities in $B$, the last by the braid relation.
+In the listing the stack $\texttt{l}$ followed by the reverse of
+$\texttt{r}$ always represents the input product. Each replacement
+checks the next junction again. The final form is $u a$ with $u$
+positive and $a$ negative. A second sweep on $u^{-1}a^{-1}$ yields
+the empty word in every case. Thus $u=a^{-1}$ and each original
+label is trivial in $Q$. Only successful finite rewrites are used.
+The proof needs no completeness result about this procedure. The listing
+in Appendix~\ref{listing} supplies all the calculations, including
+the separate tuple computation below.
+
+\section{Detecting the kernel}\label{detect}
+We now prove $\ker\Phi\subseteq\Inn(F)$. Two actions will be used.
+Free-group automorphisms act on the entries of a tuple. Crossing
+words act on pairs of adjacent positions. We can compare the two
+actions at a single tuple.
+
+\subsection{An action of the label group}
+Let $\mathcal X$ be the set of tuples $u=(u_0,\ldots,u_7)\in F^8$ satisfying
+\[
+ u_0 u_1^{-1} u_2 u_3^{-1} u_4 u_5^{-1} u_6 u_7^{-1}=1,
+ \qquad
+ u_0^{-1}u_1 u_2^{-1}u_3 u_4^{-1}u_5 u_6^{-1}u_7=1,
+\]
+modulo the relation $v_i=g u_i^\epsilon h$ for all $i$, with common
+$g,h\in F$ and common $\epsilon\in\{1,-1\}$. These transformations
+are closed under composition and inverse. They preserve the equations,
+since alternating products telescope up to conjugacy and inversion
+of the entries interchanges the equations.
+
+On $\mathcal X$ let $P_j$ change the entries in positions $j,j+1$ by
+\[
+ (u,v)\longmapsto(uv^{-1}u,u),\qquad
+ P_j^{-1}\colon (u,v)\longmapsto(v,vu^{-1}v).
+\]
+The two alternating pair products are unchanged, and the formula commutes
+with the transformations defining equivalence. The $P_j$ commute at
+distance greater than one. On a triple $(u,v,w)$ both sides of the
+adjacent braid relation give
+$(uv^{-1}wv^{-1}u,uv^{-1}u,u)$.
+Let $R$ be left rotation by one position and $J$ reversal of the list.
+They preserve the equations by cyclic permutation and inversion of
+products. Directly,
+\begin{equation}\label{eqrot}
+ P_6\cdots P_0=R,\qquad P_0\cdots P_6=R^{-1}.
+\end{equation}
+For the first, the output is left rotation followed by applying
+$v\mapsto u_0 v^{-1}u_0$ to every entry. For the second, all but
+the first entry are plainly correct and the equations determine
+the missing entry. Similarly $P_5\cdots P_0$ rotates the first seven
+entries and applies $v\mapsto u_0 v^{-1}u_0$ to those seven entries.
+Its seventh power therefore agrees on those entries with one common
+transformation of the original tuple. Apply that same transformation
+also to the original last entry. Since the first alternating equation
+determines the last entry from the other seven, the resulting tuple
+agrees everywhere with the seventh power.
+Thus $\mathcal X$ has a right action of $Q$, given by $u\cdot s_k=P_{k-1}u$.
+Write $M=RJ$. Since $M$ reverses the first seven positions and fixes the
+last, $M P_{k-1}M^{-1}=P_{6-k}^{-1}$ for $1\le k\le 6$.
+
+\subsection{Changing the frame}
+Put $L_{i,+}=R^{i+1}$ and $L_{i,-}=M R^{i+1}$. The entry in position
+$i$ is thereby placed last. For a word $w$ in the $b_j^{\pm1}$ and $d$,
+let $u*w$ mean applying the corresponding operators $P_j^{\pm1}$
+and $J$ in reading order. The notation can be used both on tuples
+and on classes. On the right side of the next identity $p(w)$ and
+$f_\alpha(w)$ refer to the \emph{value} of the word in $W$.
+
+For every frame $\alpha\in I$ and every $u\in\mathcal X$,
+\begin{equation}\label{eqframe}
+ L_\alpha(u*w)=(L_{p(w)\alpha}u)\cdot f_\alpha(w).
+\end{equation}
+For a crossing $b_j$ write $r=(j-i)\bmod 8$. First take $\alpha=(i,+)$.
+If $1\le r\le 6$ then $p(b_j)$ fixes $\alpha$ and rotating the indices
+gives $R^{i+1}P_j R^{-(i+1)}=P_{r-1}$. If $r=0$ or $7$, the marked
+position is an endpoint of the crossing. To compute the operator
+$L_\alpha P_j L_{p(b_j)\alpha}^{-1}$, use $R^jP_jR^{-j}=P_0$.
+In particular $R^2P_0R^{-2}=P_6$ since $R^8=1$. Hence by \eqref{eqrot}
+\[
+\begin{array}{c|ccccc}
+ r=0 & R P_0 R^{-2} &=& R^{-1}P_6 &=& P_0^{-1}\cdots P_5^{-1},\\
+ r=7 & R^2 P_0 R^{-1} &=& P_6 R &=& P_5^{-1}\cdots P_0^{-1}.
+\end{array}
+\]
+These are precisely the right actions of the two exceptional labels.
+For a negative frame conjugate by $M$. For $d$ use $JRJ=R^{-1}$ to
+get $R^{i+1}J=MR^{8-i}$, and $M^2=1$ for the other sign. The identity
+for inverse crossings follows by inversion. For a product $ww'$,
+apply \eqref{eqframe} first to $w'$ acting on $u*w$, then to $w$.
+The two labels multiply as $f_{p(w')\alpha}(w) f_\alpha(w')$, as required.
+
+\subsection{A tuple that recovers the outer automorphism}
+Let $T$ be the class of the tuple
+\[
+ t=(1,\ a^{-1},\ b^{-1}a^{-1},\ ab^{-1}a^{-1},\
+     cab^{-1}a^{-1},\ cb^{-1}a^{-1},\ ca^{-1},\ c).
+\]
+Both alternating products reduce freely to the identity. The entrywise
+action of $\Aut(F)$ on $\mathcal X$ commutes with the $P_j$ and $J$.
+Its stabilizer at $T$ is exactly $\Inn(F)$. Indeed, if $\phi$ fixes
+the class, the initial entry $1$ forces $h=g^{-1}$. After conjugating
+the image of $\phi$ by $g^{-1}$ we obtain an automorphism sending all
+entries to themselves or all to their inverses. The first case fixes
+$a,b,c$ by entries $1,2,7$. In the second case $a$ maps to $a^{-1}$
+and the identity $t_3=at_2$ would imply $aba^{-1}=b$, impossible in $F$.
+The reverse inclusion follows from the equivalence relation.
+
+For the edge words defined in Section~1, the equality on actual tuples is
+\begin{equation}\label{tuplestep}
+ (t*\omega_{xy})_i=l\,E_{xy}(t_i)\,r,
+\end{equation}
+where the adjustments for positive $x,y$ are
+\[
+\begin{array}{c|cccccc}
+ xy&ab&ac&ba&bc&ca&cb\\\hline
+ (l,r)&(1,\bar b)&(1,\bar c)&(1,\bar a)&(c,1)&(a,1)&(b,1)
+\end{array}
+\]
+For negative $y$ replace $y$ by its signed value in that table. For
+negative $x$ both adjustments are $1$. The calculation uses only free
+reduction and the two pair replacements, as detailed at the end of
+Appendix~\ref{listing}. For example $\omega_{\bar a b}=b_1^{-1}b_5$ replaces
+the pairs in positions $(1,2)$ and $(5,6)$, giving
+$(b^{-1}a^{-1},b^{-2}a^{-1})$ and
+$(cb^{-2}a^{-1},cb^{-1}a^{-1})$, respectively. Reversing $t$ gives
+$cD(t_i)$ at index $i$.
+
+Consequently $T*\omega_{xy}=E_{xy}(T)$ and $T*d=D(T)$ as classes.
+Theorem~\ref{nielsen} expresses any $\phi$ as a word in $E_{xy}$ and
+$D$, using $E_{xy}^{-1}=E_{x\bar y}$ and $D^{-1}=D$. Let $w$ be the
+corresponding word in crossings and $d$. Then $T*w=\phi(T)$ by induction.
+Indeed if a further generator $\psi$ has word $w'$, then
+\[
+ T*(ww')=(\phi(T))*w'=\phi(T*w')=(\phi\psi)(T).
+\]
+This uses commutation of entrywise automorphisms with tuple operations.
+If $\Phi(\phi)=1$, equation \eqref{eqframe} gives
+$L_\alpha(\phi(T))=L_\alpha(T)$, since the permutation and every label
+are trivial. Invertibility of $L_\alpha$ and the stabilizer calculation
+give $\phi\in\Inn(F)$. The argument uses no bound on word length.
+
+\section{Conclusion}
+By Appendix~\ref{sec:braid}, $Q$ has a faithful complex representation
+of dimension $882$. Taking the block representation of $W$ on $16$
+copies and composing with $\Phi$ gives dimension $14\,112$ and preserves
+its kernel $\Inn(F)$. Explicitly, send $[\phi]$ to the matrix of
+$\Phi(\phi)$ in this block representation. The kernel equality proves
+both independence of the representative and injectivity. This proves
+Theorem~\ref{thm}.
+
+\section{Formal verification and provenance}\label{formal}
+We used Lean~4.36.0 with Mathlib revision
+\texttt{fc4f59e577fe}. In \texttt{Solution.lean} the declaration
+\texttt{OutF3.solution} has type \texttt{OutF3.LinearOverC}, the
+existential statement in the kernel formulation. In the same namespace,
+\texttt{solution\_14112} fixes the dimension, and \texttt{out\_14112}
+proves injectivity on the quotient. These use the free group on
+\texttt{Fin 3} and the units of a square matrix ring over $\C$.
+The default target in the accompanying \texttt{Lean} directory is
+\texttt{Solution}.
+
+Here is a guide to the main declarations, suppressing the prefix
+\texttt{OutF3.}
+\begin{itemize}
+\item \texttt{Nielsen.Relations.extend} proves the extension criterion.
+The words are \texttt{Cube.move}. The checker in \texttt{Cube.Check}
+uses \texttt{checkAux\_sound} for the two sweeps. The theorems
+\texttt{Cube.Expr.ok\_sound} and \texttt{eq\_sound} pass from the
+sixteen tests to group equalities. The finite checks in
+\texttt{Cube.Certificates}, \texttt{Cube.Equivariance} and
+\texttt{Cube.Local} use kernel reduction.
+\item The equations in \texttt{Cube.all\_relations} define
+\texttt{Cube.hom} by extension. The first kernel inclusion is
+\texttt{Cube.hom\_inner}. The frame identities are \texttt{Cube.fits\_read} and
+\texttt{Cube.fits\_D}. The tuple calculation is in
+\texttt{CubeLift.move\_T} and \texttt{CubeLift.rev\_T}.
+The stabilizer theorem \texttt{CubeLift.act\_T\_iff} and unbounded
+induction in \texttt{Cube.tracks\_all} give \texttt{Cube.detects}.
+Together these yield \texttt{cube\_kernel}.
+\item \texttt{Braid.braidRep\_injective}, \texttt{Braid.embedQ7\_injective}
+and \texttt{Wreath.linear\_fixed} give the two successive dimensions
+in \texttt{Cube.labels\_882} and \texttt{Cube.target\_14112}.
+\end{itemize}
+The Python listings make the finite calculations independently
+reproducible. No Python output enters the Lean proof.
+
+OpenAI Codex agents developed the argument, wrote the manuscript and
+formalization, and conducted the mathematical and source correspondence
+reviews in separate contexts. These were AI reviews. We make no claim
+of priority or of human peer review.
+
+\appendix
+\section{A presentation by Nielsen moves}\label{nielsen-app}
+
+Here we prove the extension criterion used for the cube. For background
+on Nielsen reduction and presentations see
+\cite[Ch.~I]{LyndonSchupp} and \cite{McCoolNielsen}.
+We give the proof for our precise conventions.
+
+Let $S$ be the group of permutations of the six letters commuting with
+$x\mapsto\bar x$, identified with the corresponding automorphisms of $F$.
+For $|x|\ne |y|$ let $r_{xy}\in S$ take $x$ to $\bar y$ and $y$ to $x$,
+fixing the third generator. Every subscript $xy$ on an elementary move
+requires $|x|\ne |y|$.
+
+\begin{theorem}\label{nielsen}
+The $E_{xy}$ and $D$ generate $\Aut(F)$. Given a group $G$, a
+homomorphism $s\colon S\to G$ and elements $e_{xy}\in G$, the assignment
+$p\mapsto s(p)$, $E_{xy}\mapsto e_{xy}$ extends uniquely to a
+homomorphism $\Aut(F)\to G$ if the following equations hold.
+\begin{align}
+ e_{x\bar y}&=e_{xy}^{-1},
+ \qquad s(p)e_{xy}=e_{p(x)p(y)}s(p) \quad(p\in S), \label{n-inv}\\
+ e_{xy}e_{uv}&=e_{uv}e_{xy}
+ \quad (|x|\ne |u|,\ |x|\ne |v|,\ |u|\ne |y|),
+ \label{n-ind}\\
+ e_{xy}e_{\bar x z}&=e_{\bar x z}e_{xy}, \label{n-opp}\\
+ e_{xy}e_{yz}&=e_{yz}e_{xz}e_{xy}, \label{n-chain}\\
+ e_{xy}e_{\bar y z}&=e_{\bar y z}e_{xy}e_{x\bar z}, \label{n-chainbar}\\
+ e_{xy}e_{\bar y x}&=e_{yx}s(r_{xy}). \label{n-rot}
+\end{align}
+In \eqref{n-chain} and \eqref{n-chainbar} the three underlying generators
+are distinct. In \eqref{n-opp} the two multipliers may involve the same
+underlying generator.
+\end{theorem}
+
+These identities hold for the actual automorphisms. Indeed
+\eqref{n-inv} follows by inversion and relabeling.
+In \eqref{n-ind} the targets are distinct and both moves fix both
+multipliers. In \eqref{n-opp} the two moves multiply $x$ on opposite
+sides. In the last three equations both sides fix the remaining
+generator and send $(x,y)$ respectively to
+\[
+  (\bar y x,\bar z y),\qquad
+  (\bar y x,yz),\qquad
+  (\bar y x,x).
+\]
+We prove sufficiency by descending from an arbitrary basis to a signed
+permutation and comparing all possible first steps of the descent.
+
+\subsection{Preferred prefixes}
+
+Represent $X\in F$ by its reduced word of length $\ell(X)=n$. Let $k(X)$
+be $6^n$ plus the base-six number given by its first $\lceil n/2\rceil$
+letters, assigning digits $0,\ldots,5$ in order to
+$\bar a,a,\bar b,b,\bar c,c$. This key distinguishes lengths and orders
+the initial halves lexicographically at any fixed length.
+If $X\ne1$, then $k(X)\ne k(X^{-1})$, since equality would force either
+a self-inverse middle letter or adjacent inverse letters at the middle.
+
+Let $h(X)$ be the natural number encoding the unordered pair of keys
+$k(X),k(X^{-1})$ as follows. If $i\le j$ are the two keys, use
+$j^2+i$ for $i<j$ and $j^2+2j$ for $i=j$. This orders pairs by their
+maximum and then their minimum. Thus $h$ increases strictly with either
+key when the other is fixed, increases strictly with length, and satisfies
+$h(X)=h(X^{-1})$. Equal weights imply equality up to inversion, since
+the two initial halves, given in order, recover the entire reduced word.
+
+For $X\ne1$ define $P(X)$ to be its prefix of length $\lfloor n/2\rfloor+1$,
+except that for even $n$ with $k(X)>k(X^{-1})$ take just $n/2$ letters.
+In particular,
+\begin{equation}\label{n-sum}
+  \ell(P(X))+\ell(P(X^{-1}))=n+1.
+\end{equation}
+The two prefixes cannot start the same word, since they already contain
+the different initial halves. If $P(X),P(Y)$ start a common word and
+$h(X)<h(Y)$, then $P(X)$ is a prefix of $P(Y)$. For $\ell(X)<\ell(Y)$
+this follows by comparing the possible prefix lengths. At equal lengths
+the shared initial half gives $k(X)=k(Y)$, so $k(X^{-1})<k(Y^{-1})$.
+Thus the extra letter at an even midpoint cannot occur for $X$ alone.
+
+For $0<\ell(X)\le\ell(Y)$ we have the test
+\begin{equation}\label{n-shorten}
+ h(X^{-1}Y)<h(Y)
+ \quad\Longleftrightarrow\quad
+ P(X)\text{ is a prefix of }Y .
+\end{equation}
+Indeed, let $X=pq$, $Y=pt$ with $p$ their longest common prefix.
+Then $X^{-1}Y=q^{-1}t$ as a reduced word. If $\ell(p)\ne\ell(q)$, the
+comparison of lengths gives exactly the test. At equality,
+$\ell(t)\ge\ell(p)=\ell(q)$. The inverse keys of $Y$ and $X^{-1}Y$ are
+the same because the suffix $t$ contains at least half the letters.
+Their forward initial halves differ by replacing $p$ by $q^{-1}$, so
+the weight decreases exactly when $k(X^{-1})<k(X)$. This is precisely
+the case when $P(X)=p$.
+
+Write $X\prec Y$ when both $h(X)$ and $h(X^{-1}Y)$ are strictly less
+than $h(Y)$. This forces $X\ne1$. By \eqref{n-shorten} and the prefix
+comparison above, for nonidentity words we have
+\[
+ X\prec Y\iff h(X)<h(Y)\text{ and }P(X)\text{ is a prefix of }P(Y).
+\]
+Consequently $\prec$ is transitive. If $X,Z\prec Y$ and $h(X)<h(Z)$
+then $X\prec Z$. More generally,
+\begin{equation}\label{n-distance}
+ X,Z\prec Y\quad\Longrightarrow\quad h(X^{-1}Z)<h(Y).
+\end{equation}
+For unequal weights use the preceding implication, exchanging $X,Z$
+if necessary. At equal weights $X=Z$, since inverse words cannot have
+preferred prefixes of a common word.
+
+\subsection{Descending bases}
+
+At a vertex $f\in\Aut(F)$ write $X=f(x)$, $Y=f(y)$, and similarly for
+other letters. Right multiplication by $E_{xy}$ replaces $X$ by
+$Y^{-1}X$ and changes the inverse entry accordingly.
+Call the step a descent if $Y\prec X$. Descent strictly decreases the
+height $\sum_x h(f(x))$, summed over all six letters.
+
+If there is no descent, no two distinct letters give preferred prefixes
+of a common word. Indeed entries with different underlying generators
+have different weights by injectivity of $f$, so the smaller would
+reduce the larger. Entries from opposite letters are inverse words.
+For a reduced product of letters starting with $x$, its image under
+$f$ therefore starts with $P(X)$. To prove this by induction, suppose
+the next letter is $y$. The image of the tail starts with $P(Y)$ and
+hence cannot start with $P(X^{-1})$, since $y\ne\bar x$. By
+\eqref{n-sum} the cancellation on multiplying by $X$ on the left
+leaves $P(X)$ intact. The single-letter case is immediate.
+
+Since $f$ is onto, each of the six one-letter words must occur among
+the six nonempty preferred prefixes. Hence they all have length one,
+and \eqref{n-sum} forces every entry to have length one. Thus terminal
+vertices are signed permutations, which conversely are terminal since
+each move there creates an entry of length two.
+
+This proves generation by $S$ and the elementary moves. Equation
+\eqref{n-rot} in $\Aut(F)$ gives
+$r_{xy}=E_{y\bar x}E_{xy}E_{\bar y x}$.
+These rotations induce all transpositions on the underlying generators.
+Conjugating $D$ by them gives inversion of each generator, so the
+rotations and $D$ generate $S$. The inverses of our generators are
+again generators by \eqref{n-inv} and $D^2=1$.
+
+\subsection{Comparing descending paths}
+
+A path of descents from $f$ ending at $p\in S$ assigns a value in $G$
+to $f$. Start with $s(p)$ at the end and work backwards, multiplying
+on the right by $e_{xy}^{-1}$ when undoing a descent $E_{xy}$. Such a path
+always exists. If $g$ is a possible value at $f$, then $g\,s(q)$ is a
+possible value at $fq$ for every $q\in S$. Indeed, relabel the entire
+path by right multiplication by $q$. The moves have subscripts
+$q^{-1}(x),q^{-1}(y)$ and \eqref{n-inv} gives the asserted values.
+
+Suppose the possible value $g$ at a vertex $f$ is unique. We claim
+that $g e_{xy}$ is a possible value at $f'=fE_{xy}$ for \emph{every}
+move. Put $U=Y^{-1}X$. The weights of $X,Y,U$ are all distinct,
+as $x,y,\bar y x$ are distinct up to inversion and $f$ is injective.
+If $X$ has the largest weight, the edge is a descent, so any descending
+path at $f'$ extends backwards to one at $f$ and gives the claim.
+If $U$ is largest, prepend the reverse descent $E_{x\bar y}$ to a path
+at $f$ and use \eqref{n-inv}. If $Y$ is largest, $E_{yx}$ is a descent
+at $f$ and $E_{\bar y x}$ a descent at $f'$ since
+$U^{-1}Y^{-1}=X^{-1}$. They end at vertices differing by $r_{xy}$.
+The first descent gives a value $g e_{yx}$ at $fE_{yx}$, so relabeling
+and \eqref{n-rot} give $g e_{yx}s(r_{xy})=g e_{xy}e_{\bar y x}$ at
+$f'E_{\bar y x}$. Working backwards proves the claim.
+
+We now prove uniqueness by induction on height. At a terminal vertex
+the value is prescribed. Consider two descents from $f$. Whenever a
+relation equates two paths starting with these descents, ending at
+the same vertex and staying strictly below $f$ after their first
+moves, the two possible initial values agree. Indeed the preceding
+claim transports both values along the rest of the paths. Uniqueness
+at the common endpoint equates the resulting products, and the
+relation in $G$ lets us cancel their equal right factors.
+We check all pairs, allowing the two moves to be exchanged.
+
+\begin{itemize}
+\item If the two moves satisfy the hypotheses of \eqref{n-ind}, each
+remains a descent after the other. The commuting square suffices.
+\item For $E_{xy},E_{\bar x z}$ use \eqref{n-opp}.
+We have $Y\prec X$ and $Z\prec X^{-1}$, the latter implying
+$XZ\prec X$ since $(XZ)^{-1}X=Z^{-1}$. The common endpoint replaces
+$X$ by $Y^{-1}XZ$, of strictly smaller weight by \eqref{n-distance}.
+\item For $E_{xy},E_{yz}$ use \eqref{n-chain}. Now
+$Z\prec Y\prec X$, so the underlying generators are distinct.
+The second step on the left is still a descent. On the right,
+$E_{xz}$ is still a descent after $E_{yz}$ by transitivity.
+Thus all vertices after the first steps are lower, including the
+common endpoint.
+\item For $E_{xy},E_{\bar y z}$ use \eqref{n-chainbar}.
+Here $h(Z)<h(Y)<h(X)$. Again the second step on the left is a descent.
+On the right the new entry at $y$ is $YZ$, and
+$YZ\prec Y\prec X$ as in the proof for \eqref{n-opp}. So $E_{xy}$
+is a descent there.
+\item For $E_{xy},E_{xz}$ with the same oriented target, identical
+moves agree by uniqueness below. Opposite multipliers are impossible
+because $Y,Z\prec X$. Otherwise assume $h(Y)<h(Z)$.
+Then $Y\prec Z$, so $E_{zy}$ gives a third descent. It agrees with
+the first move by \eqref{n-ind} and the second by \eqref{n-chain}.
+\end{itemize}
+For distinct underlying targets, failure of the hypotheses of
+\eqref{n-ind} means that one multiplier is the other target or its
+inverse. Thus the cases above exhaust the possibilities.
+
+Writing $v(f)$ for the unique value, we have proved
+$v(fE_{xy})=v(f)e_{xy}$ and $v(fp)=v(f)s(p)$, with $v(1)=1$.
+Generation now gives $v(fg)=v(f)v(g)$ by induction on a word for $g$,
+and uniqueness follows from generation as well. This proves
+Theorem~\ref{nielsen}.
+
+In Lean the equations are \texttt{OutF3.Nielsen.Relations}.
+In the namespace \texttt{OutF3.Nielsen}, \texttt{shorten\_iff},
+\texttt{Terminal.signed\_basis}, \texttt{induction\_on} and
+\texttt{UniqueBelow.peak} give the prefix test, terminal case,
+generation and comparison of first moves. The resulting homomorphism
+is \texttt{Relations.extend} in \texttt{OutF3.Nielsen.Presentation}.
+\section{Linearity of the braid labels}\label{sec:braid}
+
+We give a self-contained proof that $Q$ embeds in $\GL_{882}(\C)$.
+We use the matrices of Krammer \cite[\S3, p.~139]{Krammer}, with
+$q=1/2$ and each generator multiplied by $128$ to clear denominators.
+The argument with zero coordinates is based on
+\cite[Lemma 4.1 and Theorem 4.6]{Krammer}. For the seven strands needed
+here, a direct induction on words suffices.
+
+\subsection{The matrices}
+Write $e_{ij}$ for the $21$ basis vectors indexed by $1\le i<j\le 7$,
+and $d_k=(k,k+1)$. Initially $t$ is indeterminate. For $1\le k\le 6$
+define $A_k$ by the following columns, with $c_{ki}=2^{5-k+i}$ for $i<k$.
+\[
+\begin{aligned}
+ A_k e_{d_k}     &=32t e_{d_k},\\
+ A_k e_{i,k}     &=64(e_{i,k}+e_{i,k+1}) &&(i<k),\\
+ A_k e_{i,k+1}   &=128 e_{i,k}-c_{ki}t e_{d_k} &&(i<k),\\
+ A_k e_{k,j}     &=64 e_{k+1,j}-32t e_{d_k} &&(k+1<j),\\
+ A_k e_{k+1,j}   &=128 e_{k,j}+64 e_{k+1,j} &&(k+1<j),\\
+ A_k e_{i,j}     &=128 e_{i,j}+c_{ki}t e_{d_k} &&(i<k<k+1<j),\\
+ A_k e_{i,j}     &=128 e_{i,j} &&(j<k\ \text{or}\ k+1<i).
+\end{aligned}
+\]
+Let $A(w)$ be the corresponding product for a positive word $w$, allowing
+the empty word. These matrices satisfy the Artin relations and
+\[
+ A((s_1\cdots s_6)^7)=2^{280}t^2 I_{21}.
+\]
+Here is a complete finite check. For a single column store the coefficient
+of $t^d e_{ij}$ at key $(i,j,d)$, omitting zeros. Each step distributes
+the next matrix over these monomials, adds the degrees and multiplies the
+coefficients. Thus reading from the right computes precisely the desired
+column by induction on the number of steps. The following integer loops
+check $210$ commuting columns, $105$ adjacent columns and $21$ full-twist
+columns, respectively.
+\begin{center}
+\begin{minipage}{0.94\linewidth}
+\footnotesize
+\begin{verbatim}
+from itertools import combinations
+def col(k,i,j):
+    a = (k,k+1,1)
+    if (i,j)==(k,k+1): return [(a,32)]
+    if j==k:   return [((i,k,0),64),((i,k+1,0),64)]
+    if j==k+1: return [((i,k,0),128),(a,-2**(5-k+i))]
+    if i==k:   return [((k+1,j,0),64),(a,-32)]
+    if i==k+1: return [((k,j,0),128),((k+1,j,0),64)]
+    if i<k<k+1<j: return [((i,j,0),128),(a,2**(5-k+i))]
+    return [((i,j,0),128)]
+
+def apply(w,r):
+    v = {(*r,0):1}
+    for k in reversed(w):
+        u = {}
+        for (i,j,d),b in v.items():
+            for (h,l,e),c in col(k,i,j):
+                key = (h,l,d+e)
+                u[key] = u.get(key,0) + b*c
+        v = {x:b for x,b in u.items() if b}
+    return v
+
+for r in combinations(range(1,8),2):
+    for i,j in combinations(range(1,7),2):
+        if i+1<j: assert apply([i,j],r)==apply([j,i],r)
+        else:     assert apply([i,j,i],r)==apply([j,i,j],r)
+    assert apply(list(range(1,7))*7,r)=={(*r,2):2**280}
+\end{verbatim}
+\end{minipage}
+\end{center}
+The formal proof independently verifies these identities by reduction of
+integer lists in the Lean kernel (\texttt{Braid.Sparse} and
+\texttt{Braid.Relations}, omitting the common prefix \texttt{OutF3.}).
+
+Take $\tau=\sum_{n\ge0}2^{-n!}$ as in the formalization. To see that
+$\tau$ is transcendental, write the sum through $n=m$ as $a_m/b_m$ with
+$b_m=2^{m!}$. For $m\ge2$ the remaining sum is positive and at most
+$2b_m^{-(m+1)}$. If a nonzero integer polynomial $P$ of degree $d$
+vanished at $\tau$, then $|P(a_m/b_m)|\ge b_m^{-d}$ for all large $m$,
+since the partial sums are distinct and $P$ has finitely many roots.
+A bound on $|P'|$ near $\tau$ contradicts this via the mean value theorem.
+
+At $t=\tau$ the full-twist product is invertible, so every factor is
+invertible. Thus
+$s_k\mapsto A_k(\tau)$ defines a homomorphism $\rho:B\to\GL_{21}(\C)$.
+If two positive words have equal image under $\rho$, their polynomial
+matrices coincide entrywise, by transcendence. Consequently the vectors
+\[
+                 v(w)=A(w)\big|_{t=0}\,\mathbf 1
+\]
+coincide, where $\mathbf 1$ is the vector of all ones.
+
+\subsection{Extraction and faithfulness}
+Every entry of $A_k(0)$ is nonnegative, and row $d_k$ is zero.
+For $i\ne k$ the entry $(d_i,d_i)$ is positive. If $|i-k|=1$, put
+$h=(\min(i,k),\max(i,k)+1)$. The displayed columns give
+\[
+            A_k(0)_{d_i,h}>0,\qquad A_i(0)_{h,d_k}>0.
+\]
+In particular all the vectors $v(w)$ have nonnegative entries. A zero
+output entry forces every input entry with a positive coefficient in
+that row to vanish.
+
+We claim that $v(w)_{d_i}=0$ implies $w=s_i u$ in $B$ for some positive
+word $u$ of length $|w|-1$. Induct on $|w|$. The empty word has no zero
+coordinates. Write $w=s_k b$. If $k=i$ the assertion follows. Otherwise
+$v(b)_{d_i}=0$, so by induction $b=s_i c$ for a positive word $c$ of
+length $|b|-1$. When $|i-k|>1$ commute $s_k$ past $s_i$. In the adjacent
+case $v(b)_h=0$ as well. Since $b=s_i c$ in $B$, the polynomial argument
+gives $v(b)=v(s_i c)$. The second positive entry above now implies
+$v(c)_{d_k}=0$. Induction gives $c=s_k a$ with $|a|=|c|-1$, and
+\[
+            w=s_k s_i s_k a=s_i s_k s_i a.
+\]
+This proves the claim with the required length.
+
+Suppose two positive words have the same image. If one is empty,
+so is the other, since first letter $s_i$ forces a zero at $d_i$.
+For nonempty words, given first letter $s_i$ on one side, the other side has a
+zero at $d_i$ and therefore admits that same first letter by extraction.
+Cancel the invertible matrix $A_i(\tau)$ and repeat. Induction proves
+equality in $B$ for all such pairs of positive words.
+
+Write $z=(s_1\cdots s_6)^7$ as before. Its image is scalar, so the positive
+words $s_i z$ and $z s_i$ have equal image and hence agree in $B$.
+Thus $z$ is central. For each $i$ write $z=u s_i v$ with $u,v$ positive.
+Conjugating by $u^{-1}$ gives $z=s_i v u$. Therefore $s_i^{-1}z$ has
+a positive expression. Moving these central factors past the other letters
+shows that every $b\in B$ has $bz^m$ positive for some $m\ge0$. If
+$\rho(b)=1$, compare $bz^m$ and $z^m$ by positive separation and cancel
+$z^m$. This proves faithfulness (\texttt{Braid.Positive},
+\texttt{Braid.Complex}, \texttt{Braid.Faithful}).
+
+\subsection{Removing the full twist}
+Let $E:B\to\Z$ be exponent sum, well defined by homogeneity of the
+relations, so $E(z)=42$. On $J=\{0,\ldots,41\}$ define $p_b$ and $c_b$
+by Euclidean division
+\[
+       E(b)+i=42c_b(i)+p_b(i),\qquad p_b(i)\in J.
+\]
+Then $p_b$ is a permutation and uniqueness of division gives
+\[
+ p_{ab}(i)=p_a(p_b(i)),\qquad c_{ab}(i)=c_a(p_b(i))+c_b(i).
+\]
+Centrality of $z$ now makes the assignment
+\[
+ b\longmapsto \big(p_b,\ (b z^{-c_b(i)})_{i\in J}\big)
+ \quad\text{in } W(J,B)
+\]
+a homomorphism. It kills $z$ since $p_z$ is the identity and $c_z(i)=1$.
+Conversely the identity label at $0$ alone forces $b=z^{c_b(0)}$.
+The kernel is exactly the cyclic subgroup generated by $z$, which by
+centrality also equals its normal closure. This embeds $Q$ in $W(J,B)$.
+The block action on $42$ copies of $\C^{21}$ is faithful on this wreath
+product, giving the asserted dimension $882$ for $Q$
+(\texttt{Braid.Descent}, \texttt{Braid.Linear}). The existential Lean statement
+is \texttt{OutF3.Braid.linear\_Q7}. The dimension-specific version
+is \texttt{OutF3.Cube.labels\_882}.
+\clearpage
+\section{Finite calculations for the cube}\label{listing}
+The following Python 3 program implements the checks in
+Sections~\ref{finite} and~\ref{detect}. Concatenate the three parts and
+run with assertions enabled.
+Letters $a,b,c$ have codes $1,2,3$ and inverses have negative codes.
+The first part works in braid words. The final part works in the free
+group on three generators, with the stack in \texttt{reduce} deleting
+adjacent inverse letters.
+\subsection{Crossings and labels}
+\begingroup
+\footnotesize
+\begin{verbatim}
+from itertools import permutations, product
+
+def inv(w):
+    return tuple(-x for x in w[::-1])
+
+# Positive crossing code j+1 means b_j. Code 8 means d.
+cube = ((0,0,0),(1,0,0),(1,1,0),(0,1,0),
+        (0,1,1),(1,1,1),(1,0,1),(0,0,1))
+def edge(u,v):
+    h = -1 if (u,v) in [(1,6),(2,5)] else 1
+    t = tuple(h*k for k in range(v,u+1,-1))
+    return t + (u+1,) + inv(t)
+
+def e(x,y):
+    if y < 0:
+        return inv(e(x,-y))
+    i,j = abs(x)-1,y-1
+    k = 3-i-j
+    face = 0 if x>0 else 1
+    sign = 1 if (j-i)%3==1 else -1
+    w = ()
+    for bit in (1,0) if x>0 else (0,1):
+        t = edge(*(n for n,v in enumerate(cube)
+                   if v[i]==face and v[k]==bit))
+        w += t if sign*(2*bit-1)*x<0 else inv(t)
+    return w
+
+def frame(w,i,b):
+    label = ()
+    for m in w[::-1]:
+        j = abs(m)-1
+        if j==7:
+            i,b = 7-i,not b
+            continue
+        k = 2*j+1-i if i in (j,j+1) else i
+        r = (j-(i if m>0 else k)) % 8
+        if r==0:
+            t = (-6,-5,-4,-3,-2,-1)
+        elif r==7:
+            t = (-1,-2,-3,-4,-5,-6)
+        else:
+            t = (r,)
+        if b:
+            t = tuple(s-7 if s>0 else s+7 for s in t)
+        label = (t if m>0 else inv(t)) + label
+        i = k
+    return i,b,label
+\end{verbatim}
+\endgroup
+\clearpage
+\subsection{The 48 equations}
+\begingroup
+\footnotesize
+\begin{verbatim}
+def sweep(w):
+    l,r = [], list(w[::-1])
+    while r:
+        j = r.pop()
+        if l and l[-1]<0<j:
+            i = -l.pop()
+            if abs(i-j)==1:
+                r.extend([-i,-j,i,j])
+            elif i!=j:
+                r.extend([-i,j])
+        else:
+            l.append(j)
+    return tuple(l)
+
+def relation(w):
+    twist = (1,2,3,4,5,6)*7
+    for i,b in product(range(8),[False,True]):
+        j,c,v = frame(w,i,b)
+        assert (j,c)==(i,b)
+        h = sum(1 if s>0 else -1 for s in v)
+        assert h%42==0
+        v += (twist if h<0 else inv(twist))*(abs(h)//42)
+        t = sweep(v)
+        u = tuple(s for s in t if s>0)
+        a = tuple(s for s in t if s<0)
+        assert t==u+a and sweep(inv(u)+inv(a))==()
+
+def turn(x,y):
+    return inv(e(y,x))+e(x,y)+e(-y,x)
+
+U,V,D = turn(1,2), turn(2,3), (8,)
+Y = D+V
+X = Y+D+Y+U
+for w in [X*2,Y*2,D*2,(X+Y)*3,(Y+D)*4,(X+D)*2]:
+    relation(w)
+for g,p in [(U,(-2,1,3)),(V,(1,-3,2)),(D,(1,2,-3))]:
+    for i,j in permutations((1,2,3),2):
+        for s in [-1,1]:
+            relation(g+e(s*i,j)+inv(g)+inv(e(s*p[i-1],p[j-1])))
+A = e(1,2)
+for w in [e(3,2), e(-1,3), e(-1,2)]:
+    relation(A+w+inv(A)+inv(w))
+relation(A+e(2,3)+inv(e(2,3)+e(1,3)+A))
+relation(A+e(-2,3)+inv(e(-2,3)+A+e(1,-3)))
+relation(A+e(-1,2)+e(3,2)+e(-3,2))
+\end{verbatim}
+\endgroup
+\clearpage
+\subsection{The tuple entries}
+\begingroup
+\footnotesize
+\begin{verbatim}
+# The tuple calculation in the free group
+T = [(),(-1,),(-2,-1),(1,-2,-1),(3,1,-2,-1),(3,-2,-1),
+     (3,-1),(3,)]
+def reduce(w):
+    l = []
+    for x in w:
+        if l and l[-1]==-x:
+            l.pop()
+        else:
+            l.append(x)
+    return tuple(l)
+
+def action(w):
+    t = T[:]
+    for j in w:
+        i = abs(j)-1
+        u,v = t[i:i+2]
+        if j>0:
+            t[i:i+2] = [reduce(u+inv(v)+u), u]
+        else:
+            t[i:i+2] = [v, reduce(v+inv(u)+v)]
+    return t
+
+for i,j in permutations((1,2,3),2):
+    for x,y in product([i,-i],[j,-j]):
+        def subst(k):
+            if k==x:  return (-y,x)
+            if k==-x: return (-x,y)
+            return (k,)
+        l = (y,) if x==3 or (x,j)==(2,3) else ()
+        r = (-y,) if x==1 or (x,j)==(2,1) else ()
+        assert action(e(x,y)) == [
+            reduce(l+sum((subst(k) for k in u),())+r) for u in T]
+\end{verbatim}
+\endgroup
+
+\begin{thebibliography}{9}
+\bibitem{BV}
+M. R. Bridson and K. Vogtmann,
+\href{https://arxiv.org/abs/math/0507612}{Automorphism groups of free groups,
+surface groups and free abelian groups},
+arXiv:math/0507612v1, 29 July 2005,
+\href{https://arxiv.org/pdf/math/0507612\#page=9}{\S2.4, Question~15}.
+\bibitem{LyndonSchupp}
+R. C. Lyndon and P. E. Schupp,
+\href{https://doi.org/10.1007/978-3-642-61896-3}{\emph{Combinatorial Group Theory}},
+Classics in Mathematics, Springer, Berlin, 2001, reprint of the 1977 edition.
+\bibitem{McCoolNielsen}
+J. McCool,
+\href{https://doi.org/10.1112/jlms/s2-10.3.265}{On Nielsen's presentation
+of the automorphism group of a free group},
+\emph{J. London Math. Soc.} (2) \textbf{10} (1975), no.~3, 265--270.
+\bibitem{Krammer}
+D. Krammer,
+\href{https://annals.math.princeton.edu/2002/155-1/p03}{Braid groups are linear},
+\emph{Ann. of Math.} (2) \textbf{155} (2002), no.~1, 131--156.
+\href{https://arxiv.org/abs/math/0405198}{arXiv:math/0405198}.
+\end{thebibliography}
+
+\end{document}

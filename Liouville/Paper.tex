@@ -1,0 +1,1761 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{color}
+\definecolor{ink}{rgb}{0.02,0.26,0.32}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=27mm,headheight=15pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[hidelinks,pdftitle={A counterexample to Liouville stability for finitely supported symmetric walks}]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{Liouville stability}}
+\fancyhead[R]{\small\textsc{Symmetric walks on groups}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{1.5pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\law}[1]{\mathsf L(#1)}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\decl}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\cl}{\mathcal C}
+\newcommand{\vx}{\mathbf x}
+\newcommand{\T}{\mathcal T}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HH}{\mathcal H}
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\relax\fi
+\hypersetup{pdfauthor={Generated with OpenAI Codex},
+  pdfcreator={LaTeX},
+  pdfproducer={pdfTeX},
+  pdfstartpage={},
+  pdfstartview={}}
+\begin{document}
+
+\noindent\textcolor{ink}{\textbf{Research manuscript}}\hfill\textsc{12 December 2026}
+\par\medskip
+\noindent{\LARGE\bfseries A counterexample to Liouville stability\\[3pt] for finitely supported symmetric walks}
+\par\medskip
+\noindent{\large Generated with OpenAI Codex}
+\par\bigskip
+\noindent\textbf{Abstract.}
+We construct a group with seven generating involutions. The uniform
+walk is Liouville and the walk with probabilities
+$(8,8,1,1,64,64,8)/154$ admits a bounded nonconstant harmonic function.
+We specify this function by a pointwise limit of finite endpoint tests.
+The construction writes fair bits in a binary vector space. Given the motions,
+the entropy of the resulting sum in bits equals the rank of the
+transported write directions. A polynomial matrix product detects
+an imbalance between two banks of bits. Taking all exterior powers
+converts degree into displacement per coordinate, independently of
+matrix size. A tensor product combines finite experiments at sparse
+scales, realized by return paths in a recurrent graph. The conclusion
+can also change on reweighting just one generator, or for simple walks
+on adding one matching to a Cayley graph.
+
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\small\raggedright
+\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}
+\hyphenpenalty=10000\relax
+\hrule height 0.35pt\relax\vskip 6pt
+Project initiated and shared by Ron Duvdevani. I selected the question and directed the AI workflow. Codex generated the mathematical argument, manuscript and Lean code. I claim no personal mathematical credit or priority for these arguments. I do not claim to understand or to have independently verified every step. I am sharing this draft for independent scrutiny.
+\par\smallskip
+\mbox{\textbf{Lean coverage}\enspace\textit{Main theorem formalized}.}
+The audit checked \texttt{\detokenize{LiouvilleProblem.solution}} and \texttt{\detokenize{LiouvilleProblem.counterexample}} against cached imports. The two symmetric rational laws have the same generating support, consisting of the identity and seven involutions. One is Liouville and the other is non-Liouville. \texttt{\detokenize{LiouvilleProblem.seven_example}} and \texttt{\detokenize{LiouvilleProblem.uniform_example}} also give the seven-point examples. Section~\ref{sec:lean} describes the formal proof.
+\par\vskip 6pt\hrule height 0.35pt\relax
+\end{minipage}\par\medskip
+
+\section{Statement and proof strategy}
+For a probability $\rho$ of finite support on a group $G$, let
+$\law{\rho}$ mean that every bounded $f:G\to\mathbb R$ satisfying
+\[
+                 f(x)=\sum_{s\in\supp\rho}\rho(s)f(xs)\qquad(x\in G)
+\]
+is constant. This is the Liouville property, or triviality of the Poisson boundary.
+\begin{theorem}\label{thm:main}
+There exist a discrete group $G$ and two symmetric probability measures
+$\mu,\nu$ with rational masses on the same generating support $S$ such
+that
+\[
+                \law{\mu}\quad\text{holds and}\quad\law{\nu}\quad\text{fails}.
+\]
+The set $S$ consists of the identity and seven distinct involutions.
+\end{theorem}
+
+The question is recorded in \cite[p.~2]{Gournay}. Related results include
+stability for finitely generated amenable linear groups in positive
+characteristic \cite[Corollary 9.15]{EF} and examples of failure of
+stability under mixing for laws of infinite support
+\cite[Theorems 4.3 and 5.11]{FF}. Both laws here are fixed throughout
+the analysis of the walks. We truncate auxiliary sequences of linear
+maps, without any passage of the Liouville property through a limit
+of laws. Sections~\ref{sec:weight} and~\ref{sec:uniform} deduce
+the results about changing one weight and adding one matching.
+
+Our basic source of information is a fair bit added in a direction $v$
+of a binary vector space. Under a sequence of preceding linear
+transformations with product $X$, this bit contributes a multiple of
+$Xv$. Conditional on the transformations, the sum of the contributions
+is uniform on the span of the columns. We first make the expected
+rank of a finite sequence of columns much smaller under one law than
+under the other.
+
+There are two obstacles. In a fixed finite vector space the rank
+eventually stops growing under either law. On the other hand, a
+sequence of experiments in larger and larger spaces seems to require
+infinitely many different steps. We solve the first problem by nesting
+the spaces in a tensor product, and the second by realizing the steps
+as records of excursions of a walk with just six possible motions.
+The two remaining symbols supply the random bits.
+
+\begin{proposition}[Finite tests]\label{prop:test}
+For every $\eta>0$ there are a finite dimensional binary vector space $V$,
+a nonzero $v\in V$, a finite alphabet of invertible maps each
+squaring to the identity, two positive rational laws $P,Q$ on this
+alphabet, and an
+integer $L\ge1$ with the following properties. The pointwise ratios
+of the laws in either order are at most four. For independent letters
+with right products $X_j=g_1\cdots g_j$, $X_0=I$, we have
+\begin{align}
+ r&=\E_P \dim\spn\{X_jv:0\le j\le L\}, \notag\\
+ p&=\Prob_Q\big\{v\notin\spn\{X_jv:1\le j\le L\}\big\}>0,
+ \qquad r\le \eta Lp . \label{eq:test}
+\end{align}
+\end{proposition}
+
+\paragraph{Why the ratio in \eqref{eq:test}?}
+A single trajectory does not need a positive rank density uniform
+over our finite tests. The probability $p$ can be very small. What
+matters is that the second law can supply roughly one new direction
+per $1/p$ positions, whereas the first law supplies far fewer. The
+greedy argument of Section~\ref{sec:packets} makes this local enough
+to use even when the numbers of writes between test steps fluctuate.
+
+At a new tensor level many columns arrive while the test stands still.
+They have a common factor in the new space. Changes of basis in the
+preceding factor spread these groups of columns so that their spans
+are typically in direct sum under the second law. The cost in dimension
+is proportional to $1/p$, which explains the denominator in
+\eqref{eq:test}. Under the first law we can bound rank just by
+multiplying the old dimension by the dimension reached in the new
+space. This is where the small numerator matters. We make the losses
+under the second law summable while forcing the rank per write under
+the first law to be small at a sequence of times.
+
+\paragraph{Why use a recurrent walk?}
+Each motion is a matching of an integer line with cycles attached.
+Follow the particle that starts at the origin. In a completed excursion
+it can visit distant cycles. The cycles it traverses encode a word in
+the tensor transformations. Successive excursions start afresh,
+so at the origin we can use independent records. The particle
+receives a random bit there at each write. The decisive quantity is
+the chance that its original direction is outside the span of all
+its future write columns. Geometric stopping identifies this chance
+as the limit of expected rank per write.
+
+The returns can have infinite mean duration. Nevertheless, at every
+physical time exactly one particle is at the origin. A bit written
+there belongs to that particle alone. Under the second law a positive
+fraction of all bits survive in expectation. Under the first law
+future bits eventually mask a write at the initial position. We must
+also show that the simultaneous motion of \emph{all} particles has
+zero entropy rate. Large spacings and long cycles make this possible.
+
+Sections~\ref{sec:detect}--\ref{sec:scalar} prove the finite test.
+Sections~\ref{sec:packets}--\ref{sec:induction} combine the tests and
+realize them on the graph. Section~\ref{sec:group} builds the group
+and proves the harmonic assertions. Sections~\ref{sec:formula} and~\ref{sec:explicit}
+give the limit formula and the explicit weights without holding.
+
+
+\section{A polynomial that detects time intervals}\label{sec:detect}
+Fix a sufficiently large integer $N$. Write $B=N^6$, $T=B^2$,
+$M=2^N$, and $k=\F_{2^N}$. We use a finite alphabet of \emph{ordinary}
+letters. Each letter has four independent coordinates. The first is a
+fair choice between a tick and a flip. The second is a sign, with
+probability $1/5$ of plus under $P$ and $4/5$ under $Q$. The others
+are a uniform tag in $\{1,\ldots,M\}$ and a uniform scalar $b\in k$.
+We keep all these coordinates even when some are unused.
+
+The state $h$ consists of two banks of $M$ bits, one for each sign.
+A flip toggles the bit indexed by its sign and tag. A tick leaves the
+bits alone. This gives increments in $H=\F_2^{2M}$. For $h\in H$ let
+$f(h)$ be one if the number of set bits in the plus bank minus the
+number in the minus bank is at least $N$, and zero otherwise.
+An interval \emph{passes} when $f$ is one at the sum of its increments.
+
+\begin{lemma}\label{lem:gaps}
+An interval of length $j$ passes under $P$ with probability at most
+$(j^2+1)2^{-N}$. For $j\ge16N$ the same bound holds for failure under $Q$.
+\end{lemma}
+\begin{proof}
+A repeated tag has probability at most $j^2/M$ by a union bound.
+Without any repetition the score is exactly the sum $S_j$ of the
+signed flips, counting a tick as zero. If $Y$ is one such signed
+increment, then $\E_P 2^Y=\E_Q 2^{-Y}=9/10$. Consequently
+\[
+ \Prob_P(S_j\ge N)\le 2^{-N}(9/10)^j,\qquad
+ \Prob_Q(S_j<N)\le 2^N(9/10)^j.
+\]
+For the second estimate use $(9/10)^{16}<1/4$.
+\end{proof}
+
+To turn these interval tests into linear transformations, use the
+regular representation $U_z e_h=e_{h+z}$ on $k^H$, of dimension
+$d=|H|$. Put $q=e_0$ and let $a$ be the row $a e_h=f(h)$, with values
+read in $k$. Thus $aU_z q=f(z)$ and $a q=0$. For a flip $z$ use the
+matrix $U_z$. For a tick use the polynomial matrix
+\[
+              D(b)=I+x b q a\in\GL_d(k[x]).
+\]
+Each matrix squares to the identity by characteristic two. Write $g$
+for a right product of $n$ independent ordinary letters. The degree of
+a nonzero matrix or column is the largest degree of a nonzero entry.
+
+\begin{lemma}\label{lem:deg}
+For all sufficiently large $N$ and all $0\le n\le 2T$,
+\[
+ \Prob_P\{\max(\deg g,\deg g^{-1})>1\}\le N^{-10}.
+ \qquad
+ \text{If }n\ge T/2,\quad \E_Q\deg g\ge T/(512N).
+\]
+\end{lemma}
+\begin{proof}
+Under $P$ the probability that any interval passes is at most
+$(n+1)^2(n^2+1)2^{-N}$. Expand the product by choosing the ticks
+contributing their linear terms. Each pair of consecutive chosen ticks
+gives a scalar $a U_z q$ with $z$ the sum in the open gap, as all other
+ticks there contribute identities. If no interval passes, every term of
+degree at least two vanishes. The same holds in the reverse order, which
+gives the inverse.
+
+For the second law track the height $h(A)=\deg(Aq)$ of a prefix $A$.
+Consider any tick followed by an interval of at least $16N$ letters,
+with product $C$. If this interval passes then $aCq$ has constant
+coefficient one. Indeed at $x=0$ only the flips act. In
+\[
+       A D(b) Cq=ACq+xb(Aq)(aCq)
+\]
+at most one scalar $b$ makes the height at most $h(A)$. Two such
+choices would give a difference of degree at most $h(A)$, while the
+right side gives degree at least $h(A)+1$. Here $A$ is the product
+up to just before the tick. After fixing all coordinates except this
+tick scalar, the exceptional choice has probability at most $2^{-N}$.
+By Lemma~\ref{lem:gaps} and a union bound over starting ticks and right
+endpoints, except with probability at most
+$(n+1)^2(n^2+2)2^{-N}$, every such tick and following interval gives
+a strict increase relative to the height just before the tick.
+
+Number positions from zero. Inspect the first position of each of the
+$r=\lfloor n/(16N+1)\rfloor$ full blocks of length $16N+1$.
+The expected number of ticks there is $r/2$. On the event of all the
+strict increases, $h(g)$ is at least this tick count. Compare successive
+inspected ticks by ending each interval just before the next such tick,
+and the last interval at the end of the word. The exceptional event
+costs at most $r/4$ in expectation for large $N$. Thus
+$\E_Q\deg g\ge r/4\ge T/(512N)$ for $n\ge T/2$. Both polynomial times
+exponential error bounds are at most $N^{-10}$ for all large $N$, since
+$n\le2N^{12}$.
+\end{proof}
+
+
+\section{Removing the dimension from the degree estimate}\label{sec:exterior}
+A direct use of the degree bound would charge $d$ coordinates per
+degree. The good event under $P$ could then be of little help because
+$d$ grows doubly exponentially. The following passage through all exterior powers
+gives an estimate on the same scale for both laws.
+
+Let $K=k(x)$, with degree of a nonzero rational function defined by
+subtracting denominator degree from numerator degree. Write
+$O=\{0\}\cup\{z:\deg z\le0\}$. This is a ring with units the functions
+of degree zero. Let $A_m=x^{-1}O^m$ consist of the
+vectors with all entries of strictly negative degree or zero. For
+$h\ge0$ the residues of $1,\ldots,x^{h-1}$ form a $k$-basis of
+$x^h A_1/A_1$ by polynomial division (empty for $h=0$).
+For an invertible matrix $g$ over $K$ of size $m$ put
+\[
+        \ell(g)=\dim_k\big((gA_m+A_m)/A_m\big) .
+\]
+This is finite by the entry degree bound. It is subadditive under
+multiplication. Adjoin $gA_m$ to $A_m$, then $ghA_m$ to their sum.
+The second addition costs at most $\ell(h)$ dimensions, by applying
+$g^{-1}$.
+
+There exist $C,E\in\GL_m(O)$ with
+\[
+           CgE=\operatorname{diag}(x^{\lambda_1},\ldots,x^{\lambda_m}),
+            \qquad \lambda_i\in\Z .
+\]
+Choose a pivot of maximum degree and exchange rows and columns to put
+it first. Clear its column and row using multiples in $O$, possible by
+the maximum choice. The pivot is a power of $x$ times a unit. Continue
+on the remaining invertible block. The multipliers and their inverses
+preserve $A_m$ and cannot increase the maximum entry degree. It follows
+that
+\begin{align*}
+   \ell(g)&=\sum_i(\lambda_i)_+,&
+   \sum_i\lambda_i&=\deg\det g,\\
+   \max_i\lambda_i&=\deg g,&
+   \min_i\lambda_i&=-\deg g^{-1}.
+\end{align*}
+In particular, for any product $g$ of $l$ ordinary letters, with $m=d$,
+\[
+        \sum_i\lambda_i=0,\qquad
+        \sum_i|\lambda_i|=2\ell(g)\le 2l.
+\]
+The determinant and its inverse are both polynomials. A constant
+invertible matrix has zero displacement, and a tick has displacement at
+most one because its image of $A_d$ modulo $A_d$ lies in the line
+generated by $q$.
+
+Write $\Gamma(g)$ for the direct sum of the maps on all exterior
+powers, including powers zero and $d$. Its dimension is $D=2^d$.
+Equivalently its blocks are the matrices of minors of each size and
+the product rule follows from Cauchy--Binet. Put $A=A_D$ and
+\[
+                 a(g)=\ell(\Gamma(g))/D.
+\]
+\begin{lemma}\label{lem:exterior}
+On every product of $l$ ordinary letters,
+\[
+  \frac{\deg g}4\le a(g)\le
+     \frac{\sqrt{2l\max(\deg g,\deg g^{-1})}}4,\qquad
+  \deg \Gamma(g),\ \deg\Gamma(g^{-1})\le l.
+\]
+\end{lemma}
+\begin{proof}
+The exterior powers of $C,E$ and their inverses are over $O$.
+On the diagonal form the exponents are all subset sums of the
+$\lambda_i$, with their multiplicities. The largest sum is
+$\ell(g)$, and the negative of the smallest sum is also $\ell(g)$.
+For independent fair zero-one variables $\xi_i$ let
+$S=\sum_i\xi_i\lambda_i$. Then
+\[
+ a(g)=\E(S)_+=\tfrac12\E|S|,\qquad
+ \E S^2=\tfrac14\sum_i\lambda_i^2
+ \le \tfrac14\,2l\max(\deg g,\deg g^{-1}).
+\]
+This proves the upper bound. Conditional on every bit except one of
+maximal exponent, the two possible values differ by $\deg g$, so
+their mean absolute value is at least $\deg g/2$.
+\end{proof}
+
+For integers $b\ge0$ write
+\[
+  W_b=\spn_k\{x^j e_i:0\le j<b,\ 1\le i\le D\}
+       = x^b A\cap k[x]^D .
+\]
+Both $\Gamma(g)$ and its inverse preserve $k[x]^D$. Thus
+\begin{equation}\label{eq:win}
+  \dim_k\big((\Gamma(g)W_b+W_b)/W_b\big)\le D a(g),\qquad
+  \Gamma(g)A\subseteq A+W_l .
+\end{equation}
+For the first inequality, map $\Gamma(g)W_b$ into the quotient by
+$x^b A$. The kernel is its intersection with $W_b$, and the image
+dimension is bounded by the displacement of $x^b A$. The second
+inclusion follows by polynomial division. For $b\ge l$, the first
+bound is an equality. Indeed $x^b A=W_b\oplus A$ and $\Gamma(g)A$
+is already in $x^b A$. Thus $a(g)/b$ measures the fraction leaving a
+window of positive width $b\ge l$. For $b\ge l$ we also have
+\begin{equation}\label{eq:sandwich}
+           W_{b-l}\subseteq\Gamma(g)W_b\subseteq W_{b+l}
+\end{equation}
+by the degree bounds in both directions.
+
+\section{One binary input}\label{sec:scalar}
+\begin{proof}[Proof of Proposition~\ref{prop:test}]
+Write $m=[k:\F_2]$, $u=mD$, $R=100u$, and $S=RT$.
+Reduce the polynomial space $k[x]^D$ modulo $x^{S+6B+1}$, then restrict
+scalars to obtain a finite binary space $V'$. The matrices $\Gamma(g)$
+remain invertible by their polynomial inverses. All translated windows
+of width at most $6B$ through at most $S$ letters retain their joint
+dimensions under truncation, by the degree bound. A $k$-dimension
+contributes $m$ binary dimensions.
+
+Adjoin one vector $v$ to obtain $V=\F_2v\oplus V'$. Each step,
+independently, is an ordinary step with probability $1/R$.
+It uses the corresponding ordinary law, acts by $\Gamma$ on $V'$ and
+fixes $v$. Otherwise the letter fixes $V'$ pointwise and sends
+$v$ to $v+w$ for $w$ uniform on $W_{4B}$. We call this a sample.
+Keep sample and ordinary symbols distinct. These maps square to the
+identity, and both laws are rational and positive with pointwise
+ratios at most four.
+
+Write $r_P(n),r_Q(n)$ for the expected trajectory ranks through time $n$,
+including time zero. For a word $z$ let $Y(z)$ be its ordinary product,
+$G(z)=\Gamma(Y(z))$ and $J(z)$ its number of ordinary letters. In the untruncated space
+let $U(z)$ be the binary span of all $G(z')w$ for samples $w$ with
+preceding prefix $z'$. These columns are precisely the differences of
+successive trajectory vectors at samples. The other differences vanish.
+Thus for $|z|\le S$ the trajectory rank is $1+\dim_{\F_2} U(z)$.
+Concatenation gives
+\[
+              U(zy)=U(z)+G(z)U(y).
+\]
+In the rest of this section dimensions are binary. We will use $B$
+blocks of length $RB$. For a single block $y$, the binomial count
+$J=J(y)$ has mean $B$ and variance at most $B$. In particular,
+\begin{equation}\label{eq:count}
+ \Prob(J>2B)\le 1/B,\quad \E(J-2B)_+\le1,\quad
+ \E[J\,;\,J>2B]\le 2 .
+\end{equation}
+On $J>2B$ we have $J-B\le (J-B)^2/B$ and $J\le2(J-B)$.
+Conditional on the count, the ordinary letters have their original
+independent product law.
+
+\smallskip
+\noindent\emph{Upper bound under $P$.}
+Prepending one block $y$ to $z$ increases $\dim(W_{6B}+U(z))$ by
+at most
+\[
+                u\big(a(Y(y))+(J-2B)_+\big).
+\]
+Indeed $G(y)(W_{6B}+U(z))$ has the old dimension, adding $W_{6B}$
+costs at most $ua(Y(y))$ by \eqref{eq:win}, and
+$U(y)\subseteq W_{4B+J}$. For $J\le 2B$, Lemmas~\ref{lem:deg}
+and~\ref{lem:exterior} give $\E_P[a(Y(y))\mid J]\le N^3+2BN^{-10}$.
+Use $a\le J$ on exceptions and for $J>2B$. By \eqref{eq:count}, for large $N$
+\begin{equation}\label{eq:small}
+ r_P(S)\le1+6Bu+uB(N^3+2BN^{-10}+3)\le S/N^3 .
+\end{equation}
+
+\smallskip
+\noindent\emph{Capturing a window under $Q$.}
+We claim that
+$\Prob_Q\{W_{2B}\subseteq U(y)\}\ge 1/2$ for a single block.
+Consider a prefix $y'$ of that block with $J(y')\le 2B$ and
+$W_{2B}\nsubseteq U(y')$. At a sample the next column is uniform
+on $G(y')W_{4B}$, which contains $W_{2B}$ by \eqref{eq:sandwich}.
+At most half of this space is in $U(y')$. The conditional expected
+dimension gain, including the probability of sampling, is at least
+$1/4$. The event specifying these two conditions at the end of the
+block implies the same two conditions at every earlier prefix.
+Summing the expected gains gives
+\[
+ \frac{RB}{4}\Prob_Q\{J\le 2B,\ W_{2B}\nsubseteq U(y)\}
+ \le \E_Q\dim U(y)\le u(4B+\E J)=5uB .
+\]
+Together with \eqref{eq:count} this proves the claim.
+
+\smallskip
+\noindent\emph{Lower bound under $Q$.}
+Take the polynomial parts of the vectors in $G(z)A$ by projecting
+along $A$ onto $k[x]^D$. Call the resulting subspace $Z(z)$.
+By definition $\dim Z(z)=u a(Y(z))$, and
+\[
+         Z(zy)\subseteq Z(z)+G(z)W_{J(y)} .
+\]
+Indeed, split $G(y)A$ into its negative-degree and polynomial parts
+and use \eqref{eq:win}. Put $V(z)=U(z)+Z(z)$.
+For a fixed prefix $z$ let $\Delta$ be the dimension gain in adjoining
+$G(z)W_{2B}$ to $V(z)$. When $y$ is an independent block, write
+$\alpha=\dim U(zy)-\dim U(z)$. On capture we have $\alpha\ge\Delta$,
+since adjoining the same space to the smaller $U(z)$ costs at least
+as much. Hence $\E[\alpha\mid z]\ge\Delta/2$. For every block,
+\[
+       \dim V(zy)-\dim V(z)\le
+       \alpha+\Delta+u(J(y)-2B)_+ .
+\]
+Here we may first add $G(z)U(y)$ at cost at most $\alpha$, then
+$G(z)W_{2B}$ at cost at most $\Delta$, and then any excess degrees.
+Starting with $V(\varnothing)=0$ and summing over the blocks yields,
+for the whole word $z$,
+\[
+          u\,\E_Q a(Y(z))\le 3\E_Q\dim U(z)+uB .
+\]
+The total ordinary count has mean $T$ and variance at most $T$, so it
+is in $[T/2,2T]$ with probability at least $1/2$ for large $N$.
+Lemmas~\ref{lem:deg} and~\ref{lem:exterior} now give
+$\E_Q a(Y(z))\ge T/(4096N)$. In particular, for all large $N$,
+\[
+                 r_Q(S)\ge S/(2^{23}N).
+\]
+
+\smallskip
+\noindent\emph{Shortening the test.}
+Let $K_0=2^{23}N$ and $L=\lfloor S/(4K_0)\rfloor$.
+For large $N$ we have $S\ge8K_0$, $L\ge S/(8K_0)$ and
+$L+1\le S/(2K_0)$. The difference $r_Q(n)-r_Q(n-1)$ equals the
+probability $p_n$ that $v$ is outside the span of $X_jv$ for
+$1\le j\le n$. Indeed dropping the initial column and applying the
+inverse first letter leaves a trajectory of length $n-1$. These
+probabilities decrease with $n$. As $r_Q(L)\le L+1$,
+\[
+ p_L\ge \frac{r_Q(S)-r_Q(L)}S\ge\frac1{2K_0},\qquad
+ \frac{r_P(L)}{Lp_L}\le \frac{16K_0^2}{N^3}\longrightarrow 0
+\]
+by \eqref{eq:small}. This proves \eqref{eq:test}.
+\end{proof}
+
+
+\section{Two lemmas for combining tests}\label{sec:packets}
+All vector spaces below are over $\F_2$. We first describe how to use
+the probability $p$ even when it is very small.
+
+\begin{lemma}\label{lem:lists}
+For a test of Proposition~\ref{prop:test}, take $n\le L$ steps with
+law $Q$ and put $w_j=X_jv$ for $0\le j\le n$. Given an integer $k\ge1$, there
+is a rule for discarding indices with expected number discarded at most
+$(n+1)/(kp)$ such that on every realization, for every subset $I$ of
+the retained indices,
+\[
+                  \dim\spn\{w_j:j\in I\}\ge |I|/k .
+\]
+\end{lemma}
+\begin{proof}
+Process the vectors in order, appending each to the first of $k$ lists
+where it preserves linear independence. Discard the index if there is
+no such list. One list contains at least $|I|/k$ members of $I$.
+Every discarded vector belongs to every final list span, so their
+span has dimension at most $(n+1)/k$. The decision at $j$ is determined
+by the first $j$ letters. Conditional on these, $w_j$ has probability
+at least $p$ to be outside the span of all later vectors, by applying
+$X_j^{-1}$ and using $n-j\le L$. All discarded vectors satisfying this
+last condition are independent, by considering the earliest nonzero
+coefficient of a relation. Take expectations.
+\end{proof}
+
+\begin{lemma}\label{lem:random}
+Let $E$ have dimension $d$, let $A$ be a finite dimensional vector
+space, and let $U_j\subseteq A\otimes E$ have dimensions at most $D$.
+Suppose the $w_j$ are a family of at most $L+1$ vectors in a common
+space satisfying the subset bound of Lemma~\ref{lem:lists}. For
+independent uniform $G_j\in\GL(E)$, the subspaces
+\[
+                     (I\otimes G_j)U_j\otimes w_j
+\]
+are in direct sum except with probability at most $\delta$ if
+$0<\delta<1$ and
+\begin{equation}\label{eq:gl}
+             d\ge kD+L+2+\log_2(1/\delta).
+\end{equation}
+One of the $G_j$ may instead be fixed at the identity.
+\end{lemma}
+\begin{proof}
+Fix a nonempty support $I$ and $0\ne u_j\in U_j$ on this support.
+Choose a subset $J\subseteq I$ of size at least $|I|/k$ with independent
+$w_j$. Given the matrices outside $J$, vanishing of
+$\sum_{j\in I}(I\otimes G_j)u_j\otimes w_j$ prescribes every
+$(I\otimes G_j)u_j$ on $J$, by dual functionals on the last factor.
+For each $j\in J$ apply some functional on $A$ giving a nonzero
+component in $E$ of $u_j$. Its image is uniform on the $2^d-1$
+nonzero possibilities. These image constraints are independent on $J$. The probability for the fixed vectors is thus
+at most $2^{-(d-1)|J|}$. The $u_j$ have at most $2^{D|I|}$ joint choices.
+Since $|I|\le k|J|$ and $|J|\ge1$, the resulting bound for each support
+is at most $\delta 2^{-(L+1)}$. Sum over at most $2^{L+1}$ supports.
+To fix one matrix, multiply all matrices on the left by its inverse.
+This preserves the direct sum condition and gives the claimed law
+for the other matrices.
+\end{proof}
+
+\section{The linear transformations and the graph}\label{sec:graph}
+At each $i\ge1$ we will choose a finite test
+$(V_i,v_i,P_i,Q_i,L_i)$ as above, with parameters $r_i,p_i$.
+Set $V_0=\F_2$, $v_0=1$, and $n_i=\dim V_i$. Give each factor
+an extra coordinate indexed by a finite torus, writing
+\[
+  Z_i=(\Z/m_i\Z)^3,\qquad E_i=V_i\otimes\F_2^{Z_i},\qquad
+  D_j=\prod_{i=0}^{j}n_i m_i^3,\qquad D_{-1}=1 .
+\]
+Use the increasing union of the finite tensor products $E_0\otimes\cdots\otimes E_j$,
+adjoining $v_{j+1}\otimes e_0$ at the next inclusion. Let $v_*$ be
+the vector given by the reference factors $v_i\otimes e_0$ at all
+indices. The restricted direct product
+$\bigoplus_{i\ge0}\GL(E_i)$ acts on this union by linear maps.
+All its elements have only finitely many nonidentity entries.
+
+\paragraph{Categories.}
+Take finite alphabets in the following order,
+\[
+      \text{padding }0,\quad
+      \text{test }1,\quad\text{padding }1,\quad
+      \text{test }2,\quad\text{padding }2,\quad\ldots
+\]
+A category $C$ has nominal rate $\gamma_C>0$ and prescribed letter
+laws $\lambda_C^\mu,\lambda_C^\nu$. These laws give positive rational
+weights, symmetric under a specified inversion of letters, with
+ratios in $[1/4,4]$. Keep distinct formal letters even when they have
+the same action. Their actions fix all unmentioned factors.
+\begin{itemize}
+\item Padding $i$, at rate $a_i$, translates the basis indices in
+$Z_i$. The two laws agree. The alphabet has a size depending only on
+$\delta_i=2^{-i-10}$, independently of $m_i$. We specify it below.
+\item Test $i$, at rate $b_i$, applies a test matrix on $V_i$ with law
+$P_i$ or $Q_i$, respectively. On $E_{i-1}$ it applies $A_J^\sigma$,
+where $J$ is a uniform index in a finite table of invertible matrices
+on $E_{i-1}$ and $\sigma$ is a uniform sign, independently of $J$ and
+of the test matrix. Inversion inverts the test letter and flips
+$\sigma$. We choose the table entries last and always compute ranks
+inside the same tensor space while the entries vary.
+\end{itemize}
+Write $H$ for the group generated by these transformations, and
+take $U$ to be the tensor space above. Thus $v_*\ne0$, since tensoring
+with a nonzero reference vector is injective, as seen by applying a
+linear functional taking the value one at that vector. All ranks of
+words with bounded categories can be computed on the appropriate
+finite tensor product. In particular none of these ranks changes
+on adjoining all later factors.
+
+\paragraph{Geometry and rates.}
+All categories use a formal orientation bit. Write a letter as
+$(a,\sigma)$, $\sigma\in\{+,-\}$, with inverse $(a,-\sigma)$.
+Here $a$ denotes the test letter and index, or a padding symbol.
+The orientation is fair, including when both actions coincide.
+Thus $\lambda_C^\xi(a,+)=\lambda_C^\xi(a,-)$ for either law $\xi$.
+Each test letter on $V_i$ squares to the identity.
+
+Start with the integer line, with origin $o=0$. For each $a$ of every
+category attach two cycles, one of each of two types, at distinct
+positive even line vertices. All other cycle vertices are new.
+Denote the attachment of cycle $j$ by $z_j$ and an upper bound on
+the attachment distances in category $C$ by $\ell_C$.
+Line edges have rate one under both laws. Cycle edges have rate one
+under $\mu$ and respectively $1/8$ and $8$ under $\nu$ according to
+type. Choose $x_a,y_a$ by
+\[
+        x_a+y_a=\lambda_C^\mu(a,+),\qquad
+        x_a/8+8y_a=\lambda_C^\nu(a,+).
+\]
+Both solutions are positive rational numbers by the ratio bound.
+For a common positive rational $\epsilon$, the two cycle lengths are
+\begin{equation}\label{eq:lengths}
+       \frac{1}{\epsilon\gamma_C x_a},\qquad
+       \frac{1}{\epsilon\gamma_C y_a}.
+\end{equation}
+They will be even integers at least ten. A circuit of either cycle
+records $(a,+)$ in one direction and $(a,-)$ in the other.
+
+Color edges alternately with two colors along the line, and with two
+colors along each cycle, always starting with the same color of its
+type at the attachment in the positive direction. Use disjoint
+pairs of colors for the line and the two cycle types, six colors in
+total. A color exchanges the endpoints of each of its edges and fixes
+all other vertices. Give it the common rate of its edges. Include two
+additional symbols called writes, of rate $\epsilon/2$ each, fixing
+every vertex. The two writes encode a fair bit. Divide by the total
+rate $M=M_\xi$ to get a law on eight symbols. A step chooses one
+symbol for the entire graph.
+
+Here are the rates \emph{per symbol}. In each row the probabilities
+are obtained by dividing by the last entry.
+\[
+\renewcommand{\arraystretch}{1.24}
+\begin{array}{c|cccc|c}
+      &\text{line}&\text{cycle type 1}&\text{cycle type 2}
+                  &\text{writes}& \text{total }M_\xi\\ \hline
+ \mu  &1,1&1,1&1,1&\epsilon/2,\epsilon/2&6+\epsilon\\
+ \nu  &1,1&1/8,1/8&8,8&\epsilon/2,\epsilon/2&73/4+\epsilon
+\end{array}
+\]
+All later scales use these same rates. The bias of a test is encoded
+by the lengths of its cycles, which are common to both walks.
+
+
+\paragraph{One particle.}
+Follow the particle starting at $o$. Only writes at $o$ will count for
+this particle. A cycle trial starts on leaving an attachment along
+its cycle and ends on first returning to the attachment. It records
+a letter only when the particle exits through the opposite incidence.
+Backtracking cancels by inversion. We will place the corresponding
+label on the first positive edge of the cycle, as in
+Figure~\ref{fig:cycle}.
+
+\begin{figure}[tbp]
+\centering
+\setlength{\unitlength}{1mm}
+\small
+\begin{picture}(150,39)
+  \linethickness{.52pt}
+  \put(3,9){\line(1,0){61}}
+  \put(90,9){\line(1,0){57}}
+  \multiput(10,9)(12,0){5}{\circle*{1.35}}
+  \multiput(90,9)(14,0){5}{\circle*{1.35}}
+  \put(10,5){\makebox(0,0){$o$}}
+  \put(34,5){\makebox(0,0){$z$}}
+  \put(90,5){\makebox(0,0){$o$}}
+  \put(118,5){\makebox(0,0){$z$}}
+  \put(35,23){\makebox(0,0){$l$ edges}}
+  \put(35,18.5){\makebox(0,0){rate $w$}}
+  \put(75,19){\makebox(0,0){\Large$\Longrightarrow$}}
+  \qbezier(34,9)(37,10.5)(40,12)
+  \qbezier(40,12)(42.5,14.5)(45,17)
+  \qbezier(45,17)(45.5,20)(46,23)
+  \qbezier(46,23)(45.5,26)(45,29)
+  \qbezier(45,29)(42.5,31.5)(40,34)
+  \qbezier(40,34)(37,35)(34,36)
+  \qbezier(34,36)(31,35)(28,34)
+  \qbezier(28,34)(25.5,31.5)(23,29)
+  \qbezier(23,29)(22.5,26)(22,23)
+  \qbezier(22,23)(22.5,20)(23,17)
+  \qbezier(23,17)(25.5,14.5)(28,12)
+  \qbezier(28,12)(31,10.5)(34,9)
+  \multiput(28,12)(12,0){2}{\circle*{1.35}}
+  \multiput(23,17)(22,0){2}{\circle*{1.35}}
+  \multiput(22,23)(24,0){2}{\circle*{1.35}}
+  \multiput(23,29)(22,0){2}{\circle*{1.35}}
+  \multiput(28,34)(12,0){2}{\circle*{1.35}}
+  \put(34,36){\circle*{1.35}}
+  \qbezier(118,9)(96,13)(96,22)
+  \qbezier(96,22)(96,30)(106,30)
+  \qbezier(106,30)(117,30)(118,9)
+  \qbezier(118,9)(140,13)(140,22)
+  \qbezier(140,22)(140,30)(130,30)
+  \qbezier(130,30)(119,30)(118,9)
+  \put(106,35){\makebox(0,0){$w/l$}}
+  \put(130,35){\makebox(0,0){$w/l$}}
+  {\color{ink}\thicklines
+  \put(34,9){\vector(2,1){5.7}}
+  \put(48,13.1){\makebox(0,0){$g$}}
+  \put(106,22.5){\makebox(0,0){$g^{-1}$}}
+  \put(130,22.5){\makebox(0,0){$g$}}}
+\end{picture}
+\caption{One attachment, schematically. The marked edge carries $g$ in the
+arrow direction and $g^{-1}$ on return. After erasing unsuccessful
+trials, the two possible circuit records each have rate $w/l$ at $z$.
+The negative half-line contributes no records.}
+\label{fig:cycle}
+\end{figure}
+
+
+The following simpler chain gives the ordered records at the origin.
+Ignore holds and trials returning by the same incidence. At $o$ a
+negative excursion returns almost surely with no record, by recurrence
+of the simple line walk. The remaining choices are a write at rate
+$\epsilon$ and a move to $1$ at rate one. At each $z>0$ the two line
+steps have rate one apiece. If a cycle of length $l$ and edge rate
+$w$ is attached there, there are also two moves back to $z$, each
+recording one orientation at rate $w/l$. Indeed, on entering a cycle
+from either side the chance of reaching the other end of the opened
+cycle before returning is $1/l$, by linear interpolation of hitting
+probabilities. Rates in this description are normalized at each
+site. Ignoring the recorded loops leaves the simple walk hitting zero
+almost surely. Indeed from $z\in(0,n)$ the chance of hitting $n$
+before zero is $z/n$ and the walk exits this finite interval almost
+surely. Letting $n$ increase proves the assertion. At any given site
+the number of trials before a line move is almost surely finite.
+
+Whenever the choice at $o$ is a line step, record the entire finite
+list of letters from $1$ until hitting zero. Such a list may be empty.
+Restarting at zero gives independent events with probabilities
+proportional to the following rates.
+Writes have rate one, with a separate fair bit. Linear records
+have rates given by $1/\epsilon$ times the path probabilities of the
+chain just described from $1$. We keep different paths distinct.
+Removing empty lists has no effect on the ordered nonempty events.
+Classify each nonempty linear record by its highest category. It is
+\emph{simple} when that category occurs exactly once. This permits
+arbitrary lower letters, both before and after that occurrence.
+
+\begin{lemma}\label{lem:rates}
+Suppose $\sum_{D\ge C}\gamma_D\le 2\gamma_C$ for every $C$.
+Put $\eta_C=4\epsilon\ell_C\gamma_C$.
+The rate of simple records with highest letter $a'$ of category $C$
+lies in
+\[
+  [(1-\eta_C)\gamma_C\lambda_C^\xi(a'),\ \gamma_C\lambda_C^\xi(a')] .
+\]
+The total rate of records of maximum $C$ is at most $\gamma_C$.
+In particular the nonsimple ones of that maximum have rate at most
+$\eta_C\gamma_C$.
+\end{lemma}
+\begin{proof}
+For $z\ge1$ let $a(z)$ be the rate in the simpler chain of emitting the
+specified letter $a'$ at $z$, and $b(z)$ the rate of emitting any letter
+of category at least $C$. By \eqref{eq:lengths} their sums are
+\[
+             A=\epsilon\gamma_C\lambda_C^\xi(a'),\qquad
+             B=\epsilon\sum_{D\ge C}\gamma_D .
+\]
+Let $u(z)$ be the probability from $z$ until zero that the subsequence
+of letters at or above $C$ is exactly $[a']$. Let $v(z)$ be the
+probability that this subsequence is nonempty. Both vanish at zero.
+With $\mathcal D f(z)=2f(z)-f(z-1)-f(z+1)$, first-step conditioning gives
+\[
+       \mathcal Dv=b(1-v),\qquad
+       \mathcal Du=a(1-v)-bu .
+\]
+In particular $\mathcal Du\le a$ and $\mathcal Dv\le b$.
+
+For any nonnegative summable $c$ on the positive integers set
+$Kc(z)=\sum_{y\ge1}\min(z,y)c(y)$. We have
+$\mathcal D Kc=c$, $Kc(0)=0$. A function bounded above, zero at
+zero, with $\mathcal D f\le0$ is nonpositive, since the successive
+first differences are nondecreasing. Applying this to differences gives
+\[
+           u(z)\le Ka(z)\le \ell_C A,\qquad v(z)\le Kb(z)\le zB .
+\]
+In particular $u(1)\le A$. The same argument applied to seeing a
+letter of category exactly $C$ gives the bound $\epsilon\gamma_C$
+at $1$, which bounds the probability of maximum $C$.
+Since $a$ is supported up to $\ell_C$, we also have
+\[
+ \mathcal D u\ge (1-\ell_C B)a-\ell_C A b .
+\]
+The function $(1-\ell_C B)Ka-\ell_C A Kb$ is bounded above by
+$\ell_C A$. Comparing it with $u$ gives
+$u(1)\ge (1-2\ell_C B)A$. Divide by $\epsilon$ and use the assumed
+tail bound. Summing the lower bounds for simple records and subtracting
+from the upper bound for the maximum proves the last claim.
+\end{proof}
+
+
+\paragraph{Translations on a torus.}
+Fix $0<\delta\le1$ and an integer $P>256/\delta$. In each of three
+coordinates take the difference of two independent sums of $P$ fair
+bits, independently across coordinates. Include a uniform orientation
+bit that negates all three displacements when flipped. This realizes
+inversion and leaves the law unchanged. The alphabet is independent
+of $m$ and every coordinate displacement has magnitude at most $P$.
+
+On $\Z/m\Z$, let $f_j$ be the law of a sum of $j$ independent steps
+uniform on $\{0,-1\}$, and put $u_j=\sum_x f_j(x)^2$, $a=1/m$.
+The averaging recursion gives
+\[
+  G_j=\sum_x (f_j(x)-f_j(x+1))^2=4(u_j-u_{j+1}).
+\]
+If $u_j>a$, then $\min f_j\le a<u_j\le\max f_j$. The oscillation
+of $f_j^2$ around the cycle is at most the sum of the absolute
+differences between neighbors. Factoring these differences and using
+Cauchy--Schwarz gives
+\[
+  u_j(u_j-a)^3\le(u_j^2-a^2)^2
+  \le G_j\sum_x(f_j(x)+f_j(x+1))^2\le4u_jG_j .
+\]
+Consequently $u_j^3\le4a^3+64(u_j-u_{j+1})$ in all cases.
+After $k\ge1$ nominal letters, each one-coordinate point mass is a
+correlation of $f_{kP}$ with a translate of itself, hence at most $u_{kP}$.
+By monotonicity and averaging the last bound over $(k-1)P\le j<kP$,
+every three-coordinate point mass is at most
+\[
+     u_{kP}^3\le 4/m^3+d_k,\qquad
+     d_k=64(u_{(k-1)P}-u_{kP})/P,\qquad
+     \sum_{k\ge1}d_k\le64/P.
+\]
+
+Suppose $\eta=\eta_C\le\delta/4$ for this padding category.
+By Lemma~\ref{lem:rates}, the net translation of an actual record of
+this maximum is a mixture of the nominal law with weight $1-\eta$
+and an arbitrary law with weight $\eta$. Indeed lower categories
+leave this torus fixed. Let $K_j$ count nominal draws among $j$
+independent records. Conditional on the mixture choices and the
+remaining translations, a return requires one prescribed displacement
+of the $K_j$ nominal draws, since translations commute. Set $d_0=1$
+and $e_j=\E d_{K_j}$. For each $k\ge1$ the expected number of
+indices $j\ge1$ with $K_j=k$ is $1/(1-\eta)$, the mean time until
+the next nominal draw. The corresponding mean for $k=0$ is
+$\eta/(1-\eta)$. Thus, uniformly in $m$,
+\begin{equation}\label{eq:torus}
+  \Pr[\text{return at step }j]\le 4/m^3+e_j,\qquad
+  \sum_{j\ge1} e_j\le \frac{\eta+64/P}{1-\eta}\le\delta .
+\end{equation}
+
+\section{The rank along one particle's path}\label{sec:induction}
+\subsection{Stopping and perturbing the records}
+For now forget the bits at writes. Use right products in $H$ in
+chronological order. For each law, the nonempty excursion records have
+finite total rate. A truncation through $C$ retains only writes and
+records of maximum at most $C$.
+For any truncation to records through a fixed maximum, or for the full
+rates, add a stop symbol of rate $1/T$. Take independent symbols with probabilities
+proportional to their rates and end immediately before the first stop. Let $R(T)$ be the
+expected rank of the tensor columns $Xv_*$ at writes, with $X$ the
+preceding product of linear letters in record order. The expected number of
+writes is $T$. Counting a column if it is independent of the later ones
+gives
+\[
+  R(T)/T=\Pr[v_*\text{ lies outside the span of the write columns before stop}].
+\]
+Indeed given a write the future restarts the process from identity after
+removing the preceding product. For the full rates one can use a single infinite word of events
+together with independent uniforms, stopping at each step with
+probability $(1/T)/(1/T+\text{total event rate})$ before accepting
+the next event. The same construction works for any fixed truncation.
+As $T\to\infty$ the accepted prefixes increase to the whole word almost
+surely. The ratio therefore decreases to the escape probability for
+the entire future. The expected rank itself is nondecreasing.
+
+A comparison used below is that adding records of total rate $b$ that
+contain no writes changes $R(T)$ by at most $T-(T^{-1}+b)^{-1}\le bT^2$.
+Couple the two processes until the first added record or the stop,
+whichever comes first. The common prefix has $(T^{-1}+b)^{-1}$ expected
+writes. Each final rank exceeds the prefix rank by at most its remaining
+write count. Taking expectations proves the bound. Replacing records
+costs at most the sum of the removed and added rates times $T^2$.
+
+If the top linear category has rate $\lambda$, its event count $N$ is
+geometric on the nonnegative integers with mean $\lambda T$. Given $N$, the
+$N+1$ intervening lower intervals are independent copies of the lower
+process stopped with parameter $s=(T^{-1}+\lambda)^{-1}$. They are
+independent of the top records. This is obtained by sampling each
+terminating event of a lower interval as either a stop or a top event,
+independently of the preceding lower symbols. In particular
+\begin{equation}\label{eq:mom}
+   s\,\mathbb E(N+1)=T,\qquad
+   \E[N(N+1)]=2\lambda T(1+\lambda T).
+\end{equation}
+
+Let $p_\xi$ be the limiting escape probability for the
+full rates of law $\xi$. The span of the entire future is the union of
+the spans of finite initial segments.
+
+\subsection{Choice of parameters}\label{sec:schedule}
+There are two time scales. We use $T_i,t_i$ for stopping in the records
+and $N_i$ as cutoffs for the number of matching and write symbols
+in a later entropy estimate. Set $N_{-1}=1$. For each category of level $i$, let
+$x$ be the preceding category's right endpoint, starting at zero.
+Reserve $q$ positions at distances $2x+10N_{i-1}h$ for $1\le h\le q$,
+where $q$ is the number of cycles in this category. Use
+$\ell_C=2x+10N_{i-1}(q+1)$ as its right endpoint. Every cycle at this
+level will have length at least $10N_{i-1}$. After padding $i$, let $F_i$
+be the line segment from zero through its right endpoint together with all cycles so far.
+Choose an integer $N_i>2N_{i-1}$ so large that
+\begin{equation}\label{eq:sparse}
+ |F_i|\le N_i^{1/4},\qquad
+ |\GL(\F_2^{D_{i-1}})|\cdot |\GL(V_i)|\le N_i,\qquad
+ P^{\rm pad}_i\le N_i ,
+\end{equation}
+where $P^{\rm pad}_i$ is the integer $P$ of the torus construction.
+This choice uses no knowledge of $m_i$.
+
+Choose the padding-zero alphabet and positions first. Set $T_0=1$
+and $a_0=2$. Choose $\epsilon$ a sufficiently small reciprocal integer
+making the cycle lengths in \eqref{eq:lengths} even integers at least
+ten and ensuring $\eta_C\le\delta_0/4$ for this category.
+For $i\ge1$, put $\delta=\delta_i=2^{-i-10}$.
+At this point $D_{i-2},V_{i-1}$ and $a_{i-1}$ are fixed and
+$m_{i-1}$ is free. Choose a test by Proposition~\ref{prop:test} with
+\begin{equation}\label{eq:tol}
+   \frac{r_i}{L_i p_i}\le\frac{\delta^8}{1600D_{i-2}} .
+\end{equation}
+Write $L=L_i$, $p=p_i$. As $r_i\ge1$ and $p\le1$, we have
+$\delta^2L\ge10$. Put
+\[
+ k=\lceil1/(\delta p)\rceil,\qquad A=100\delta^{-3},
+ \qquad |\mathcal J_i|>L^2/\delta .
+\]
+Choose the index alphabet of this size and the torus alphabet of
+padding $i$. Reserve positions for both new categories before specifying
+their rates.
+
+Let $m=m_{i-1}$ and set
+\[
+ b=b_i=\frac{kA}{n_{i-1}m^3},\qquad
+ a_i=\frac{b}{\delta^2L},\qquad s_{i-1}=\frac1b,\qquad
+ T_i=\frac{\delta L}{b},\qquad t_i=\delta^2 T_i .
+\]
+Both sets of new cycle lengths in \eqref{eq:lengths} are positive
+rational multiples of $m^3$ with coefficients already fixed. Take $m$
+through sufficiently large multiples of one common integer to make
+all lengths even integers at least $10N_{i-1}$. Require also
+$b\le\min(1,a_{i-1}/2)$, $b(L+i+12)\le1$, $a_i n_i\le2$, $t_i\ge i$,
+and $\eta_C\le 1/L$ for the test, $\eta_C\le\delta/4$ for the padding.
+This is possible since $b$ tends to zero. Nominal rates at least halve
+at each category, as $a_i\le b/10$.
+
+For the test take $D=\lceil(1+4/b)/\delta\rceil$. Then
+\begin{equation}\label{eq:budget}
+     n_{i-1}m^3\ge kD+L+2+(i+10).
+\end{equation}
+Indeed $bD\le 6/\delta$ and $b(L+i+12)\le1$, so the right hand side
+times $b$ is at most $6k/\delta+1\le kA$.
+
+\emph{Choose the whole numerical schedule and graph before assigning the
+test tables.} Both true excursion laws on formal lists are now fixed.
+Truncation retains from the full graph the records of maximum at most
+$C$. Their evaluations involve only the matrices through $C$.
+Consequently the tables can be selected successively without assuming
+independence between visits within one excursion.
+
+\subsection{Retaining rank under the second law}
+For $\nu$, through the write category alone the ratio is
+$R(T)/T=1/(1+T)\ge1/2$ for $T\le T_0$. At step $i\ge1$ keep the notation $\delta=\delta_i$ and $b=b_i$.
+
+\paragraph{Padding.}
+Suppose the ratio through test $j=i-1$ is at least $u$ for all
+$T\le T_j$, using just writes if $j=0$. Including padding at $j$,
+the ratio is at least $u-2\delta_j$ for $T\le s_j$.
+
+Indeed, the actual rate $\lambda$ of the padding category lies between
+$a_j/2$ and $a_j$. Break the process at these events. The lower intervals
+have parameter $s=(T^{-1}+\lambda)^{-1}\le 2/a_j\le T_j$. Following
+$l$ events the padding coordinate of each column is the sum of their
+$l$ torus translations. Lower records leave this index unchanged.
+Keep intervals whose index has not appeared earlier. Their columns
+occupy disjoint coordinate subspaces, with the same ranks within each
+interval as in a fresh lower process, since the preceding product is
+invertible. This also allows arbitrary lower factors at the padding events.
+
+Given $N=n$, a repeated index among the first $n+1$ intervals witnesses
+a zero displacement between two different times. By cancellation of common
+prefixes and \eqref{eq:torus}, the sum of return probabilities through
+time $n$ is at most $4n/m_j^3+\delta_j$. Allowing a factor of two
+on the first term, the expected number of
+discarded intervals is at most $n(8n/m_j^3+\delta_j)$. Their write counts
+are independent of this selection given $N$. By \eqref{eq:mom} the loss
+in expected rank divided by $T$ is at most
+\[
+          16\lambda T/m_j^3+\delta_j\le2\delta_j ,
+\]
+since $\lambda T/m_j^3\le a_j n_j/(kA)$, $a_jn_j\le2$,
+$A=100\delta_i^{-3}$ and $k\ge1$.
+
+\paragraph{Test.}
+Suppose the lower process including padding at $i-1$ has ratio at least
+$u'$ up to $s_{i-1}$. Through test $i$ there is a table giving ratio
+at least $u'-7\delta_i$ for every $T\le T_i$.
+
+In the actual test category $C$, keep only simple records and thin
+each highest-letter class proportionally to rate
+$\beta\lambda_C^\nu(a')$ for its \emph{oriented} highest letter
+$a'=(a,\sigma)$, where
+$\beta=(1-\eta_C)b\ge b/2$. Lemma~\ref{lem:rates} permits this.
+The deleted rate is at most $\eta_C b$, so the ratio at $T\le T_i$
+changes by at most $\eta_C bT\le\delta$. The highest letters now have
+exactly the prescribed joint law of test matrix, table index and sign.
+They may still have arbitrary lower factors. We prove the bound at
+$T=T_i$ and use monotonicity for shorter times.
+
+Temporarily choose the table entries independently and uniformly on
+$\GL(E_{i-1})$. The thinned test count $N$ has mean $\beta T\le\delta L$.
+Its lower intervals have parameter
+$s=(T^{-1}+\beta)^{-1}\le1/b=s_{i-1}$ since $\eta_C\le1/L$.
+Before discards the expected sum of the separate interval ranks is at
+least $u'T$. Measure the following losses as fractions of $T$.
+\begin{itemize}
+\item Discard the realization for $N>L$. By \eqref{eq:mom} the loss is at
+most $2\beta T/L\le2\delta$. For $N\le L$, discard also if a table index
+repeats. This costs at most $\delta$ by the size of the index alphabet
+and independence from the lower intervals.
+\item For $N\le L$ form the vectors $w_l=h_1\cdots h_l v_i$,
+$0\le l\le N$, of the top test. Apply Lemma~\ref{lem:lists} with $k$
+lists. Discard failed intervals. Given $N$, they number at most
+$(N+1)/(kp)$ in expectation, independently of the write counts.
+The loss is at most $1/(kp)\le\delta$.
+\item Discard any interval with more than $D$ writes. Its write count
+$Z$ is geometric of mean $s$. Thus
+$\mathbb E[Z\ind_{Z>D}]\le s(1+2s)/D\le\delta s$ by $s\le2/b$
+and our choice of $D$. This costs at most $\delta$.
+\end{itemize}
+For each remaining interval take its local column space in the tensor
+through $E_{i-1}$, using only that interval's lower records. Condition on
+all formal records, leaving only the table random. On $E_{i-1}$ the
+cumulative products at the respective interval starts have the form
+\[
+      G_0=I,\qquad G_l=G_{l-1}B_l A_{J_l}^{\sigma_l} C_l .
+\]
+The factors $B_l,C_l$ are fixed by the lower records and the lower
+parts of the top records. We discard columns only. Even an interval
+whose columns were discarded contributes its transformations to the
+subsequent products. On distinct indices the displayed recursion
+is a bijection from the used entries to $(G_1,\ldots,G_N)$. Thus
+the latter are independent uniform matrices. On earlier factors all
+transformations are fixed and may be absorbed into the local spaces. On
+$V_i$ each column has factor $w_l$. Thus \eqref{eq:budget} and
+Lemma~\ref{lem:random} give direct sum of all retained interval spaces
+except with conditional probability at most $\delta$. The remaining loss in
+expectation is at most $\delta T$.
+
+Averaging and restoring the deleted rates gives at least $(u'-7\delta)T$.
+Fix a table attaining at least this value. Earlier truncated processes
+are unaffected.
+
+\subsection{The two ranks for the full record sequences}
+The ratio through every test $i$ under $\nu$ is at least
+$1/2-\sum_{j\ge0}9\delta_j>1/3$ through $T_i$. The full rate of strictly
+higher records is at most $2a_i$, so at $t_i$ their effect on the ratio is
+at most $2a_it_i=2\delta_i$.
+
+Under $\mu$ thin the test records in the same manner with law $P_i$.
+When $N\le L$ all columns lie in the tensor through $E_{i-1}$ times
+the span of the test trajectory through $N$ and fixed later factors.
+Conditioning on $N$ gives expected rank at most $D_{i-1}r_i$.
+At $t_i$ the losses from thinning and from $N>L$ total at most
+$3\delta_i$. Including higher categories gives
+\[
+ \frac{R_\mu(t_i)}{t_i}
+ \le 5\delta_i+\frac{D_{i-1}r_i}{t_i}
+ = 5\delta_i+\frac{D_{i-2}kA r_i}{\delta_i^3 L_i}
+ \le 6\delta_i.
+\]
+Here $k\le2/(\delta_i p_i)$ and \eqref{eq:tol} apply.
+Since $t_i\to\infty$, the limiting escape probabilities for the
+root-excursion sequences satisfy
+\[
+          p_\mu=0,\qquad p_\nu>0.
+\]
+
+\section{One group with two walks}\label{sec:group}
+Assign the actual linear label of each cycle to the first positive
+edge from its attachment, its inverse to the
+reverse edge and the identity everywhere else. A fixed vertex always gets
+the identity label. Thus completed traversal records give the true linear
+product over an excursion, since unsuccessful trials have inverse
+cancellations.
+
+Write $X$ for the graph vertices. A labeled permutation $B$ acts on the
+right by $x\mapsto xB$, with a label $h_B(x)\in H$ satisfying
+$h_{BC}(x)=h_B(x)h_C(xB)$. Let $\Gamma$ be the group of such labeled
+permutations generated by the matching colors. They are involutions since
+opposite edge labels are inverses. Their action on the space of functions from
+$X$ to $U$ is given by
+\[
+                     (B u)(x)=h_B(x)u(xB).
+\]
+Let $v_o$ equal $v_*$ at $o$ and zero elsewhere, and let $N$ be the linear
+span of $\Gamma v_o$. This space consists of finitely supported
+vectors since every orbit vector is supported at a single site.
+Put $G=N\rtimes\Gamma$. The colors act as pure linear
+elements of $G$, and the two write symbols are the identity and translation
+by $v_o$. Conjugation gives all translations by orbit vectors.
+Their products give every translation in $N$ since the field is
+$\mathbb F_2$. The six matchings are distinct by their edge sets, and
+each moves a vertex. The two writes are distinct as $v_o\ne0$.
+Thus both laws have positive rational masses on exactly the same
+eight group elements, each squaring to the identity. In particular they are symmetric, finitely supported and
+generating on the same group.
+
+Here and below, for a product $(u,B)(u',B')$ the translation part is
+$u+Bu'$ and the linear part is $BB'$. The group is countable, being finitely generated.
+It is infinite as the two line colors alone can move the origin to
+arbitrarily distant vertices.
+
+The abelian normal subgroup $N$ suggests a comparison of the two
+walks by \cite[Theorem A]{EF}. That theorem requires agreement of
+the projected laws. Here the relative probabilities of the two
+cycle types differ already on $\Gamma$. We will show that both
+projections have entropy rate zero.
+
+\subsection{A finite alphabet entropy criterion}
+We give the needed case of the entropy criterion
+\cite[Theorem 1.1]{KV}. Here logs are natural. For a finitely
+supported generating walk with positive holding probability on
+a countable group, vanishing entropy rate is equivalent to the
+Liouville property. Indeed let $H_n$ be the entropy of its endpoint
+at time $n$. Subadditivity gives $\lim H_n/n=\inf_{n\ge1}H_n/n$
+since the product of two independent blocks is determined by their
+endpoints.
+
+Let $P$ be the averaging operator, let $\pi_s$ be the positive
+probabilities of the supported steps, and $p_s$ the endpoint laws
+after $n$ steps from $s$. Write $q=\sum_s\pi_s p_s$ for the law
+at time $n+1$ from identity. Each $p_s$ is a left translate of
+the law at time $n$ from identity. Expanding the entropies gives
+\[
+ H_{n+1}-H_n=\sum_s\pi_s D(p_s\Vert q),\qquad
+ D(p\Vert q)=\sum_{x:p(x)>0}p(x)\log\frac{p(x)}{q(x)} .
+\]
+We have
+\[
+ \tfrac14\|p_s-q\|_1^2\le D(p_s\Vert q),\qquad
+ \pi_s D(p_s\Vert q)\le\|p_s-q\|_1.
+\]
+For the first estimate, $-\log t\ge 2(1-\sqrt t)$ bounds the
+divergence below by $\sum(\sqrt{p_s}-\sqrt q)^2$. Apply
+Cauchy--Schwarz after factoring the difference of squares. For the
+second, retain the positive terms, apply $\log t\le t-1$ and use
+$\pi_s p_s\le q$.
+
+If the rate vanishes, some subsequence of entropy increments tends
+to zero. Hence $\|p_s-q\|_1\to0$ there for every $s$. Evaluating
+a bounded harmonic $f$ on these two laws after left multiplication
+by $x$ gives $f(xs)$ and $f(x)$ for every $n$. Thus $f$ is invariant
+under the generators and is constant.
+
+If the rate is positive, there are arbitrarily late increments
+bounded below by a fixed positive constant. By finiteness and the
+second estimate, some fixed $s$ and functions $f_n$ bounded by one
+along a subsequence satisfy
+\[
+                P^n f_n(s)-P^{n+1} f_n(1)\ge c>0 .
+\]
+Use the sign of $p_s-q$. We record the smoothing estimate, with
+holding probability $\alpha>0$,
+\[
+ \alpha(n+1)(P^n f-P^{n+1}f)^2+(P^{n+1}f)^2\le 1
+ \qquad (|f|\le1).
+\]
+Indeed, $\alpha(h-Ph)^2+(Ph)^2\le P(h^2)$ by keeping the holding
+term in the variance. This proves the base case. To advance the
+bound, apply $P$, use Jensen on the first square and use the variance
+bound with $h=P^{n+1}f$ on the second. Pass to a pointwise convergent
+subsequence of $P^n f_n$, using countability. The finite sum defining
+$P$ and the smoothing estimate make the limit harmonic. It is bounded
+by one and its values at $s$ and identity differ by at least $c$.
+
+
+\subsection{Entropy of the labeled permutations}\label{sec:linear}
+\begin{lemma}\label{lem:linear}
+The projected walk on $\Gamma$ has entropy rate zero under either law.
+\end{lemma}
+\begin{proof}
+Put $k=\lfloor N_i^{1/4}\rfloor$, $n=k^4$ and $R=k^3$.
+It suffices to bound entropy along these times as $i\to\infty$.
+The early part $F_i$ has at most $k$ vertices. Every later attachment
+is at distance at least $10N_i$ from $F_i$ and from every other
+later attachment. Its cycle has length at least $10N_i$.
+
+For each of the three color pairs, extend the alternating matching
+pattern to the whole integer line, with all other symbols acting
+trivially. Displacements under any word depend only on the starting
+parity. At each step the two possible directions have the same
+conditional probability, so the increments are centered and bounded
+in magnitude by one. Except with probability at most $6n/R^2$,
+all six displacements stay of magnitude at most $R$ up to time $n$.
+Indeed for each pattern, stop at the first excess or $n$. The
+expected squared stopped displacement is at most $n$ by summing the
+conditional second moments. Take a union bound.
+
+On this good event the following information determines the entire
+labeled permutation.
+\begin{itemize}
+\item Give the six final displacements. For an initial point at
+distance greater than $R$ from $F_i$ and from every later attachment,
+the trajectory follows its periodic line. On a cycle the line is
+read modulo the cycle length. Such a trajectory touches no attachment,
+hence reads no nonidentity labels.
+\item For starts within distance $R$ of a later attachment, give the
+local endpoints once per cycle type. The radius $n+R$ neighborhood
+consists of two crossing lines up to that radius, by the separation
+and length bounds. The horizontal color phase agrees at all these
+even attachments. The vertical phase is fixed by construction.
+Thus a word produces the same local endpoints for each occurrence
+of a given type. Labels at different occurrences may differ. On
+each such neighborhood let $D(x)$ be the positive cycle label on
+the strictly positive vertical arm, and identity elsewhere.
+The label of a step from $x$ to $y$ is $D(x)^{-1}D(y)$, so the
+total label is determined by its endpoints. We have used $O(R+1)$
+local endpoints with $O(n+1)$ choices apiece.
+\item The remaining starts are in $F_i$ or on the line within $R$
+of it. Give each image and label. None can reach a later cycle in
+$n$ steps, so there are $O(n+k)$ possible images per start. A label
+is a product of at most $n$ letters through padding $i$. On the tensor
+of earlier factors and on $V_i$ the joint number of possibilities
+is at most $N_i$ by \eqref{eq:sparse}. The action on the $i$th torus
+commutes with these and is determined by three integers of magnitude
+at most $nP^{\rm pad}_i\le N_i^2$. All higher factors are fixed.
+The number of possible labels is thus at most $N_i(2N_i^2+1)^3$,
+independently of $m_i$.
+\end{itemize}
+As $N_i<(k+1)^4$, the logarithm of the number of good outcomes is
+$O((R+k+1)\log(k+1))=o(n)$. On the complement one can specify the
+whole projected word among $7^n$ choices. Conditioning on the good
+event and allowing $\log 2$ for its indicator bounds the entropy by
+$o(n)+(6n/R^2)n\log7+\log 2=o(n)$, proving the lemma.
+\end{proof}
+
+
+\subsection{The write columns and bounded harmonic functions}
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:main}]
+Merge the two writes into a single symbol, keeping all six colors
+distinct. We call this the \emph{unsplit} alphabet. Condition on the
+unsplit word. Let $B_j$ be the product of the linear actions through
+step $j$, with writes replaced by identity. The translation component
+at time $n$ is uniform on the binary span $W_n$ of the columns
+$B_{j-1}v_o$ at write steps $j\le n$. Indeed the independent fair
+coefficients are sent to this component by a surjective linear map
+onto $W_n$, by the semidirect product law.
+
+For either law $\xi$ put $q_\xi(n)=\Prob_\xi\{v_o\notin W_n\}$.
+We claim that $q_\xi(n)\downarrow p_\xi$. The column at write $j$ is supported
+at the unique site $x=oB_{j-1}^{-1}$ with $xB_{j-1}=o$.
+Projecting onto $o$ kills every column supported elsewhere,
+and the surviving columns already vanish off $o$. Thus membership
+of $v_o$ is equivalent to membership of $v_*$ in the span of the
+values recorded at writes seen at $o$ by the particle starting there.
+By the label product rule these values are exactly $Xv_*$ for the
+preceding record products $X$ of that particle. Almost surely it has
+infinitely many successive events as described in
+Section~\ref{sec:graph}, each after finite physical time.
+Taking the union of the increasing spans therefore gives precisely
+the full record test defining $p_\xi$. No estimate on the fraction
+of physical time spent at the origin is needed.
+
+For $\nu$ consider the rank of $W_n$. Count a column when it lies
+outside the span of the later ones, thus computing the rank in reverse
+order. Given a write at step $j$, remove the preceding linear product
+from its column and all later columns. The write itself has identity
+linear part, so the remaining test has probability $q_\nu(n-j)$
+of success by independence of the future. Hence
+\[
+ \E_\nu\dim W_n=\frac{\epsilon}{M_\nu}
+          \sum_{j=1}^n q_\nu(n-j)
+       \ \ge\ n\frac{\epsilon}{M_\nu}p_\nu .
+\]
+The entropy of the endpoint is at least the entropy conditional on
+the unsplit symbols, which equals $(\log 2)\E_\nu\dim W_n$.
+The positive lower slope gives a nonconstant bounded harmonic function
+by the entropy criterion.
+
+For $\mu$ let $w$ denote translation by $v_o$. Given the unsplit
+symbols, on the event $v_o\in W_n$ the conditional endpoint law is
+invariant under left multiplication by $w$. For any bounded
+$\mu$-harmonic function $f$, iteration of the harmonic identity gives
+\[
+       |f(xw)-f(x)|\le 2\|f\|_\infty q_\mu(n)\longrightarrow0
+       \qquad(x\in G).
+\]
+Thus $f(xw)=f(x)$ for every $x$. For fixed $x$ the function
+$B\mapsto f(xB)$ on the pure linear subgroup is harmonic for the
+projected law, because both write choices now contribute the same
+value. That law has positive holding mass and zero entropy rate by
+Lemma~\ref{lem:linear}. The function is therefore constant on this
+subgroup. We have proved invariance of $f$ under right multiplication
+by every color and by $w$. They generate $G$, so $f$ is constant.
+\end{proof}
+
+
+\section{Changing one weight}\label{sec:weight}
+For a probability $p$, a supported element $c$ and $w\ge0$, write
+\[
+                p[c,w]=\frac{p+w\delta_c}{1+w},
+\]
+where $\delta_c$ denotes point mass. Thus $p[c,(r-1)p(c)]$
+multiplies just the weight of $c$ by $r$ before normalization.
+One known sufficient condition for such a change to preserve the
+bounded harmonic functions of a symmetric, finitely supported
+generating walk is that $c$ have finite order and its centralizer
+be recurrent for the walk \cite[Theorem C]{Gournay}. Here we impose
+no recurrence hypothesis on the centralizer.
+
+\begin{corollary}\label{cor:small}
+There exist a group $G$, a generating set $S$ of seven distinct
+nonidentity involutions, and $c\in S$ such that for every $r>1$ there
+are a rational probability $p$ of support $S$ and a rational
+$0<w<(r-1)p(c)$ with $\law{p}$ true and $\law{p[c,w]}$ false.
+\end{corollary}
+\begin{proof}
+Remove the identity from both laws of Theorem~\ref{thm:main} and
+normalize, obtaining $p_0,p_1$. Subtracting the holding term and
+dividing the harmonic equation by the remaining mass preserves the
+bounded harmonic functions. The support $S$ still generates $G$.
+Choose an integer $C$ with $Cp_1(s)>p_0(s)$ for every $s\in S$.
+Starting at $p_0$, increase the raw masses one at a time to $Cp_1$,
+normalizing for each test of the Liouville property. At the first
+loss there are a fixed atom $c$, a rational starting law $p_*$ and
+a rational $u>0$ such that $\law{p_*}$ holds and $\law{p_*[c,u]}$
+fails. Indeed a raw increment is divided by the previous total mass
+when expressed in units of the normalized law.
+
+Given $r>1$, take $d=u/n<(r-1)p_*(c)$ for a positive integer $n$.
+Along $p_*[c,jd]$, $0\le j\le n$, there is again a first loss.
+If this occurs from $j$ to $j+1$, put $p=p_*[c,jd]$ and
+$w=d/(1+jd)$. The next law is $p[c,w]$ and
+$w/p(c)=d/(p_*(c)+jd)<r-1$. This finite argument uses neither
+continuity nor monotonicity.
+\end{proof}
+
+\begin{corollary}\label{cor:exact}
+There exist a group $\widetilde G$, a generating set $\widetilde S$
+of eight distinct nonidentity involutions, and $\tilde c\in\widetilde S$
+such that for \emph{every} real $r>1$ some law $q$ of support
+$\widetilde S$ satisfies
+\[
+        \law q\qquad\text{and}\qquad \neg\law{q[\tilde c,(r-1)q(\tilde c)]}.
+\]
+The law $q$ may depend on $r$. If $r$ is rational, both laws can be
+taken rational.
+\end{corollary}
+\begin{proof}
+Use the preceding $G,S,c$. Take $\widetilde G=G\times\Z/2\Z$,
+$\tilde c=(c,1)$ and $\widetilde S=(S\times\{0\})\cup\{\tilde c\}$.
+This set generates since both lifts of $c$ occur. For the given $r$
+take $p,w$ from Corollary~\ref{cor:small} and set $a=w/(r-1)$.
+Put mass $a$ at $\tilde c$, mass $p(c)-a$ at $(c,0)$ and mass $p(s)$
+at $(s,0)$ for every other $s\in S$. Both parts of the split are
+positive. This defines $q$ and gives the rationality assertion.
+
+For any bounded $q$-harmonic $f$ write $D(x)=f(x,0)-f(x,1)$.
+Subtracting the two equations gives
+\[
+       D(x)=\sum_{s\in S\setminus\{c\}}p(s)D(xs)
+                  +(p(c)-2a)D(xc).
+\]
+The sum of the absolute coefficients is $1-p(c)+|p(c)-2a|<1$.
+Taking suprema shows $D=0$. The common section is $p$-harmonic and
+hence constant. Multiplying the raw mass of $\tilde c$ by $r$ adds
+$(r-1)a=w$. The normalized law therefore projects to $p[c,w]$,
+so a bounded nonconstant harmonic function lifts along the projection.
+\end{proof}
+
+\section{A single extra matching}\label{sec:uniform}
+The distinction can also be seen by simple random walks with no holding.
+In each graph the walk is uniform on its neighbors.
+
+\begin{corollary}\label{cor:matching}
+There are a group $K$, a finite generating set $A$ of nonidentity
+involutions, and $a,b\in A$ with $b$ central, such that $ab\notin
+A\cup\{1\}$ and the simple walk is Liouville for $A$ and
+non-Liouville for $A\cup\{ab\}$. The opposite change is also possible,
+with possibly different $K,A,a,b$.
+\end{corollary}
+
+\begin{proof}
+Take two rational laws $p,q$ of opposite Liouville behavior on the same
+set $S$ of nonidentity involutions in $G$, as in
+Corollary~\ref{cor:small}. Put them in either order. Choose positive
+integers $D,E$ clearing their respective denominators and increase $E$
+by an integer factor until $Dp(s)\le Eq(s)$ for every $s\in S$.
+Take a finite elementary abelian $2$-group $V$ large enough to choose,
+for each $s$, sets $F_s\subseteq H_s\subseteq V$ with
+\[
+                 |F_s|=Dp(s),\qquad |H_s|=Eq(s).
+\]
+Write $V$ additively. In $K=G\times V$ put
+\[
+ A(F)=\big(\{1\}\times(V\setminus\{0\})\big)
+       \ \cup\ \bigcup_{s\in S}\big(\{s\}\times F_s\big).
+\]
+The group generated by $A(F)$ contains $\{1\}\times V$.
+For each $s\in S$ it contains $(s,u)$ for some $u$, so the subgroup
+also contains $(s,0)$. Thus $A(F)$ generates $K$, as does every set
+between $A(F)$ and $A(H)$. All their elements are nonidentity
+involutions.
+
+The simple walk on $A(F)$ is Liouville exactly when $p$ is.
+Indeed after adding the current value to both sides of the
+unnormalized harmonic equation we obtain
+\[
+ (|V|+D)f(x,v)=\sum_{t\in V}f(x,t)
+      +\sum_{s\in S}\sum_{u\in F_s} f(xs,v+u).
+\]
+For bounded $f$, the supremum $M$ of $|f(x,v)-f(x,v')|$ over all
+$x,v,v'$ satisfies $(|V|+D)M\le DM$. Thus $f$ is constant on each
+fiber. For such functions the displayed equation is precisely
+$p$-harmonicity on $G$. The same argument applies to $H,q$.
+
+Now pass from $A(F)$ to $A(H)$ by adding one element at a time.
+At the first change of Liouville behavior call the current set $A$
+and the new element $(s,v)$. Take $u\in F_s$. Then $u\ne v$,
+$a=(s,u)\in A$ and $b=(1,v-u)\in A$ is central, with $ab=(s,v)$.
+The extra edges form a matching since right multiplication by
+the new element is a fixed-point-free involution. Each new edge joins vertices previously
+at distance two.
+\end{proof}
+
+
+\section{Recovering the harmonic function from finite walks}\label{sec:formula}
+
+For the walks constructed in Section~\ref{sec:group} we can specify a
+harmonic function by a single formula. Let $w$ be the write by $v_o$,
+so $w^2=1$, $w\ne1$ and $\rho(w)=\rho(1)>0$ for both $\rho=\mu,\nu$.
+Let $P$ denote right averaging by $\rho$ and put
+$p_n^x(z)=P^n\ind_{\{z\}}(x)$. Define
+\[
+ r_n(z)=\frac{p_n^1(z)-p_n^w(z)}{p_n^1(z)+p_n^w(z)},\qquad
+ F_n(x)=P^n r_n(x),
+\]
+using zero for $0/0$. To interpret $r_n$, start with equal probabilities
+at $1$ and $w$ and assign them the signs $+1$ and $-1$ respectively.
+Then $r_n$ is the conditional mean of the sign given the endpoint.
+Each $F_n$ is obtained from finite sums and division.
+
+\begin{corollary}\label{cor:formula}
+The ordinary pointwise limit $F_\rho=\lim_n F_n$ exists, is
+$\rho$-harmonic, satisfies $|F_\rho|\le1$ and is odd under left
+multiplication by $w$. For the first walk $F_\mu=0$. For the second,
+\[
+                      F_\nu(1)>0>F_\nu(w).
+\]
+\end{corollary}
+
+\begin{proof}
+Write $V_n=F_n(1)-F_n(w)$ and for a test function $u$ put
+\[
+ J_n(u)=2\big(P^nu(1)-P^nu(w)\big)
+                -P^n(u^2)(1)-P^n(u^2)(w).
+\]
+Completing the square at each endpoint gives
+\[
+ V_n=J_n(u)+P^n((r_n-u)^2)(1)+P^n((r_n-u)^2)(w).
+\]
+Indeed the coefficient of $u(z)$ cancels since
+$(p_n^1+p_n^w)r_n=p_n^1-p_n^w$, even at unreachable $z$.
+In particular $V_n=J_n(r_n)\ge J_n(0)=0$. By Jensen's inequality
+$J_n(P^m u)\ge J_{n+m}(u)$. Applying this with $u=r_{n+m}$ gives
+\begin{equation}\label{eq:loss}
+ P^n((r_n-P^m r_{n+m})^2)(1)\le V_n-V_{n+m}.
+\end{equation}
+Thus $V_n$ decreases to a finite limit.
+
+Fix $x$ and choose $k$ with $c=p_k^1(x)>0$, possible by symmetry
+and generation. Apply \eqref{eq:loss} at $n+k$. Keep just the
+contribution from paths at $x$ after $k$ steps and use Jensen on
+the next $n$ steps. This gives
+\[
+ c\big(P^n r_{n+k}(x)-P^{n+m}r_{n+m+k}(x)\big)^2
+                 \le V_{n+k}-V_{n+m+k}.
+\]
+Hence $P^n r_{n+k}(x)$ is Cauchy. For $|u|\le1$ the smoothing
+estimate of Section~\ref{sec:group} bounds
+$|P^n u-P^{n+1}u|$ by $1/\sqrt{\rho(1)(n+1)}$.
+Telescoping $k$ times with $u=r_{n+k}$ therefore gives
+\[
+ |P^n r_{n+k}(x)-F_{n+k}(x)|\le\frac{k}{\sqrt{\rho(1)(n+1)}}.
+\]
+So $F_{n+k}(x)$ has the same limit. This holds at each $x$ with its own $c,k$.
+Applying the estimate once with $u=r_n$ gives $F_n-PF_n\to0$.
+Passing through the finite sum defining $P$ proves harmonicity.
+
+The bound follows from $|r_n|\le1$. Left multiplication by $w$
+exchanges the two starting laws and commutes with the right steps,
+so $r_n(wz)=-r_n(z)$ and $F_n(wx)=-F_n(x)$. Thus $F_\rho$ is odd.
+For $\mu$, constancy now forces zero.
+
+For $\nu$, some bounded harmonic $h$ satisfies $h(1)\ne h(w)$.
+Indeed, otherwise applying equality to every left translate gives
+$h(x)=h(xw)$ for all $x$ and all such $h$. As at the end of
+Section~\ref{sec:group}, restriction to the linear subgroup after
+each left translation then forces constancy, since
+Lemma~\ref{lem:linear} also applies to $\nu$. This contradicts
+Theorem~\ref{thm:main}. Take $|h|\le C$ and put
+$t=(h(1)-h(w))/(2(C^2+1))$. Then
+\[
+ V_n\ge J_n(th)\ge 2t\big(h(1)-h(w)\big)-2t^2C^2\ge 2t^2>0 .
+\]
+Taking the limit gives $2F_\nu(1)\ge2t^2$ as required.
+\end{proof}
+
+
+\section{A uniform law and explicit weights}\label{sec:explicit}
+
+The small parameter $\epsilon$ served to arrange the excursions. After
+constructing the group we can change the write rate.
+
+\begin{corollary}\label{cor:seven}
+There is a group generated by seven distinct nonidentity involutions,
+in a fixed order, on which the simple random walk is Liouville and the
+walk with probabilities
+\[
+                   (8,8,1,1,64,64,8)/154
+\]
+is not Liouville. More generally, on the same ordered set the two
+conclusions hold for the respective raw weights
+\[
+      (1,1,1,1,1,1,t),\qquad(1,1,1/8,1/8,8,8,u)
+             \qquad(t,u>0)
+\]
+after normalization. Both walks have zero holding probability.
+
+Let $w$ be the last generator. For either normalized law $\rho$, use
+$\widehat\rho=(\rho+\rho(w)\delta_1)/(1+\rho(w))$ for both the endpoint
+probabilities and the final average in Section~\ref{sec:formula}. The limit is
+$\rho$-harmonic, bounded by one in absolute value and odd under left
+multiplication by $w$. It vanishes for the first law. For the second
+it is strictly positive at $1$ and strictly negative at $w$.
+\end{corollary}
+
+\begin{proof}
+On the unsplit alphabet consider a law $P$ with write probability $a>0$.
+Put $R(n)=\E_P\dim W_n$ and $S(k)=\Prob_P\{v_o\notin W_k\}$.
+The reverse rank count gives $R(k+1)-R(k)=aS(k)$. Thus $R$ is
+nondecreasing and concave since $S$ is nonincreasing. By averaging,
+$\lim_n R(n)/n=a\inf_k S(k)$.
+
+For $0<q\le1$ let $Q=qP+(1-q)\delta_{\rm write}$. Write $H(n,k)$
+for the expected rank of $n$ steps of $Q$ followed independently by $k$
+steps of $P$, and $J(n,k)$ for the expected rank with a forced write
+inserted between the two words. This insertion leaves all the other
+columns unchanged. It increases rank by at most one and can do so only
+if the new column escapes the span from the suffix alone. Removing the
+invertible prefix gives the test for $S(k)$. Conditioning on the last
+$Q$ step in $H(n+1,k)$ now gives
+\[
+ H(n,k)\le J(n,k)\le H(n,k)+S(k),\quad
+ H(n+1,k)=qH(n,k+1)+(1-q)J(n,k).
+\]
+Set $B=(1-q)/(qa)$. We claim
+\[
+ (1-q)R(k)+qR(k+n) \ \le\ H(n,k)\
+       \le\ (1+B)R(k+n)-BR(k).
+\]
+Both sides equal $H(0,k)=R(k)$. For the lower bound, substituting
+the induction hypothesis at $n$ leaves a surplus
+$q(1-q)a(S(k)-S(k+n))\ge0$. In the upper bound use $R(k+n)\le R(k+n+1)$.
+The extra $(1-q)S(k)$ is canceled by subtracting
+$qB(R(k+1)-R(k))$. This proves the bounds by induction.
+
+Fix the six motion rates with sum $A$. For unsplit write rates $0<r\le s$
+take $q=(A+r)/(A+s)$ and $a=r/(A+r)$. At $k=0$ the bounds compare the
+expected ranks at every horizon by factors $q$ and $1+B=s/r$.
+Thus the sign of the limiting rank per step is unchanged.
+On the linear projection, changing the write rate only changes holding
+and so preserves the harmonic equation. Consequently the projection is
+still Liouville by Lemma~\ref{lem:linear} and the entropy criterion.
+
+Order the colors as in the rates table and put the write last.
+Use the two sets of motion rates with unsplit write rates $2t,2u$,
+respectively. Split each write equally into the identity and $w$.
+The arguments of Sections~\ref{sec:group} and~\ref{sec:formula} now apply
+with the same two survival signs and Liouville projections.
+Removing the identity preserves the harmonic equation and yields
+the two families. For $d=t$ or $u$ the held masses are
+$d/(A+2d)$ at both $1$ and $w$, and $c/(A+2d)$ on a color of rate $c$.
+Thus the held law is exactly $\widehat\rho$ and
+$I-P_{\widehat\rho}=(I-P_\rho)/(1+\rho(w))$.
+Finally take $t=u=1$.
+\end{proof}
+
+\section{Guide to the formal proof}\label{sec:lean}
+The project uses Lean~4.36.0 with Mathlib at commit
+\code{fc4f59e577fe}. All names in the guide are relative to
+\code{LiouvilleProblem}. The file \code{Problem.lean} defines
+\decl{Admissible}, \decl{Liouville} and \decl{Stability} independently
+of the construction. The harmonic functions have type $G\to\mathbb R$.
+Only the probability laws are finitely supported.
+
+\smallskip
+\noindent
+In \code{Solution.lean} the final declaration is \decl{solution} of
+type $\neg\,\text{\decl{Stability}}$. The stronger claim is defined
+in \code{Witness/Group.lean} as \decl{EightElementExample}. It includes
+Theorem~\ref{thm:main} and explicitly quantifies over a bounded
+nonconstant harmonic function for the second walk.
+In \code{Witness.lean} we prove this claim as \decl{counterexample}.
+The implication from the claim to the negative answer is
+\decl{EightElementExample.not_stable}. The audits print types and axiom dependencies. The only
+axioms used are \code{propext}, \code{Classical.choice} and
+\code{Quot.sound}.
+
+\begingroup
+\small\raggedright
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\textbf{Sections 2--4.}
+\decl{Bank.eventually_detector} gives the two degree estimates.
+\decl{Exterior.disp_compound_lower} and \decl{Exterior.disp_compound_upper}
+control the exterior powers. \decl{Exterior.Detector.scalar} puts
+them into a single-vector test. \decl{RankTest.separated} proves
+Proposition~\ref{prop:test} after shortening.
+
+\textbf{Section 5.}
+\decl{Tensor.retained_density}, \decl{Tensor.failed_ahead_bound}
+and \decl{Tensor.transverse_count} give the greedy selection and
+the random change of basis estimates.
+
+\textbf{Section 6.}
+\decl{Ray.simple_green} controls the rates of individual simple records.
+\decl{Ray.TraceCalc.first} and \decl{Ray.TraceCalc.second} give the
+two rate estimates on one geometry. \decl{Tensor.hasTori} supplies
+the translation alphabets.
+
+\textbf{Section 7.}
+\decl{Tensor.rational_plan} chooses the numerical schedule.
+\decl{Tensor.Rates.renewal} links expected rank and escape.
+\decl{Tensor.Plan.safe_all} selects a single sequence of tables.
+\decl{Tensor.Plan.inf_P} and \decl{Tensor.Plan.inf_Q} give the two
+escape bounds. \decl{Tensor.Plan.labels} combines these with the
+reversal and counting properties.
+
+\textbf{Section 8.}
+\decl{Ray.Machine.excursion_equivalence} and \decl{Ray.escape}
+identify the physical and record tests.
+\decl{Boundary.invariant_of_sublinear} and
+\decl{Boundary.sublinear_of_invariant} give the two directions of
+the entropy criterion.
+\decl{Tensor.Plan.labels_small} and \decl{Boundary.schedule_entropy}
+control the entire linear motion. \decl{Boundary.invariant_private}
+and \decl{Boundary.noninvariant_private} analyze the writes.
+\decl{Boundary.liouville_iff_invariant} passes to the generated
+subgroup. \decl{Boundary.records_counterexample} concludes the argument.
+
+\textbf{Sections 9--10.}
+\decl{Sensitivity.Path.small_loss} and \decl{Sensitivity.lift_factor}
+give the required changes of weight in \decl{small_changes}
+and \decl{prescribed_factor}.
+\decl{Cayley.nested_fibers} and \decl{Cayley.bundle_iff} give the two
+simple walks. \decl{matching_changes} proves the two possible
+directions of change under insertion of the product of two generators,
+one central.
+
+\textbf{Section 11.}
+\decl{Posterior.optimal} and \decl{Posterior.loss} compare the endpoint
+tests. The time shift in \decl{Posterior.delayed} is removed in
+\decl{Posterior.converges}. The limit theorem \decl{Posterior.test_limit}
+and the separation in \decl{Posterior.gap_write} give
+\decl{posterior_example}, which specifies a nonconstant harmonic function
+using only the law and the write.
+
+\textbf{Section 12.}
+\decl{Frequency.cost_insert} bounds the cost of a forced write.
+\decl{Frequency.comparison} compares finite ranks,
+\decl{Frequency.slope_iff} relates positive linear growth to survival,
+and \decl{Frequency.charge_iff} allows any positive write rate.
+\decl{Seven.liouville_drop} removes holding. The law
+\decl{Seven.held} is identified by \decl{Seven.held_eq} and used in
+\decl{Seven.limit}. The result \decl{Seven.of_invariance} supplies
+the final step of \decl{seven_example}, of type \decl{SevenExample}.
+For the explicit vectors \decl{uniform_example} proves
+\decl{UniformExample} in \code{Witness/Explicit.lean}.\par
+\endgroup
+
+\subsection*{From eight elements to seven}
+Lean samples a fair bit with every instruction. The six colors ignore it.
+At a write it chooses the identity or translation by $v_o$. Delete the
+identity to obtain seven elements. Indexing starts at zero, so the last
+one is \code{s 6}.
+
+\newpage
+\subsection*{Representations and limits}
+The generated group acts by affine permutations on functions $X\to U$.
+Evaluation at zero recovers the translation part. Single-site functions
+distinguish different matchings even with the linear labels.
+Conjugating the write by pure linear words gives the orbit translations
+of Section~\ref{sec:group}.
+
+Lean realizes the increasing tensor spaces in the product of the
+finite stages modulo sequences that are eventually zero. The embeddings
+are injective and intertwine every word using the given stages. This
+preserves all finite rank and membership tests. The label count also
+holds on the larger ambient quotient.
+
+For the passage to excursions the formal proof uses decreasing finite
+horizon survival probabilities. Their infimum is the greatest harmonic
+function bounded between zero and the current survival indicator on
+a chain that includes the accumulated linear data. Interpolation on
+each opened cycle and the hitting equation on the positive half-line
+allow restriction and extension of such functions. This identifies the
+infima at the origin. Geometric stopping gives the same infimum by
+taking the stopping rate arbitrarily small at each fixed horizon.
+Thus the proof does not require a finite mean excursion time.
+
+\subsection*{Checking the result}
+\begingroup\setlength{\emergencystretch}{1em}
+The accompanying \code{Lean} directory contains the pinned project.
+Its default targets are \code{Solution} and \code{Witness}, including
+the witness modules for Sections~9--12. The audit checked the named
+conclusions against cached imports. The axiom reports concern those
+declarations and do not certify every step of the exposition.
+\par\endgroup
+
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{EF} A. Erschler and J. Frisch.
+\emph{Poisson boundary of nilpotent-by-abelian groups}.
+\arxiv{2206.11111v3}, 2025.
+\bibitem{FF} B. Forghani and J. Frisch.
+\emph{Non-stability of Liouville measures under convex combinations}.
+\arxiv{2602.01318v1}, 2026.
+\bibitem{Gournay} A. Gournay.
+\emph{Harmonic projections, recurrent extensions and stability of the
+Liouville property}. \arxiv{2602.00187v2}, 2026.
+\bibitem{KV} V. A. Kaimanovich and A. M. Vershik.
+\href{https://doi.org/10.1214/aop/1176993497}{\emph{Random walks on discrete groups. Boundary and entropy}}.
+Ann. Probab. \textbf{11} (1983), 457--490.
+\end{thebibliography}
+\end{document}

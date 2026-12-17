@@ -1,0 +1,598 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[margin=1.08in]{geometry}
+\usepackage{color}
+\definecolor{ink}{rgb}{0.07,0.24,0.37}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\hypersetup{
+  pdftitle={An infinite left-orderable group with Kazhdan's property (T)},
+  pdfauthor={Generated with OpenAI Codex},
+  pdfsubject={Left-invariant orders and Kazhdan pairs for unitary representations}
+}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\av}{\operatorname{av}}
+\newcommand{\T}{\mathrm{(T)}}
+\title{\color{ink}An infinite left-orderable group with Kazhdan's property \(\T\)}
+\author{Generated with OpenAI Codex}
+\date{14 December 2026}
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\relax\fi
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\relax\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\hypersetup{pdfcreator={LaTeX},
+  pdfproducer={pdfTeX},
+  pdfstartpage={},
+  pdfstartview={}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct a finitely generated discrete group of increasing homeomorphisms
+of the line with property \(\T\). It contains translation by one as a central
+element. We use two conjugate actions, each with uniform control of all
+powers of one generator in unitary representations. Products of powers
+of these two generators realize prescribed homeomorphisms on one interval.
+We prescribe maps that recover all words in the generators modulo the
+central translation. Self-reference is handled by a contraction. The
+variables can affect words substantially, but changing the data for a
+particular word changes the generators only on sufficiently short intervals.
+\end{abstract}
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\small\raggedright
+\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}
+\hyphenpenalty=10000\relax
+\hrule height 0.35pt\relax\vskip 6pt
+Project initiated and shared by Ron Duvdevani. I selected the question and directed the AI workflow. Codex generated the mathematical argument, manuscript and Lean code. I claim no personal mathematical credit or priority for these arguments. I do not claim to understand or to have independently verified every step. I am sharing this draft for independent scrutiny.
+\par\smallskip
+\mbox{\textbf{Lean coverage}\enspace\textit{Main theorem formalized}.}
+The audit checked \texttt{\detokenize{OrderT.solution}} against cached imports. \texttt{\detokenize{OrderT.Slots.witness}} gives one infinite discrete group with a strict left-invariant total order and a finite Kazhdan pair for unitary representations on complex Hilbert spaces. Adjoining the identity makes the test set nonempty without changing the test.
+\par\vskip 6pt\hrule height 0.35pt\relax
+\end{minipage}\par\medskip
+
+\section{Statement and mechanism}
+
+\begin{theorem}\label{main}
+There exists an infinite group \(K\) with a strict total order preserved
+by all left translations and a nonempty finite subset \(S\subset K\) with the
+following property. For some \(\eps>0\), every unitary representation
+\(\pi\) of the discrete group \(K\) on a complex Hilbert space that
+admits a unit vector \(v\) with
+\[
+                    \max_{s\in S}\norm{\pi(s)v-v}<\eps
+\]
+has a nonzero \(K\)-invariant vector.
+\end{theorem}
+
+This answers the existence question affirmatively, or equivalently gives
+a negative answer to Question 7.8 in \cite{BHV}. We work in the group
+\(\mathcal L\) of increasing homeomorphisms \(F\) of \(\R\) satisfying
+\(F(x+1)=F(x)+1\). We multiply by composition, with the right factor
+applied first. Translation \(z(x)=x+1\) is central. A map supported on
+an interval of length less than one will mean a member of \(\mathcal L\)
+fixing the complement of the integer translates of that interval, including
+their endpoints. We write \([f,g]=fgf^{-1}g^{-1}\).
+
+Here is the central mechanism. We specify a list of four generators
+\(a,b,W,R\) with
+\begin{equation}\label{rels}
+ ab=ba,\qquad W^{-1}aW=ab^4,\qquad W^{-1}bW=b,\qquad
+ R^{-1}aR=b,\qquad R^{-1}bR=a.
+\end{equation}
+These relations control displacement of \emph{all} powers \(a^i\) in
+every unitary representation. Geometrically, \(a^i\) takes an interval
+\(I\) to intervals with disjoint interiors. We use in addition a second
+list, conjugated by a homeomorphism \(U\) acting separately on each such
+interval. Thus \(a^{-i}(UaU^{-1})^i\) can act on \(I\) by a map of our
+choice. The conjugator \(U\) is not included in the generating list.
+
+There are two conditions on this choice. The new generators must be
+uniformly bi-Lipschitz, and the prescribed maps must suffice to recover
+arbitrary words \emph{including words involving those very generators}.
+Section~\ref{sec:packing} solves both conditions simultaneously. The
+remaining steps are localization by a commutator, a factorization on
+three intervals and a Hilbert space argument for the central translation.
+We give details of each.
+
+\section{Maps on the intervals}\label{sec:packing}
+
+A map is \(L\)-bi-Lipschitz if it and its inverse have Lipschitz
+constant at most \(L\). All uniform distances of maps are suprema
+of pointwise absolute differences. For two elements of \(\mathcal L\)
+it suffices to take the supremum on \([0,1]\). We will use freely
+\begin{equation}\label{dist}
+ d(fg,\tilde f\tilde g)\le d(f,\tilde f)+\Lip(\tilde f)d(g,\tilde g),
+ \qquad d(f^{-1},\tilde f^{-1})\le\Lip(f^{-1})d(f,\tilde f).
+\end{equation}
+Both follow by evaluation at a point and the second by substitution.
+
+\subsection{An ordered index set}
+We give explicit increasing permutations satisfying \eqref{rels}.
+Use the set
+\[
+         A=\{(k,P,Q,h): k,h\in\Z,\ P,Q\in\Z[X]\}.
+\]
+Order first by \(k\), next by the coefficient pairs
+\((P_i,Q_i)\) in order of increasing degree \(i\ge0\), and finally
+by \(h\). Compare each coefficient pair lexicographically. Write
+\((P_*,Q_*)=(P,Q)\) for even \(k\) and \((P_*,Q_*)=(Q,P)\)
+for odd \(k\). Define four maps by the following changes only.
+\[
+\begin{array}{ll}
+ a:\ h\mapsto h+P_*(4), & b:\ h\mapsto h+Q_*(4),\\
+ W:\ P_*\mapsto P_*+XQ_*, & R:\ k\mapsto k+1 .
+\end{array}
+\]
+The change for \(W\) applies to the indicated polynomial in the
+\emph{original} pair. These maps are bijections, with inverses obtained
+by subtraction. They are increasing. For \(W\) this follows because
+at the first degree where two coefficient pairs differ, the summands
+coming from multiplication by \(X\) agree. Conjugating the translations
+of \(h\) by \(W\) adds \(4Q_*(4)\) to the first translation amount
+and keeps the second, while changing parity swaps the amounts. This
+proves \eqref{rels}. The point \(e=(0,1,0,0)\) has pairwise distinct
+images \(a^i e=(0,1,0,i)\) for \(i\ge0\).
+
+Use the orbit \(\Omega\) of \(e\), and for \(q\in\Omega\) let \(\ell(q)\)
+be the least length of a word in the four maps and their inverses taking
+\(e\) to \(q\). Choose \(D=16\) and put
+\[
+ c=\left(\sum_{q\in\Omega}D^{-\ell(q)}\right)^{-1},\quad
+ l_q=cD^{-\ell(q)},\quad
+ x_q=\sum_{\substack{p\in\Omega\\p<q}} l_p,\quad I_q=[x_q,x_q+l_q].
+\]
+The sum is finite since there are at most \(8^n\) words of length \(n\).
+The intervals are ordered with disjoint interiors, of total length one.
+Write \(I=I_e\), and use the coordinate \(t\in[0,1]\) on \(I_q\) given
+by \(x_q+l_qt\).
+
+For each generator or inverse \(s\), send \(I_q\) to \(I_{sq}\) with
+coordinate unchanged. Endpoint prescriptions agree even at adjacent
+intervals, since \(s\) and \(s^{-1}\) preserve the order. Distances between
+points in distinct intervals are the sums of the intervening lengths
+and the two partial lengths. Each summand changes by a factor between
+\(1/D\) and \(D\), since \(|\ell(sq)-\ell(q)|\le1\). The same bound
+holds inside each interval. The maps extend uniquely from the dense union
+to increasing homeomorphisms of \([0,1]\), with inverses given by the
+inverse prescriptions. Products agree on the dense union whenever the
+corresponding permutations agree. Extend periodically to the line,
+denoting the resulting maps also by \(a,b,W,R\). In particular the
+relations hold on the whole line.
+
+\subsection{Prescribing countably many restrictions}
+
+Let \(X\) be the space of four-tuples \(Y\) of increasing \(2D\)-bi-Lipschitz
+homeomorphisms of \([0,1]\), with the maximum uniform distance. Its maps
+extend periodically. This nonempty space is complete, since both Lipschitz
+inequalities and the endpoint values persist under uniform limits.
+
+\begin{proposition}\label{packing}
+For each \(j\ge1\) let \(p_j\) assign to \(Y\in X\) an increasing
+homeomorphism \(p_j(Y)\) of \([0,1]\). Assume that for fixed \(j\) these
+maps are uniformly bi-Lipschitz and the assignment is Lipschitz for the
+uniform metrics. Both bounds may depend on \(j\).
+
+There is a tuple \(Y=(a',b',W',R')\in X\) obtained by simultaneously
+conjugating \(a,b,W,R\) by one increasing homeomorphism of \([0,1]\)
+preserving each \(I_q\), and there are nonnegative integers \(i_j\)
+such that
+\[
+              B_j=a^{-i_j}(a')^{i_j}
+\]
+preserves every \(I_q\) and on \(I\), in its coordinate \(t\), acts by
+\(p_j(Y)\).
+\end{proposition}
+
+\begin{proof}
+For each \(j\) let \(L_j\ge1\) bound the bi-Lipschitz constants and
+\(C_j\ge1\) the Lipschitz constant of the assignment. We will define
+maps \(u_n=u_n(Y)\) of \([0,1]\) for \(n\ge0\), with \(u_0=\id\).
+Put \(m_j=\lceil 2L_j^2\rceil\). Choose integers \(N_j\ge1\) successively
+so that the blocks \([N_j,N_j+2m_j]\) are disjoint and separated by
+at least two unused integers, and
+\begin{equation}\label{small}
+                 D^{-N_j} C_j(1+L_j^2)<1/2 .
+\end{equation}
+In this block set
+\[
+ \theta_n=1-\frac{|n-N_j-m_j|}{m_j},\qquad
+ u_n=(1-\theta_n)\id+\theta_n p_j(Y).
+\]
+Elsewhere set \(u_n=\id\). Inside the block all \(u_n\) are
+\(L_j\)-bi-Lipschitz by their positive difference quotients. Consecutive
+terms satisfy
+\[
+ \Lip(u_{n+1}-u_n)\le (1+L_j)/m_j .
+\]
+Consequently \(u_{n+1}u_n^{-1}-\id\) and its counterpart with the indices
+exchanged have Lipschitz constant at most \(L_j(1+L_j)/m_j\le1\).
+This proves the bound 2 in both directions. At the ends of each block
+the maps equal the identity, so the bound holds across block boundaries
+as well.
+
+Define \(U_Y\) on each \(I_q\) by \(u_{\ell(q)}\) in its coordinate, and
+fix the remaining points. This is an increasing bijection of the full
+interval and hence a homeomorphism. We do not require a uniform
+bi-Lipschitz bound on \(U_Y\). For each fixed generator \(s\), its
+conjugate \(U_YsU_Y^{-1}\) takes \(I_q\) to \(I_{sq}\) in coordinates by
+\begin{equation}\label{ratio}
+                  u_{\ell(sq)}u_{\ell(q)}^{-1}.
+\end{equation}
+Since the two indices in \eqref{ratio} differ by at most one, this
+coordinate map is \(2\)-bi-Lipschitz. The distance-sum argument above
+gives \(2D\) globally. Thus taking the four conjugates defines a map
+\(\Phi:X\to X\).
+
+We check its contraction constant. On \(I_q\) the conjugates can vary
+with \(Y\) only if one index in \eqref{ratio} lies strictly inside a
+block. Then both indices belong to that block, say the \(j\)-th.
+Each \(u_n\) in it changes by at most \(C_jd(Y,\tilde Y)\). By
+\eqref{dist} the coordinate map changes by at most
+\(C_j(1+L_j^2)d(Y,\tilde Y)\). The length of the \emph{target}
+interval is at most \(D^{-N_j}\), so \eqref{small} gives a bound of
+\(\frac12d(Y,\tilde Y)\) in the original coordinate. Density gives
+the same bound everywhere. The contraction theorem supplies a fixed point
+\(Y=\Phi(Y)\).
+
+Finally \(\ell(a^i e)\) starts at zero, changes by at most one, and goes
+to infinity since these orbit points are distinct and balls are finite.
+Choose \(i_j\) such that \(\ell(a^{i_j} e)=N_j+m_j\). On the base
+interval \(U_Y^{-1}\) is the identity. Hence
+\(a^{-i_j}U_Ya^{i_j}U_Y^{-1}\) acts there by \(p_j(Y)\).
+It preserves every other interval setwise, as claimed.
+\end{proof}
+
+\section{Recovering group words}\label{sec:recover}
+
+We now specify the maps \(p_j\). An assignment depending on \(Y\in X\)
+will be called admissible if the values have a common bi-Lipschitz bound
+and the dependence is Lipschitz for uniform distance. This convention
+applies both to maps of \([0,1]\) and to maps in \(\mathcal L\). Products
+and inverses of admissible assignments are admissible by \eqref{dist}.
+
+\subsection{An interval commutator}
+
+Fix three intervals
+\[
+               D_0=[-1/4,1/4],\qquad D_1=[0,3/4],
+               \qquad D_2=[1/4,1].
+\]
+Let \(p\) be the midpoint of \(I\) and \(q\) its right endpoint.
+Take the increasing piecewise linear map \(k\) supported on \(I\)
+agreeing with \(x\mapsto (q+x)/2\) on \([p,q]\) and linear on the
+left half of \(I\). Put \(J=[p,kp]\). Then \(J_m=k^m J\), \(m\ge0\),
+are intervals with disjoint interiors, each carried affinely to the next
+and shrinking to \(q\). For each \(\nu=0,1,2\) fix \(c_\nu\in\mathcal L\)
+mapping \(J\) affinely onto \(D_\nu\), with linear interpolation on the
+complementary arc. These maps are bi-Lipschitz.
+
+For a map \(f\) supported on \(D_\nu\) let \(f_0=c_\nu^{-1}fc_\nu\).
+On \(I\) put
+\[
+ u(f)|_{J_m}=k^m f_0 k^{-m}|_{J_m},\qquad
+ u(f)=\id\ \text{elsewhere in }I.
+\]
+Use the affine coordinate of \(I\) to read this as a map of \([0,1]\).
+It is an increasing bijection since each piece is. On each piece the
+construction amounts to an affine rescaling of \(f|_{D_\nu}\), so it
+preserves a bi-Lipschitz bound. This bound holds across pieces by
+inserting the endpoints between two points in different pieces.
+The uniform change is bounded by a fixed multiple of the uniform change
+in \(f\), since the lengths of the rescaled pieces are bounded by 1 in
+the coordinate of \(I\). Thus \(u(f(Y))\) is admissible whenever \(f\) is.
+
+If \(B\in\mathcal L\) preserves \(I\) and agrees there with \(u(f)\) in its coordinate,
+then
+\begin{equation}\label{extract}
+                      f=c_\nu[B,k]c_\nu^{-1}.
+\end{equation}
+In fact \(kBk^{-1}\) agrees with \(B\) on the pieces \(J_m\) for \(m\ge1\)
+and is the identity on \(J_0\). Elsewhere in \(I\) both are the identity.
+Off all integer translates of \(I\), \(B\) preserves the complement
+and \(k\) fixes it pointwise, so the commutator is the identity there.
+This proves the equality of lifts on the whole line.
+
+
+\subsection{Five factors}
+
+Let \(r(x)=x+1/8\). Given any admissible \(F=F(Y)\) in \(\mathcal L\)
+and \emph{any} \(j\in\Z\), set
+\[
+ d=\max(-1/8,\min(1/8,F(0)-j/8)),\qquad
+ G(x)=F(x)-F(0)+d .
+\]
+In particular \(G=r^{-j}F\) whenever \(|F(0)-j/8|\le1/8\).
+Take \(f_0\) supported on \(D_0\) sending \(0\) to \(d\), linear on the
+two halves of \(D_0\). Its slopes are between \(1/2\) and \(3/2\).
+Then \(V=f_0^{-1}G\) fixes zero. Put \(y=V(1/2)\). Define \(f_1,f_2\)
+supported on \(D_1,D_2\) by linear interpolation from their fixed
+endpoints through the images
+\[
+ f_1(1/2)=\min(y,1/2),\qquad f_2(1/2)=\max(y,1/2).
+\]
+At least one of these maps is the identity. Hence \(f_1 f_2(1/2)=y\),
+and \(H=(f_1 f_2)^{-1}V\) fixes both \(0\) and \(1/2\).
+Split \(H=f_3 f_4\) by using its restrictions to the two halves of
+\([0,1]\), extended by the identity on the other half and periodically.
+The supports are in \(D_1\) and \(D_2\), respectively. We have proved
+\begin{equation}\label{frag}
+                 G=f_0 f_1 f_2 f_3 f_4 .
+\end{equation}
+
+Each factor is admissible on all of \(X\). Indeed evaluations, clipping
+and fixed-piece linear interpolation are Lipschitz for the uniform
+distance. If \(V\) is \(L\)-bi-Lipschitz, then
+\(1/(2L)\le y\le 1-1/(2L)\), so the slopes in the two interpolations
+are uniformly bounded above and away from zero. The final split preserves
+the bounds. The construction for every \(j\), even when \(G\ne r^{-j}F\),
+avoids choosing an integer continuously.
+
+\subsection{One group}
+
+For each of the five positions in \eqref{frag} take a pair of fixed
+auxiliary maps as in \eqref{extract} for its support interval. Pairs
+can be repeated. Include the four fixed maps \(a,b,W,R\), the four
+variables \(Y\), the auxiliary maps and \(r\) in a finite alphabet.
+For every finite word in this alphabet and its inverses take its
+evaluation \(F(Y)\). This is admissible
+for each fixed word by \eqref{dist}. For every such word, every integer
+\(j\), and each of the five factors in \eqref{frag}, prescribe the map
+\(u(f_\nu)\) from the interval construction with the indicated support
+interval. This is a countable list satisfying Proposition~\ref{packing}.
+
+Fix the resulting tuple \(Y\) once and for all. Let \(K\le\mathcal L\)
+be the group generated by this alphabet with \(Y\) so specialized.
+Use the finite symmetric set \(S\) of these generators and their inverses,
+also including \(z=r^8\) and \(z^{-1}\). The two lists of four elements
+in this \emph{same} group both satisfy \eqref{rels}. Every factor in
+\eqref{frag} for any of the prescriptions is an element of \(K\) by
+\eqref{extract} with \(B=B_i\) for its index in Proposition~\ref{packing}.
+It is a conjugate of a commutator in \(K\).
+
+For every \(g\in K\), use a word representing \(g\) and choose
+\(j\in\Z\) with \(|g(0)-j/8|\le1/8\). Then
+\[
+               g=z^m r^t f_0 f_1 f_2 f_3 f_4,
+                  \qquad j=8m+t,\quad 0\le t<8 .
+\]
+The integer \(m\) and the five factors may be fixed before considering
+any representation. Also, for the word \(r\) itself we can use \(j=0\)
+since \(r(0)=1/8\). It follows that \(r\), hence \(z\), belongs to
+\([K,K]\). This last conclusion uses the equality in \eqref{extract}
+as an equality of line maps.
+
+\section{The uniform unitary estimate}\label{sec:kazhdan}
+
+\begin{lemma}\label{relative}
+Let \(U,V,W,R\) be unitaries satisfying \eqref{rels} with \(U,V\)
+in place of \(a,b\). If \(v\) has displacement at most \(\delta\)
+under these operators, then \(\norm{U^n v-v}\le 200\delta\) for every
+integer \(n\).
+\end{lemma}
+
+\begin{proof}
+The common fixed space \(J\) of \(U,V\) and its orthogonal complement
+are invariant under all four operators by the relations. Replace \(v\)
+by its component in \(J^\perp\), which does not increase the errors or
+change the displacement under \(U^n\).
+
+Write \(A=U-\id,\ B=V-\id\). Let \(P,Q\) be the respective spectral
+projections on \((-\infty,0]\) for the self-adjoint operators
+\(A^*A-B^*B\) and \(B^*B-\tfrac1{64}\id\). These projections commute
+with one another and with \(U,V\), since commuting unitaries commute also
+with each other's adjoints. In particular
+\[
+ \norm{Ax}\le\norm{Bx}\quad(x\in\operatorname{ran} P),\qquad
+ \norm{Bx}\le\tfrac18\norm{x}\quad(x\in\operatorname{ran} Q).
+\]
+The latter inequality reverses on \(\ker Q\).
+The swap conjugates \(A^*A-B^*B\) to its negative, so \(R\) sends
+\(\ker P\) into \(\operatorname{ran}P\). Thus \(PRv\) is the orthogonal
+sum of \(R(1-P)v\) and \(PRPv\), giving
+\(\norm{(1-P)v}\le\norm{PRv}\le\norm{Pv}+\delta\).
+For \(e=QPv\), write \(u=\norm{e}\), \(b=\norm{v}\).
+By Pythagoras \(\norm{Pv}\ge b/\sqrt2-\delta\), and
+\(\norm{(1-Q)Pv}\le 8\norm{Bv}\). Hence
+\begin{equation}\label{lower}
+                      u\ge 0.7 b-9\delta .
+\end{equation}
+
+For \(x\) in the ranges of both projections and \(n\ge1\),
+\[
+ \norm{(V^n-\id)x-nBx}
+ \le \sum_{i=0}^{n-1}i\norm{B^2x}
+ \le \frac{n(n-1)}{16}\norm{Bx},
+\]
+by telescoping and \(Bx\in\operatorname{ran} Q\).
+For \(n=4,8\) the quantity \(n-n(n-1)/16\) is at least \(3\), so
+\(\norm{(UV^n-\id)x}\ge 2\norm{Bx}\).
+For \(k=1,2\) let \(T=W^{-k}PW^k\). It commutes with \(U,V\) by
+\eqref{rels}, hence with \(P,Q\). Thus \(x=Te\) belongs to both
+ranges, as well as satisfying \(W^kx\in\operatorname{ran} P\).
+But
+\[
+ \norm{(UV^{4k}-\id)x}=\norm{AW^k x}\le
+ \norm{BW^k x}=\norm{Bx}.
+\]
+It follows that \(Bx=Ax=0\). In particular \(PW^ke=W^kx\in J\).
+As \(Pe=e\perp J\), this proves that \(e,We,W^2e\) are pairwise
+orthogonal. Taking the real inner product of their sum with \(v\)
+gives \(3u^2-3\delta u\le\sqrt3\,ub\), since
+\(\langle e,v\rangle=u^2\) and \(\norm{W^{-k}v-v}\le k\delta\).
+Thus \(u\le0.6b+\delta\), which with \eqref{lower} gives \(b\le100\delta\).
+The asserted bound follows from \(\norm{U^n v-v}\le2b\).
+\end{proof}
+
+Let \(\pi\) be any unitary representation of \(K\) and \(v\) any vector.
+Set \(\delta=\max_{s\in S}\norm{\pi(s)v-v}\). Displacements of products
+are at most the sum of the displacements, and inversion preserves them.
+By Lemma~\ref{relative}, every \(B_i\) in Proposition~\ref{packing} has
+displacement at most \(400\delta\). Each conjugated commutator in
+\eqref{extract} therefore costs at most \(804\delta\). We have shown
+that for each \(g\in K\) there is a fixed \(m\in\Z\) such that
+\begin{equation}\label{cost}
+             \norm{\pi(z^{-m}g)v-v}\le 4027\delta
+\end{equation}
+for all \(\pi,v\).
+
+
+\subsection{The central element}
+
+We prove directly that \eqref{cost}, centrality and \(z\in[K,K]\)
+yield the required Kazhdan pair. Use real parts of inner products.
+For any representation put
+\[
+ P=\av_{s\in S}\pi(s),\quad A=\id-P,\qquad
+ E(v)=\av_{s\in S}\norm{\pi(s)v-v}^2=2\langle Av,v\rangle ,
+\]
+where \(\av\) denotes the uniform average. Symmetry makes \(P\)
+self-adjoint. Since \(\norm{A}\le2\) and \(\norm{Av}\le\sqrt{E(v)}\),
+the averaging operator \(T=\id-A/2\) satisfies
+\[
+ E(Tv)=E(v)-2\norm{Av}^2+\tfrac12\langle A(Av),Av\rangle
+                \le E(v)-\norm{Av}^2.
+\]
+If there is \(0<\eta<1\) with \(\norm{Av}\ge\eta\sqrt{E(v)}\)
+in every representation, set \(\rho=\sqrt{1-\eta^2}\). The vectors
+\(T^jv\) then have successive distances at most
+\(\rho^j\sqrt{E(v)}/2\). They converge to an invariant vector, since
+their energies tend to zero and \(S\) generates. For \(v\) a unit
+vector with all generator displacements less than \(1-\rho\), the
+distance to this limit is less than \(1/2\).
+
+Suppose no such \(\eta\) exists. By homogeneity there are representations
+\(\pi_j\), possibly on different spaces, and vectors \(v_j\) with
+\(E_j(v_j)=1\), \(\norm{A_jv_j}\to0\). Put
+\[
+ b_j(g)=\pi_j(g)v_j-v_j,\qquad u_j=\av_{s\in S} b_j(s),\qquad
+ a_j=b_j(z).
+\]
+Every generator displacement is at most \(M=\sqrt{|S|}\), so
+\(\norm{b_j(g)}\) is bounded in \(j\) for each fixed \(g\). Also
+\(\norm{u_j}\to0\). By \(sz=zs\),
+\[
+ P_j a_j-a_j=(\pi_j(z)-\id)u_j,\qquad
+ E_j(a_j)\le4\norm{u_j}\norm{a_j}\longrightarrow0 .
+\]
+Thus \(\norm{\pi_j(g)a_j-a_j}\to0\) for each \(g\).
+The functions \(q_j(g)=\langle b_j(g),a_j\rangle\) satisfy
+\[
+ |q_j(gh)-q_j(g)-q_j(h)|
+ \le\norm{b_j(h)}\,\norm{\pi_j(g)a_j-a_j}\longrightarrow0
+\]
+by the cocycle law \(b_j(gh)=b_j(g)+\pi_j(g)b_j(h)\).
+Since \(q_j(e)=0\), for any fixed product of commutators the values
+tend to zero. Applying this to \(z\) gives \(\norm{a_j}^2\to0\).
+It follows from \eqref{cost} and
+\(\norm{b_j(z^m)}\le |m|\norm{a_j}\) that, for each \(g\),
+\(\limsup_j\norm{b_j(g)}\le4027M\).
+
+On the other hand, for any fixed \(g\),
+\[
+ \av_{s\in S}\norm{b_j(gs)}^2
+ =\norm{b_j(g)}^2+1+2\langle b_j(g),\pi_j(g)u_j\rangle .
+\]
+The final term tends to zero. Averaging over words of fixed length
+\(n\) shows by induction that the average of \(\norm{b_j(s_1\cdots s_n)}^2\)
+over \(S^n\) tends to \(n\). Its upper limit is at most \((4027M)^2\)
+by finiteness of \(S^n\). Choosing \(n>(4027M)^2\) proves the required
+contradiction. This establishes the uniform \(\eta\), and hence property
+\(\T\).
+
+\subsection{The order and nontriviality}
+
+The element \(z\) translates every real number by one. Its powers are
+distinct, so \(K\) is infinite. Enumerate the rational numbers, and
+compare two different elements at the first rational where their values
+differ. Such a rational exists by continuity. The lexicographic comparison
+is a strict total order and is invariant under left multiplication,
+because the multiplier is strictly increasing. The Hilbert argument
+was for all unitary representations of this very group, with no continuity
+condition on the representation. This completes the proof of
+Theorem~\ref{main}. \hfill\(\square\)
+
+\section{Context and formal verification}
+
+Navas \cite{Navas} discusses the line and circle questions and the
+relative property for an ordered semidirect product. Cornulier
+\cite[Proposition 14]{Cornulier} proves the equivalence with the
+existence of an infinite Kazhdan subgroup of the circle homeomorphism
+group. By working with lifts throughout we keep both the central
+translation and its expression as a product of commutators visible.
+The relative spectral estimate is an elementary instance of the
+semidirect-product method for relative property \(\T\), as in
+\cite{BHV}. Its use here depends on retaining the estimate simultaneously
+for two different copies. The known obstructions for actions with extra
+regularity and for particular lattices impose additional hypotheses.
+In particular the quantitative obstruction for bi-Lipschitz actions
+in \cite{Vergara} gives a lower bound on permitted distortion. Our argument
+requires no small distortion of the generators. The construction in
+Proposition~\ref{packing} imposes small changes of the generators in
+uniform distance when the prescribed data change.
+
+\paragraph{The formal statement.}
+The accompanying Lean~4 project proves
+\[
+  \texttt{OrderT.solution} : \texttt{OrderT.Question}.
+\]
+The statement chooses a single carrier and group operation for
+infinitude, the four strict left-order clauses and the Kazhdan pair.
+Its finite set and positive tolerance precede all Hilbert-space and
+representation quantifiers. A complex linear isometric equivalence is
+unitary by polarization and surjectivity. The universe convention causes
+no restriction here. Our group is countable, and any counterexample on
+a larger Hilbert space restricts to the separable closed span of the
+orbit of the test vector. This space has a small model by completing the
+span over \(\mathbb Q(i)\) of that countable orbit.
+
+\paragraph{Guide to the proof files.}
+In the \texttt{OrderT} namespace, \texttt{index\_exists} and
+\texttt{slots\_nonempty} supply the ordered intervals.
+\texttt{schedule}, \texttt{fixed} and \texttt{Slots.pack} implement
+Proposition~\ref{packing}. The extraction and factorization are
+\texttt{localize} and \texttt{frag\_eq}.
+\texttt{Slots.all\_fragments} handles the entire word list at once.
+\texttt{relative\_bound}, \texttt{propertyT\_of\_central} and
+\texttt{packed\_property} prove the unitary estimates and the existence
+of a Kazhdan pair. Finally \texttt{Slots.witness} combines this conclusion
+with \texttt{lift\_order} and \texttt{eighth\_infinite}.
+
+\paragraph{Scope and provenance.}
+Lean checks the positive existential theorem. The formal proof uses
+some different estimates, realizes spectral cuts by kernels of positive
+parts and takes scalar ultrafilter limits in the central argument.
+The exposition, the comparison of formulations and the historical
+claims lie outside that check. OpenAI Codex and its AI agents developed
+the argument, wrote the manuscript and formalization, and conducted
+separate mathematical and source reviews. No human review or priority
+is claimed.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{BHV}
+B. Bekka, P. de la Harpe, A. Valette,
+\emph{Kazhdan's Property (T)}, Cambridge University Press, 2008.
+\bibitem{Cornulier}
+Y. Cornulier, \emph{Property FW and 1-dimensional piecewise groups},
+C. R. Math. \textbf{359} (2021), 71--78,
+\href{https://doi.org/10.5802/crmath.155}{doi:10.5802/crmath.155}.
+\bibitem{Navas}
+A. Navas, \emph{Group actions on 1-manifolds: a list of very concrete
+open questions}, \href{https://arxiv.org/abs/1712.06462}{arXiv:1712.06462}.
+\bibitem{Vergara}
+I. Vergara, \emph{A connection between Lipschitz and Kazhdan constants
+for groups of homeomorphisms of the real line},
+\href{https://arxiv.org/abs/2407.03579}{arXiv:2407.03579}.
+\end{thebibliography}
+\end{document}
+

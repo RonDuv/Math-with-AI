@@ -1,0 +1,1189 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[width=157mm,top=26mm,bottom=27mm,headheight=14pt,headsep=7mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{fancyhdr,color}
+\definecolor{deep}{rgb}{0.055,0.235,0.315}
+\usepackage[colorlinks=true,linkcolor=deep,citecolor=deep,urlcolor=deep,
+  bookmarksnumbered=true,pdfencoding=auto]{hyperref}
+\hypersetup{pdftitle={Quadratic occupation of word balls by symmetric random walks},
+  pdfauthor={Generated with OpenAI Codex},pdfsubject={Random walks on finitely generated groups}}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\color{deep}\small\scshape Quadratic occupation of word balls}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\sectionmark}[1]{}
+\setlength{\parindent}{1.35em}
+\setlength{\emergencystretch}{1.8em}
+\clubpenalty=8000
+\widowpenalty=8000
+\displaywidowpenalty=8000
+\raggedbottom
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\indi}{\mathbf 1}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\sse}{\subseteq}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\av}{\mathop{\rm av}}
+\newcommand{\avS}{\av_{s\in S}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\eqn}[1]{\eqref{#1}}
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\relax\fi
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\relax\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\hypersetup{pdfcreator={LaTeX},
+  pdfproducer={pdfTeX},
+  pdfstartpage={},
+  pdfstartview={}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\color{deep}\LARGE\bfseries Quadratic occupation of word balls\\[3pt]
+by symmetric random walks\par}
+\vspace{8pt}
+{\small Generated with OpenAI Codex\quad$\cdot$\quad 17 December 2026}
+\end{center}
+\vspace{3pt}
+
+\begin{abstract}
+For every transient symmetric generating walk on a finitely generated
+group, the expected total number of visits to a word ball of radius
+$r\ge1$ about the starting point is $O(r^2)$. No moment assumption is
+needed. We reduce the bound to a strict gain in effective volume relative
+to energy. A short proof uses weighted intersections of translates and
+the structure theorem for approximate groups. A second proof, formalized
+in Lean~4, derives the gain from expansion of sets of small displacement
+in the regular representation. It combines an elementary argument for
+groups virtually mapping onto the integers with a directional variance
+estimate and a finite minimum principle for the other groups.
+\end{abstract}
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\small\raggedright
+\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}
+\hyphenpenalty=10000\relax
+\hrule height 0.35pt\relax\vskip 6pt
+Project initiated and shared by Ron Duvdevani. I selected the question and directed the AI workflow. Codex generated the mathematical argument, manuscript and Lean code. I claim no personal mathematical credit or priority for these arguments. I do not claim to understand or to have independently verified every step. I am sharing this draft for independent scrutiny.
+The project supplied a starter statement and a provisional argument using intersections of finite sets and approximate groups.
+\par\smallskip
+\mbox{\textbf{Lean coverage}\enspace\textit{Main theorem formalized}.}
+The audit checked \texttt{\detokenize{Occupation10.solution}} against cached imports. Lean follows the second proof and counts time zero and all returns, with no finite-support or moment assumption. Rounding down gives the result for real radii from the integer case. The audit examined the first proof via approximate groups separately in writing.
+\par\vskip 6pt\hrule height 0.35pt\relax
+\end{minipage}\par\medskip
+
+\section{The question and the two proofs}\label{sec:intro}
+Let $G$ be a finitely generated discrete group with identity $1$.
+Fix a finite symmetric generating set $S$, write $|x|$ for word length
+and put $B_r=\{x:|x|\le r\}$. Let $Z_i$ be independent with probability
+law $\mu$ on $G$. Write $X_0=1$ and $X_n=Z_1\cdots Z_n$.
+
+\begin{theorem}\label{th:main}
+Suppose that $\mu(g)=\mu(g^{-1})$ for every $g$, that
+$\{g:\mu(g)>0\}$ generates $G$, and that
+$\sum_{n\ge0}\Prob(X_n=1)<\infty$. Then there is a finite constant
+$C=C(G,S,\mu)$ such that, for every $r\ge1$,
+\[
+ \E\sum_{n\ge0}\indi_{\{X_n\in B_r\}}
+   =\sum_{n\ge0}\Prob(X_n\in B_r)\ \le\ C r^2 .
+\]
+\end{theorem}
+
+This answers Hutchcroft's Conjecture~1.6 \cite[p.~7]{Hutch}, using
+the running time index in the indicator. The question of Lyons, Peres,
+Sun and Zheng \cite[Conjecture 1.1]{LPSZ} was posed on a transient
+Cayley graph, with irreducibility added in the errata. See also
+Zheng \cite[Problem 4.3]{Zheng} in the finite generating support setting.
+Here transience is required of the given walk itself. Thus a transient
+long-range walk on a group with recurrent simple walk is also covered.
+The marking may differ from the support of $\mu$, which may be infinite.
+All visits count, including time zero, holding steps and re-entries.
+The equality is Tonelli's theorem. Taking floors reduces the proof to
+integer radii.
+
+The exponent is sharp even for bounded steps. In $\Z^3$ with the
+standard word metric take independent step coordinates, each zero with
+probability $1/2$ and each of $\pm1$ with probability $1/4$. This is
+a symmetric generating law. By writing each coordinate as the sum of
+two independent uniform signs divided by two, the return probability
+at time $n$ is $\big(4^{-n}\binom{2n}{n}\big)^3\le(n+1)^{-3/2}$,
+where the inequality follows by induction. Also
+$\E |X_n|^2\le3\E\norm{X_n}_2^2=9n/2$. Hence up to time $r^2/9$
+the probability of being in $B_r$ is at least $1/2$ at each time.
+
+For irreducible symmetric finite-range walks on transient Cayley graphs,
+\cite[Theorem 1.2 and errata]{LPSZ} gives the upper bound
+$O(r^2\sqrt{\log|B_r|})$. The polynomial growth case of the quadratic
+bound is recalled in \cite[p.~7]{Hutch}. For more general growth,
+Hutchcroft's Corollary~1.10 gives occupation bounds under a regularity
+condition on profiles. Neither proof below invokes that corollary.
+
+An estimate on first exit leaves open the contribution of later visits.
+Following the overlap idea in \cite[pp.~12--14]{Hutch}, we test against
+functions whose translates remain close on the ball. A choice based on
+a ratio of norms controls the entire time sum (Section~\ref{sec:criterion}).
+We verify the resulting criterion first by a profile comparison
+(Section~\ref{sec:short}), then by an independent geometric argument
+(Sections~\ref{sec:displacement}--\ref{sec:local}) checked in Lean.
+
+\section{An energy criterion for occupation}\label{sec:criterion}
+
+Adjoin $1$ to $S$ if necessary, preserving lengths. Work on real
+functions of finite support with counting measure. Write
+$R_g f(x)=f(xg)$, so $R_gR_h=R_{gh}$. Put
+\[
+ \cE(f)=\avS \norm{R_s f-f}_2^2,\qquad
+ a(f)=\frac{\cE(f)}{\norm f_2^2},\qquad
+ \cM(f)=\frac{\norm f_1^2}{\norm f_2^2},
+\]
+where $\av$ denotes the uniform average and the ratios require $f\ne0$.
+We call $\cM(f)$ the effective volume. It lies between $1$ and
+$|\supp f|$. Below, an unadorned norm of a vector is the Hilbert norm.
+
+\begin{definition}\label{def:gain}
+Say the marking admits a volume gain if there exist
+$1<D<K$ and $\ve>0$ such that for every nonzero $f\ge0$ of finite
+support with $a(f)\le\ve$ there is a nonzero $g\ge0$ of finite support
+with
+\begin{equation}\label{eq:gain}
+ a(g)\le D a(f),\qquad K\cM(g)\le\cM(f).
+\end{equation}
+\end{definition}
+
+The direction of the comparison will matter. We start with almost the
+smallest effective volume at a prescribed energy quotient. As the heat
+flow spreads, repeated use of \eqn{eq:gain} back towards smaller volumes
+will give a lower bound on its current quotient. The strict inequality
+$D<K$ makes the resulting estimates summable.
+
+\begin{prop}\label{prop:criterion}
+Theorem~\ref{th:main} holds if $|B_r|=O(r^2)$ or the marking admits a
+volume gain. In the latter case the proof uses no transience hypothesis.
+\end{prop}
+
+\begin{proof}
+For the first alternative let $U_N(x)=\sum_{j=0}^N\Prob(X_j=x)$ and
+$R=\sum_{j\ge0}\Prob(X_j=1)$. By induction $U_N(x)\le R$ for every $x$.
+This holds at $1$ by definition and elsewhere follows from
+$U_{N+1}(x)=\sum_s\mu(s)U_N(xs^{-1})$. Sum on $B_r$ and pass to the limit.
+
+\smallskip
+\noindent\textbf{The finite restrictions.}
+For each $s\in S$ choose a word in positive-mass elements with product
+$s$, possible by symmetry and generation. Let $T$ be the finite set of
+letters in these words together with their inverses. All have positive
+mass. For any finite symmetric $F\supseteq T$ put
+$\nu=\mu\indi_F$ and
+\[
+ Q=\sum_{g\in F}\nu(g)R_g,\qquad P=(I+Q)/2 .
+\]
+We keep $\nu$ as a subprobability, without renormalizing.
+Both operators preserve nonnegativity and are self-adjoint contractions
+on $\ell^2$. The $\ell^1$ norm of a nonnegative function cannot
+increase. For a fixed $c>0$, independent of $F$, one has
+\begin{equation}\label{eq:drop}
+ \norm v^2-\norm{Pv}^2
+ \ \ge\ \tfrac12(\norm v^2-\ip v{Qv})
+ \ \ge\ \tfrac14\sum_{g\in F}\nu(g)\norm{R_gv-v}^2
+ \ \ge\ c\,\cE(v).
+\end{equation}
+Indeed, expand the two squares and use $\norm{Qv}\le\norm v$ and
+$\nu(G)\le1$. For the last inequality telescope along the chosen
+words. Each letter displacement is bounded by the square root of
+the weighted sum divided by the square root of its positive mass.
+An empty word gives zero displacement.
+
+\smallskip
+\noindent\textbf{Removing the added holding steps.}
+For nonnegative $f,g$ of finite support, if the right hand side below
+is finite, then
+\begin{equation}\label{eq:clock}
+ 2\sum_{j=0}^{N-1}\ip f{Q^j g}\le
+ \sum_{n\ge0}\ip{P^n f}g .
+\end{equation}
+To see this, let $u_j(n)=\ip{P^n f}{Q^jg}\ge0$. Then
+$u_j(n)+u_{j+1}(n)=2u_j(n+1)$. The sums $A_j=\sum_n u_j(n)$ are
+finite inductively, and $A_j-A_{j+1}=2u_j(0)$. Telescope in $j$.
+Also
+\begin{equation}\label{eq:overlap}
+ \ip f{Q^jg}=\sum_x \nu^{*j}(x)\ip f{R_xg},
+\end{equation}
+where $\nu^{*0}$ is unit mass at $1$. This follows by multiplying
+increments in their given order. In particular no spectrum restriction
+on $Q$ is needed.
+
+\smallskip
+\noindent\textbf{A uniform energy gap.}
+If the infimum of $a(v)$ over nonzero $v\ge0$ of finite support is
+positive, \eqn{eq:drop} gives $\norm{Pv}\le\theta\norm v$ for such $v$,
+with fixed $0<\theta<1$. Take $f=\indi_{\{1\}}$ and $g=\indi_{B_r}$.
+The $n$th summand on the right in \eqn{eq:clock} is at most
+$\min(1,\theta^n|S|^r)$ by the mass bound, Cauchy--Schwarz and
+$|B_r|\le|S|^r$ (pad with identities). Choose an integer $k$ with
+$\theta^k|S|\le1$. The sum is at most $kr+(1-\theta)^{-1}$.
+By \eqn{eq:overlap} this controls twice the occupation up to time
+$N-1$ for $\nu$.
+
+\smallskip
+\noindent\textbf{Arbitrarily small energy.}
+In the remaining case assume \eqn{eq:gain}. Fix $r\ge1$, set
+$b=\min(\ve,1/|S|)$ and $t=b/r^2$. Among the nonzero $f\ge0$ of finite
+support with $a(f)\le t$, choose one with $\cM(f)$ less than twice
+the infimum. Put $M=\norm f^2$. For $x\in B_r$,
+\[
+ \norm{R_x f-f}\le r\sqrt{|S|\cE(f)}\le\sqrt M,
+ \qquad \ip f{R_xf}=M-\tfrac12\norm{R_xf-f}^2\ge M/2.
+\]
+All overlaps are nonnegative. Thus it suffices by \eqn{eq:clock} and
+\eqn{eq:overlap} to bound $\sum_n\ip{P^n f}f$ by a constant times $M/t$.
+
+Write $v=P^n f$, $u=\norm v^2$, $u'=\norm{Pv}^2$. When $u>0$ take the
+least integer $j\ge0$ with $K^{j+1}u>2M$, so $u\le2M/K^j$.
+Then
+\begin{equation}\label{eq:level}
+ D^{j+1}\cE(v)>tu.
+\end{equation}
+Otherwise one can apply \eqn{eq:gain} $j+1$ times from $v$, since all
+intermediate quotients are at most $t$. The result has quotient at
+most $t$ and effective volume at most
+\[
+ K^{-j-1}\cM(v)\le
+ \frac{M\cM(f)}{K^{j+1}u}<\frac{\cM(f)}2 ,
+\]
+contradicting the choice of $f$.
+
+For $y\ge0$ define
+\[
+ A(y)=\sum_{i\ge0}D^{i+1}\min(y,2M/K^i)
+      \le \frac{2DM}{1-D/K}.
+\]
+Every term decreases weakly in passing from $u$ to $u'$.
+The term $i=j$ drops by $D^{j+1}(u-u')\ge ctu$ by
+\eqn{eq:drop} and \eqn{eq:level}. Thus $A(u)-A(u')\ge ctu$, also
+when $u=0$. Telescoping gives
+\[
+ \sum_{n\ge0}\norm{P^n f}^2\le\frac{2DM}{ct(1-D/K)} .
+\]
+By self-adjointness and contraction, both correlations at times
+$2n$ and $2n+1$ are at most $\norm{P^n f}^2$. Hence
+\[
+ \sum_{j=0}^{N-1}\nu^{*j}(B_r)
+ \le \frac1M\sum_{n\ge0}\ip{P^n f}f
+ \le \frac{4D}{cb(1-D/K)}r^2.
+\]
+
+In both cases the bounds are uniform in $N$ and $F$. Increasing finite
+symmetric restrictions exhaust the countable group, and each convolution
+power increases pointwise to the corresponding power of $\mu$ by
+monotone convergence. Let $F$ exhaust $G$ and then let $N\to\infty$.
+\end{proof}
+
+\section{First proof by weighted intersections}\label{sec:short}
+
+Here we prove the criterion's hypotheses using a structure theorem.
+The key observation is that a large drop of the spectral profile forces
+concentration in a coset. The same argument applies to the isoperimetric
+profile.
+
+\subsection{Profiles under a fixed dilation}
+For $p=1,2$ and integers $n\ge1$ put
+\[
+ e_p(f)=\avS\norm{R_s f-f}_p^p,\qquad
+ I_p(n)=\inf_{\substack{f\ge0,\ \norm f_p=1\\|\supp f|\le n}}e_p(f).
+\]
+Thus $I_2$ is twice the spectral profile of the uniform step on $S$,
+by the Dirichlet form identity and contraction under absolute values.
+Also $I_1$ is twice its isoperimetric profile, measured by mean
+one-step escape from a nonempty set of size at most $n$. Indeed, for
+indicator functions the two directions of a crossing contribute equally,
+and integrating the indicators of $\{f>t\}$ over $t>0$ decomposes both
+the $\ell^1$ norm and the $\ell^1$ edge differences. Adding an identity
+step affects these profiles only by a constant factor.
+
+For comparison, Mukherjee \cite[Theorem 3.2]{Muk} proves on every
+infinite connected vertex-transitive graph of finite degree $\Delta$
+that $j(v)\le\Delta(v/u)j(u)$ for integers $1\le u\le v$. Here $j(n)$
+is the largest ratio of cardinality to edge boundary for nonempty sets
+of size at most $n$. On our Cayley graph, ignoring loops when counting
+edges, $j(n)=2/(|S|I_1(n))$. See also \cite[Lemma 5.5]{Muk} for
+intersections with translates and internal boundaries. The point of
+the following asymptotic comparison is that its factor is independent
+of $K$.
+
+\begin{prop}\label{prop:profiles}
+Suppose $G$ is not virtually nilpotent. For each integer $K\ge2$,
+for all sufficiently large $n$ depending on $G,S,K$, one has
+\begin{equation}\label{eq:prof}
+ I_p(n)\le128\,I_p(Kn),\qquad p=1,2 .
+\end{equation}
+\end{prop}
+
+\begin{proof}
+On any infinite group $I_p(n)>0$. A maximum of $f$ is at least
+$n^{-1/p}$. A path of length at most $n$ leads from it out of the
+support, so some edge difference is at least $n^{-1-1/p}$.
+
+Suppose \eqn{eq:prof} fails for fixed $p,K$ along $n\to\infty$.
+Choose $f\ge0$ with $\norm f_p=1$, $F=\supp f$ of size at most $Kn$
+and $e_p(f)<I_p(n)/128$. By monotonicity $I_p(n)$ and $I_p(Kn)$
+have the same limit, necessarily zero. The probability $\rho=f^p$
+therefore satisfies, for every fixed $l$,
+\begin{equation}\label{eq:invariant}
+ \max_{g\in B_l}\norm{R_g\rho-\rho}_1\longrightarrow0.
+\end{equation}
+For generators this follows directly for $p=1$ and by factoring
+the difference of squares and applying Cauchy--Schwarz for $p=2$.
+Telescope for words.
+
+The mass cannot be concentrated on a very small set.
+The truncation $u=(f-n^{-1/p})_+$ has support of size at most $n$,
+so $I_p(n)\norm u_p^p\le e_p(u)\le e_p(f)$. Consequently,
+\begin{equation}\label{eq:diffuse}
+ |E|\le n/16\quad\Longrightarrow\quad
+ \rho(E)\le 2(\norm u_p^p+|E|/n)<1/2 .
+\end{equation}
+
+For each $h$ put $f_h(x)=f(x)f(h^{-1}x)$. The pairs $(x,y)$ with
+$xy^{-1}=h$ are exactly $(x,h^{-1}x)$, a relation preserved by
+simultaneous right multiplication. Thus
+\begin{equation}\label{eq:weighted}
+ \sum_h\norm{f_h}_p^p=1,\qquad
+ \sum_h e_p(f_h)\le 2^p e_p(f).
+\end{equation}
+Indeed, split $f(xs)f(ys)-f(x)f(y)$ at $f(xs)f(y)$, apply
+$|a+b|^p\le2^{p-1}(|a|^p+|b|^p)$ and sum over $x,y$.
+Let
+\[
+ D=\{h:|F\cap hF|>n\}.
+\]
+Then $|D|\le |F|^2/n\le K^2n$. For $h\notin D$ we have
+$e_p(f_h)\ge I_p(n)\norm{f_h}_p^p$. By \eqn{eq:weighted} the
+$\rho\otimes\rho$ probability of $xy^{-1}\notin D$ is less than
+$1/32$.
+
+Let $A$ consist of $x\in F$ for which $\rho(\{y:xy^{-1}\in D\})\ge3/4$.
+Then $\rho(A)>7/8$, so $|A|>n/16$. For $x,x'\in A$ the common
+partners $y$ have mass at least $1/2$ and hence number more than
+$n/16$ by \eqn{eq:diffuse}. They give distinct representations
+\[
+ x(x')^{-1}=(xy^{-1})(x'y^{-1})^{-1}.
+\]
+Counting pairs in $D\times D$ now gives
+$|AA^{-1}|\le16K^4 n\le256K^4|A|$.
+
+We use the following consequence of Breuillard, Green and Tao
+\cite[Remark 1.5 and Theorem 1.6, p.~120]{BGT}. In any group a finite
+nonempty $A$ with $|AA^{-1}|\le M|A|$ is covered by at most $C(M)$
+left translates of a virtually nilpotent subgroup $H$. Indeed the
+remark gives a cover by boundedly many left translates of a
+bounded-parameter approximate group, and the theorem covers it by
+boundedly many left translates of a finite-by-nilpotent subgroup.
+Centralizing its finite normal subgroup leaves a finite-index subgroup
+that is a central extension of a nilpotent group. For the sides of the
+translates see also \cite[Theorem 4.6]{Tao} applied to $A,A^{-1}$.
+We use the left cover from the remark and theorem directly.
+
+One coset $xH$ has $\rho$-mass at least some $\eta(K)>0$.
+Write this particular coset as $Jx$, with $J=xHx^{-1}$.
+Both $J$ and $x$ may vary with $n$. As $J$ has infinite index,
+the connected graph of right cosets $Jz$ with steps $Jz\mapsto Jzs$
+has at least $l+1$ vertices within $l$ steps of $Jx$, for each $l$.
+By \eqn{eq:invariant} every such coset has mass at least
+$\eta(K)-o(1)$ uniformly for fixed $l$, since
+$\rho(Jxg)=\sum_{z\in Jx}R_g\rho(z)$. Taking $l>2/\eta(K)$
+contradicts total mass one.
+\end{proof}
+
+\begin{cor}\label{cor:slow}
+On Cayley graphs of superpolynomial growth both profiles are comparable
+within constant factors to slowly varying functions.
+\end{cor}
+\begin{proof}
+Finitely generated virtually nilpotent groups have polynomial growth
+\cite[p.~54]{Gromov}. Apply Proposition~\ref{prop:profiles} and put
+$u_j=-\log I_p(2^j)$. For every positive integer $k$ there is a threshold
+$N_k$ past which $0\le u_{j+k}-u_j\le\log128$. Choose the thresholds
+strictly increasing with $N_k\ge k$. Starting at $j=N_1$, join
+$(j,u_j)$ by a straight segment to $(j+k,u_{j+k})$ using the largest
+$k$ with $N_k\le j$, and repeat from the new endpoint. The resulting
+function $v$ has slopes tending to zero. By monotonicity,
+$-\log I_p(\lfloor x\rfloor)$ differs from $v(\log_2 x)$ by at most
+$\log128$ in this range. Thus $\exp(-v(\log_2 x))$ is comparable
+to the profile and its ratio at $ax$ and $x$ tends to one for every
+fixed $a>0$. Convergence is uniform for $a$ in compact subintervals of
+$(0,\infty)$ since $\log_2 a$ then stays bounded. Extend the function
+constantly to the left if needed.
+\end{proof}
+
+This gives the Cayley graph case of the profile prediction in
+\cite[Conjecture 1.11]{Hutch}. We make no claim here about other
+transitive graphs or about exact slow variation of the profiles.
+
+\subsection{From the spectral profile to occupation}
+Suppose first that $G$ is not virtually nilpotent. Take $f\ge0$
+of finite support and unit $\ell^2$ norm. Write $M=\cM(f)$ and
+$u=(f-1/(4\sqrt M))_+$. Then
+\[
+ |\supp u|\le4M,\quad
+ \norm{f-u}^2\le\frac{\norm f_1}{4\sqrt M}=\frac14,\quad
+ I_2(\lceil4M\rceil)\le4a(f).
+\]
+Here $\norm u\ge1/2$ and truncation does not increase energy. In
+particular $M$ becomes arbitrarily large as $a(f)\to0$, by positivity
+at each fixed size. Take $K_0=2048$, $K=10K_0$, $n=\lfloor M/K_0\rfloor$.
+For sufficiently small $a(f)$ one has $Kn\ge\lceil4M\rceil$ and
+\[
+ I_2(n)\le128 I_2(Kn)\le512a(f).
+\]
+Thus there is a nonnegative unit $g$ on at most $n$ points with
+$a(g)\le1024a(f)$, proving \eqn{eq:gain} with $D=1024$ and volume
+factor $K_0$.
+
+For completeness, if $G$ has polynomial growth, there are $c,C>0$
+and an integer $d\ge0$ with $cr^d\le|B_r|\le Cr^d$ for $r\ge1$.
+This is the discrete case of \cite[Theorem 1.1]{Breuillard}, with
+counting measure and compact symmetric generating neighborhood $S$
+containing $1$. This covers all remaining groups. For $d\le2$ use
+the first part of Proposition~\ref{prop:criterion}. For $d>2$ and $f$
+as above let $a=a(f)>0$. At small $a$ the overlap bound on the ball
+of radius $\lfloor(|S|a)^{-1/2}\rfloor$ gives
+\[
+ \cM(f)=\sum_x\ip f{R_x f}\ge c_1 a^{-d/2}.
+\]
+Conversely, the function $g(x)=(1-|x|/R)_+$ for integer $R\ge2$
+has $\norm g^2\ge c_2 R^d$ by its values on $B_{R/2}$, and
+$\cE(g)\le C_2 R^{d-2}$ by the $1/R$ edge bound on $B_{R+1}$.
+With $R=\lfloor\eta a^{-1/2}\rfloor$ for fixed $\eta>0$ and small $a$,
+\[
+ a(g)\le C_3\eta^{-2}a,\qquad
+ \cM(g)\le |B_R|\le C_4\eta^d\cM(f).
+\]
+The constants are independent of $\eta$ once $R\ge2$. Since $d>2$,
+choose $\eta$ small to obtain \eqn{eq:gain}. Proposition~\ref{prop:criterion}
+now proves Theorem~\ref{th:main} in all cases.
+
+\section{Second proof. Expansion of displacement balls}\label{sec:displacement}
+
+We now give a proof that uses no growth classification, no approximate
+group theorem and no profile regularity assumption. It suffices to handle
+infinite groups. Keep $S$ as in Section~\ref{sec:criterion}. Set
+\[
+ T=\avS R_s,\qquad \cD(v)=\norm{Tv-v}^2,\qquad
+ d_v(x)=\norm{R_xv-v},\qquad h_v(x)=\ip v{R_xv}.
+\]
+The marking determines $T$ independently of $\mu$.
+For a fixed $v$ write $A_b=\{x:d_v(x)\le b\}$. By isometry and
+the triangle inequality,
+\begin{equation}\label{eq:sub}
+ d_v(x^{-1})=d_v(x),\qquad d_v(xy)\le d_v(x)+d_v(y),\qquad
+ d_v(x)\le |x|\sqrt{|S|\cE(v)} .
+\end{equation}
+Also
+\begin{equation}\label{eq:corr}
+ d_v(x)^2=2(\norm v^2-h_v(x)),\qquad
+ \sum_x h_v(x)=\Big(\sum_y v(y)\Big)^2.
+\end{equation}
+For $v$ of finite support, $h_v$ vanishes off
+$(\supp v)^{-1}(\supp v)$. Thus $A_b$ is finite for
+$0\le b\le\norm v$ and $v\ne0$. In that range $|A_b|\le2\cM(v)$
+if $v\ge0$, since $h_v$ is nonnegative and at least $\norm v^2/2$
+on $A_b$. Every nonzero finitely supported $v$ has $\cE(v)>0$, since
+an invariant function would be constant on the infinite group.
+
+\begin{definition}\label{def:dilation}
+The displacement balls satisfy the expansion condition if there are
+an integer $L\ge2$, $0<c\le1$ and $\delta>0$ such that for every
+finitely supported real unit vector $v$ and every $0<b\le c$,
+writing $e=\cE(v)$, one has
+\begin{equation}\label{eq:dilation}
+ \left.
+ \begin{aligned}
+  0<e&\le\delta b^2\\
+  \cD(v)b^2&\le c^2e^2
+ \end{aligned}\right\}
+ \quad\Longrightarrow\quad
+ |A_b|\ge 2L^2|A_{b/L}|.
+\end{equation}
+\end{definition}
+
+We will prove this condition for groups with a finite-index subgroup
+mapping onto $\Z$, except when word balls already have quadratic upper
+growth (Section~\ref{sec:integer}). For the other infinite groups we
+prove it by a directional second moment estimate
+(Section~\ref{sec:covariance}) and a local comparison argument
+(Section~\ref{sec:local}). First we turn the factor $2$ beyond
+quadratic growth in \eqn{eq:dilation} into a volume gain.
+
+\subsection{Smoothing without losing the effective volume}
+The purpose of smoothing is to make the displacement map approximately
+harmonic. Compare \cite[Lemma 2.9]{LP}. We need simultaneous control
+of the mass, the norm and the energy.
+
+\begin{lemma}\label{lem:smooth}
+For each nonzero $f\ge0$ of finite support write $E=2a(f)$.
+There is a nonnegative finitely supported unit vector $v$ with
+\[
+ \cM(v)\le 2\cM(f),\qquad 0< e=\cE(v)\le E,\qquad
+ \cD(v)\le E e .
+\]
+\end{lemma}
+\begin{proof}
+Start at $w=f/\norm f$ and write $e_0=a(f)$. Replace $w$ by
+$w'=(w+Tw)/2$ as long as $\cD(w)>2e_0\cE(w)$. The $\ell^1$ mass is
+unchanged and nonnegativity is preserved. With $z=Tw-w$, the identity
+$\cE(w)=2\ip w{(I-T)w}$ and self-adjointness give
+\[
+ \norm{w'}^2\ge \norm w^2-\tfrac12\cE(w),\qquad
+ \cE(w')=\cE(w)-2\norm z^2+\tfrac14\cE(z)\le\cE(w)-\cD(w).
+\]
+The last inequality uses $\cE(z)\le4\norm z^2$. Thus
+\[
+ \cE(w)+4e_0(1-\norm w^2)\le e_0
+\]
+persists throughout, and $\norm w^2\ge3/4$. An infinite iteration
+would force $\cE(w)\to0$ by the decrease test. By \eqn{eq:sub} and
+\eqn{eq:corr}, on any fixed finite set $h_w$ would eventually be
+at least $1/2$. This contradicts nonnegativity and the fixed sum
+$\sum h_w=\cM(f)$. Normalize the last $w$ to get $v$, using that
+$\cD$ and $\cE$ are both quadratic and $\norm w^2\ge1/2$.
+\end{proof}
+
+\subsection{Products of correlations}
+For $u,v\ge0$ of finite support put $u_g(y)=u(y)v(gy)$.
+Summing first over $g$ for fixed $y$ gives
+\[
+ \sum_g h_{u_g}(x)=\sum_y u(y)u(yx)\sum_g v(gy)v(gyx)
+                 =h_u(x)h_v(x).
+\]
+Only finitely many of the functions $u_g$ are nonzero. Consequently,
+if $v$ is a nonnegative unit vector of finite support and $h=h_v$, then
+for every integer $k\ge0$ we have $h^{k+1}=\sum_i h_{g_i}$ for a finite
+family of nonzero nonnegative functions of finite support. This splits
+a tensor power according to the orbits of simultaneous right translation.
+By evaluation at $1$, summation and averaging differences over $S$,
+\begin{equation}\label{eq:tensor}
+ \sum_i \norm{g_i}^2=1,\qquad
+ \sum_i \norm{g_i}_1^2=\sum_x h(x)^{k+1},\qquad
+ \sum_i\cE(g_i)\le (k+1)\cE(v).
+\end{equation}
+For the last bound use $1-h(s)^{k+1}\le(k+1)(1-h(s))$ since $0\le h\le1$.
+
+\begin{prop}\label{prop:amplify}
+On an infinite group the expansion condition implies a volume gain.
+\end{prop}
+\begin{proof}
+Fix $L,c,\delta$ as in Definition~\ref{def:dilation}. Put $B=2L^2$,
+$C=2B/c^2$ and choose an integer $n\ge4$ with
+$216(Cn+2)\le2^n$. Set
+\[
+ M_n=L^{2n},\qquad D=6(Cn+2)M_n,\qquad K=2D .
+\]
+In particular $18K\le B^n$. Suppose $E=2a(f)\le\delta c^2/M_n$.
+Take $v,e$ from Lemma~\ref{lem:smooth}, and use the radii
+\[
+ b=c\sqrt{e/E},\qquad t=b/L^n .
+\]
+For every $t\le u\le b$, we have $e\le\delta t^2\le\delta u^2$ and
+$\cD(v)u^2\le E e b^2=c^2e^2$. Thus we can apply \eqn{eq:dilation}
+$n$ times to get
+\[
+ |A_t|\le |A_b|/B^n\le 2\cM(v)/B^n.
+\]
+The dependence of $b$ on $e$ allows smoothing to decrease the energy
+by an arbitrarily large factor.
+
+Take $k=\lceil 2Bn/t^2\rceil$. Since $t^2 E M_n=c^2 e$,
+\[
+ (k+1)e\le (Cn+2)M_n E =D a(f)/3 .
+\]
+Outside $A_t$ we have $h(x)\le 1-t^2/2$ by \eqn{eq:corr}. There
+$h(x)^k\le \exp(-kt^2/2)\le B^{-n}$. It follows that
+\[
+ \sum_x h(x)^{k+1}\le |A_t|+B^{-n}\sum_x h(x)
+ \le 3\cM(v)/B^n\le\cM(f)/(3K).
+\]
+Choose a slice $g_i$ from \eqn{eq:tensor} with probability
+$\norm{g_i}^2$. The expectation of
+\[
+ \frac{a(g_i)}{D a(f)}+\frac{K\cM(g_i)}{\cM(f)}
+\]
+is at most $2/3$. Some slice therefore satisfies both inequalities
+in \eqn{eq:gain}.
+\end{proof}
+
+\section{Groups virtually mapping onto the integers}\label{sec:integer}
+
+Call $G$ virtually indicable if a finite-index subgroup surjects onto
+$\Z$. We prove an elementary alternative in this case. For a set $A$,
+$A^k$ denotes the set of products of $k$ members.
+
+\begin{prop}\label{prop:wide}
+If $G$ is finitely generated and virtually indicable, then either
+$|B_r|=O(r^2)$ or the following holds. For each positive integer $P$
+there are an integer $k\ge1$ and a finite set $F\subset G$ such that
+every finite symmetric $A\supseteq F\cup\{1\}$ satisfies
+\begin{equation}\label{eq:wide}
+ |A^k|\ge Pk^2|A|.
+\end{equation}
+\end{prop}
+
+The second alternative implies \eqn{eq:dilation}. Use $P=8$, $L=2k$
+and $c=1$. By \eqn{eq:sub}, $e\le\delta b^2$ with $\delta>0$ small
+enough ensures $F\subseteq A_{b/L}$. This finite symmetric set contains
+$1$, and its $k$-th power is contained in $A_b$. The residual bound
+in \eqn{eq:dilation} is unnecessary in this case.
+
+\subsection{Passing to a quotient and using its height}
+
+Both alternatives pass up from a finite-index subgroup $H$.
+Indeed, choose representatives $R$ of the left cosets $rH$ including
+$1$, and put $C=(R^{-1}SR)\cap H$. Rewriting $sr=r'c$ gives
+$S^n\subseteq RC^n$ by induction. This proves that $C$ generates $H$
+and transfers a quadratic upper bound. For \eqn{eq:wide} put
+$d=[G:H]$ and apply the subgroup assertion with $4dP$ in place of $P$.
+For $A$ containing the required finite set in $H$ and $1$, use
+$A^2\cap H$, of size at least $|A|/d$ by taking differences within
+a largest coset fiber. At scale $2k$ in $G$ the resulting bound is
+$|A^{2k}|\ge4dPk^2|A|/d$ as required.
+
+We can therefore assume a surjection $z:G\to\Z$. Fix $t$ of height
+$z(t)=1$, and write $N=\ker z$. For $A$ as in the proposition let
+$C=A^2\cap N$. Differences within a height fiber give
+\begin{equation}\label{eq:fiber}
+ |A|\le |z(A)|\,|C| .
+\end{equation}
+Conversely, any subset of $A^j\cap N$ gives disjoint copies in
+$A^{j+l}$ by multiplication by one representative of each height
+of $A^l$.
+
+\smallskip
+\noindent\textbf{When $N$ is infinitely generated.}
+Put $M=49P$. Require $A$ to contain $st^{-z(s)}$ for $s\in S$ and
+$t^i$ for $|i|\le M$. Write $V$ for the subgroup generated by
+$t^iCt^{-i}$ over $|i|\le M$. It is finitely generated, hence proper
+in $N$. There must be $u\in C$ and $\sigma=\pm1$ such that
+\[
+ u_{M+1}\notin V,\qquad u_j=t^{\sigma j}u t^{-\sigma j}.
+\]
+Otherwise $V$ is invariant under conjugation by $t$ and $t^{-1}$,
+and $s=(st^{-z(s)})t^{z(s)}$ shows that $G=V\langle t\rangle$,
+giving $V=N$. For $1\le i<j\le M$ a collision $u_i x=u_j y$
+with $x,y\in C$ gives $u_j=u_i xy^{-1}$. Conjugating by
+$t^{\sigma(M+1-j)}$ puts $u_{M+1}$ in $V$, a contradiction.
+The $M$ disjoint translates $u_i C$ lie in $A^6\cap N$.
+Taking height representatives in $A$ gives, by \eqn{eq:fiber},
+$|A^7|\ge M|C||z(A)|\ge M|A|$. This is \eqn{eq:wide} with $k=7$.
+
+\subsection{A packing lemma for the finitely generated kernel}
+
+\begin{lemma}\label{lem:packing}
+If an infinite group $N$ has a finite symmetric generating set $C$
+containing $1$ and an integer $r\ge2$ with
+$|C^{26r}|<30|C^r|$, then it has an infinite cyclic subgroup of
+finite index preserved by every automorphism.
+\end{lemma}
+\begin{proof}
+Use the left-invariant word distance $d$ of $C$. For any integer $n\ge0$
+take a geodesic segment with midpoint $1$ and length $2m$, where
+$m=2n+25r$. It exists by taking a subsegment of a long geodesic and
+translating its midpoint. Number its vertices $p(i)$, $-m\le i\le m$.
+For $x\in C^n$ a closest vertex $p(j)$ satisfies $|j|\le2n$.
+There are at least $25r$ steps available in either direction from it.
+
+If $x$ were more than $25r$ from the segment, a shortest path from
+$p(j)$ to $x$ would supply a third branch. Its point at distance $a$
+from $p(j)$ has distance $a$ from the whole segment, since a shortcut
+would contradict minimality. Choose $20$ centers on the segment at
+signed offsets $(2r+1)i$ for $-10\le i\le9$, and $10$ on the branch
+at distances $(2r+1)i$ for $1\le i\le10$. They are pairwise more than
+$2r$ apart and within $25r$ of $p(j)$, as $r\ge2$. Their disjoint
+radius-$r$ balls contradict the assumed upper bound. Thus
+$|C^n|\le(2m+1)|C^{25r}|=O(n+1)$. The coordinate $f(x)=j$ moreover
+satisfies
+\begin{equation}\label{eq:line}
+ \big|\,|f(x)-f(y)|-d(x,y)\,\big|\le e_*=50r
+\end{equation}
+on any prescribed finite ball, using a segment chosen for that ball.
+
+We show directly that $N$ has an element of infinite order.
+Otherwise choose three points pairwise more than $5e_*$ apart.
+For each pair $a,b$ let $U_{ab}$ be the finite cyclic subgroup generated
+by $a^{-1}b$. Choose $h$ longer by more than $2e_*$ than every
+element of these three groups. Use one coordinate $f$ from
+\eqn{eq:line} on a ball containing all the points and products below.
+Some two points $a,b$ have the same sign of $f(ah)-f(a)$ and
+$f(bh)-f(b)$, both differences being nonzero. For $x\in U_{ab}$,
+\[
+ |f(ax)-f(a)|\le d(1,x)+e_*<d(1,h)-e_*\le|f(ah)-f(a)|
+\]
+and likewise at $b$. Therefore $f(ah)-f(ax)$ and $f(bh)-f(bx)$
+have that same sign. Since $d(ax,ah)=d(bx,bh)$, these two differences
+are within $2e_*$ of each other. Comparing also at $x=1$ yields
+\[
+ |(f(ax)-f(bx))-(f(a)-f(b))|\le4e_*.
+\]
+As $|f(a)-f(b)|>4e_*$, all $f(ax)-f(bx)$ have the same strict sign.
+Their sum is zero because $aU_{ab}=bU_{ab}$, a contradiction.
+
+Let $u$ have infinite order. Linear growth forces $U=\langle u\rangle$
+to have finite index. Indeed, given $D$ distinct left cosets represented
+by points of length at most $R$, multiply each representative on the
+right by $1,u,\ldots,u^R$. The $D(R+1)$ distinct products lie in
+$C^{R+R d(1,u)}$, bounding $D$ independently of $R$.
+Put $q=[N:U]!$. The action on left cosets shows that every $q$-th
+power lies in $U$. The subgroup generated by all $q$-th powers is
+characteristic, cyclic and of finite index, since it contains $u^q$.
+\end{proof}
+
+\subsection{Completion of the alternative}
+Assume now that $N$ is finitely generated. If $N$ is finite, set $v=1$.
+If Lemma~\ref{lem:packing} applies to any marking of $N$, take a generator
+$v$ of the resulting characteristic subgroup. In either case conjugation
+by $t$ sends $v$ to $v^{\pm1}$. Choose a finite left transversal $R$
+of $\langle v\rangle$ in $N$ containing $1$. Every element of $G$ has
+the form $rv^i t^j$ with $r\in R$. For $s\in S$ and $r\in R$ write
+$sr=r'v^a t^b$ with $|a|,|b|\le D$ for fixed $D$.
+Left multiplication by $s$ changes $(i,j)$ to $(a\pm i,b+j)$.
+This proves $|B_n|\le |R|(2Dn+1)^2$.
+
+In the remaining case, for every finite symmetric generating set $C$
+of $N$ containing $1$ we have
+$|C^{26r}|\ge30|C^r|$ for every integer $r\ge2$.
+Given $P$, take $k=2\cdot26^j$ with $j$ so large that $30^j\ge36Pk$.
+Iteration gives $|C^k|\ge36Pk|C|$ uniformly in $C$. Require $A$
+to contain $t$ and a fixed finite generating set of $N$ so that this
+applies to $C=A^2\cap N$. For $m=\max z(A)\ge1$, the $k$ disjoint
+translates $3im+z(A)$, $0\le i<k$, lie in $z(A^{3k+1})$.
+Multiplying height representatives by $C^k\subseteq A^{2k}\cap N$ gives
+\[
+ |A^{6k}|\ge k|z(A)|\cdot36Pk|C|\ge P(6k)^2|A|
+\]
+by \eqn{eq:fiber}. This proves Proposition~\ref{prop:wide}. \hfill$\square$
+
+\section{A uniform directional second moment bound}\label{sec:covariance}
+
+Assume henceforth that $G$ is not virtually indicable. Write
+$Y_j$ for a product of $j$ independent uniform letters from $S$,
+with $Y_0=1$. This auxiliary walk will only be used at finite times.
+The idea is that a substantial fraction of the second moment in
+one direction would force a harmonic cocycle with a nonzero component
+in dimension one or two. The threshold needs to be strictly below
+$1/2$ for the comparison in Section~\ref{sec:local}.
+
+Relevant precedents include Ozawa's directional estimate for a fixed
+weakly mixing harmonic cocycle \cite[p.~3]{Ozawa}, the covariance and
+ultralimit constructions of Erschler and Ozawa \cite[pp.~7--8, 14]{EO}
+and Zheng's discussion of displacement and occupation
+\cite[pp.~3357--3359]{Zheng}. We give the argument for a common finite
+time and a positive tolerance on the drift.
+
+\begin{prop}\label{prop:cov}
+Let $\pi$ be an orthogonal representation of $G$ on a real inner
+product space $V$. There are $m\ge1$ and $\tau>0$ such that, writing
+$b_v(x)=\pi(x)v-v$ and $e=\avS\norm{b_v(s)}^2$, whenever
+$e>0$ and $\norm{\avS b_v(s)}^2\le\tau e$, one has for every $w\in V$
+\begin{equation}\label{eq:cov}
+ \E\ip w{b_v(Y_m)}^2\le \tfrac25 m e\norm w^2.
+\end{equation}
+\end{prop}
+
+\subsection{A limiting harmonic cocycle and a form}
+Suppose the proposition fails. For every $n\ge1$ take a violation
+with $m=n$, $\tau=n^{-4}$. By rescaling choose $v_n,w_n$ so that
+with $b_n(x)=\pi(x)v_n-v_n$ we have
+\begin{align}
+ \norm{w_n}&=1,\quad \avS\norm{b_n(s)}^2=1,\quad
+ \norm{\avS b_n(s)}\le n^{-2}, \label{eq:badone}\\
+ \frac1n\E\ip{w_n}{b_n(Y_n)}^2&>2/5. \label{eq:badtwo}
+\end{align}
+The cocycle identity $b_n(xy)=b_n(x)+\pi(x)b_n(y)$ gives
+$\norm{b_n(x)}\le |x|\sqrt{|S|}$, even though $v_n$ need not be bounded.
+
+Take limits of bounded scalar sequences along a nonprincipal
+ultrafilter on the positive integers. For clarity, one may extend
+the cofinite filter to a maximal proper filter by Zorn's lemma.
+It contains one of each set and its complement. Bisecting a bounded
+closed interval repeatedly and retaining a half whose preimage belongs
+to the filter gives the unique limit in this sense. Finite intersections
+show that these limits preserve sums, products and inequalities,
+and agree with ordinary limits where the latter exist.
+
+On bounded sequences of vectors take the limiting inner product,
+identifying sequences whose difference has norm tending to zero
+along the filter. This gives a real inner product space by
+Cauchy--Schwarz, with an orthogonal action still denoted by $\pi$.
+The sequences $(b_n(g))_n$ give a cocycle $b(g)$ with
+\[
+ b(xy)=b(x)+\pi(x)b(y),\qquad
+ \avS b(s)=0,\qquad \avS\norm{b(s)}^2=1 .
+\]
+For $x,y\in V$ define
+\[
+ D_n(x,y)=\frac1n\sum_{j=0}^{n-1}\E
+ \big[\ip{w_n}{\pi(Y_j)x}\ip{w_n}{\pi(Y_j)y}\big].
+\]
+Use $D_n(x)$ for its diagonal value. The limits on pairs of bounded
+sequences give a symmetric bilinear form $D$ on the quotient since
+$|D_n(x,y)|\le\norm x\norm y$. With the same diagonal convention,
+$0\le D(x)\le\norm x^2$.
+
+Three further properties are essential.
+\begin{align}
+ \avS D(\pi(s)x)&=D(x), \label{eq:stationary}\\
+ \sum_{i=1}^k D(u_i)&\le1
+   \quad\text{for any orthonormal family of size }k\le3, \label{eq:trace}\\
+ \avS D(b(s))&\ge 2/5. \label{eq:larged}
+\end{align}
+For \eqn{eq:stationary}, averaging over $s$ advances $j$ by one,
+leaving an endpoint error at most $\norm{x_n}^2/n$ for representatives
+$x_n$. For \eqn{eq:trace} choose representatives $u_{i,n}$.
+For each unit vector $z$ put $\alpha_i=\ip z{u_{i,n}}$. Expanding
+$\norm{z-\sum_i\alpha_i u_{i,n}}^2\ge0$ gives
+\[
+ \sum_i\alpha_i^2\le1+\sum_{i,l}\alpha_i\alpha_l
+       \big(\ip{u_{i,n}}{u_{l,n}}-\delta_{il}\big).
+\]
+The error tends to zero uniformly in $z$ along the filter. Average
+with $z=\pi(Y_j)^{-1}w_n$ and pass to the limit.
+
+For \eqn{eq:larged}, condition on $Y_j=g$. The increase of the
+squared coordinate $\ip{w_n}{b_n(g)}^2$, averaged over the next letter,
+is at most
+\[
+ \avS\ip{w_n}{\pi(g)b_n(s)}^2+2 n^{-2}\norm{b_n(g)}
+\]
+by \eqn{eq:badone}. Telescope for $0\le j<n$, divide by $n$ and
+use \eqn{eq:badtwo}. This gives
+\[
+ 2/5<\avS D_n(b_n(s))+2\sqrt{|S|}/n .
+\]
+The limit yields the assertion.
+
+\subsection{Forcing an invariant line or plane}
+
+The maximum $\lambda$ of $D$ on the unit sphere is attained.
+Indeed, at each $n$ take a unit $u_n$ within $1/n$ of the supremum
+of $D_n$ on that sphere. For every $x_n$,
+$D_n(x_n)\le(D_n(u_n)+1/n)\norm{x_n}^2$.
+The limiting unit vector $u$ has the required property. By
+\eqn{eq:larged} and normalization of $b$, $\lambda\ge2/5$.
+Expanding $D(u+tx)\le\lambda\norm{u+tx}^2$ for both signs of real
+$t$ gives $D(u,x)=\lambda\ip ux$ for all $x$. Hence
+\[
+ D'(x)=D(x)-\lambda\ip ux^2=D(x-\ip ux u)\ge0.
+\]
+Its maximum $\beta$ on the unit sphere is attained by the same
+argument, applied to $D_n(x)-\lambda\ip{u_n}x^2$ at each coordinate.
+
+If $\beta<2/5$, then for any unit $x$,
+\[
+ D(x)\le\lambda\ip ux^2+\beta(1-\ip ux^2).
+\]
+By \eqn{eq:stationary} at $u$, equality with $\lambda$ holds for each
+$x=\pi(s)u$. The line of $u$ is invariant.
+
+If $\beta\ge2/5$, take a maximizing unit vector $v$ of $D'$.
+Since $D'(v)\le\beta\norm{v-\ip uv u}^2$, we have $u\perp v$.
+The same variation gives $D(v,x)=\beta\ip vx$. On the orthogonal
+complement of their plane $W$, \eqn{eq:trace} bounds $D$ by
+$\gamma=1-\lambda-\beta\le1/5$ times the squared norm.
+For $s\in S$, let $p,q$ be the squared projection lengths of
+$u,v$ onto $\pi(s)W$. Expanding along $u,v$ and their complement gives
+\begin{align*}
+ D(\pi(s)u)+D(\pi(s)v)
+ &\le \lambda p+\beta q+\gamma(2-p-q)\\
+ &\le \lambda+\beta-\tfrac15(2-p-q).
+\end{align*}
+Indeed $p$ is the sum of the squared $u$-coordinates of the two
+rotated unit vectors, and likewise for $q$. By \eqn{eq:stationary}
+the left side averages to $\lambda+\beta$. Thus $p=q=1$ for every
+generator and $W$ is invariant.
+
+In either case we have an invariant subspace $W$ of dimension one
+or two, with $D(x)\le\theta\norm x^2$ on $W^\perp$ for some
+$\theta<2/5$. Let $\rho$ denote the representation on $W$. Its image
+is finite. In fact the subgroup preserving orientation there has
+index at most two and abelian image, since rotations of a real plane
+commute. This subgroup is finitely generated by the transversal
+argument of Section~\ref{sec:integer}. An infinite finitely generated
+abelian image would surject onto $\Z$ by the elementary structure
+theorem for finitely generated abelian groups, contrary to the hypothesis.
+
+The projected cocycle $b_W$ is additive on $\ker\rho$, a finite-index
+subgroup. Its restriction is zero for the same reason, since a nonzero
+additive image in a real vector space would be infinite. Consequently
+$b_W$ takes only finitely many values. Each scalar coordinate is harmonic,
+as $b_W(x)=\avS b_W(xs)$. At a maximum every neighbor must have the
+same value. By generation the coordinate is constant, hence zero since
+$b_W(1)=0$. It follows that $\avS D(b(s))\le\theta$, contradicting
+\eqn{eq:larged}. This proves Proposition~\ref{prop:cov}. \hfill$\square$
+
+\section{Local comparison and the end of the second proof}\label{sec:local}
+
+\begin{prop}\label{prop:local}
+If $G$ is infinite and not virtually indicable, its displacement balls
+satisfy \eqn{eq:dilation}.
+\end{prop}
+
+\subsection{Increments in a block}
+Apply Proposition~\ref{prop:cov} to the action $R$ on finitely supported
+real functions, obtaining $m,\tau$. Choose
+\[
+ R_* = m^2 |S|,\qquad L\ge10^7(10^6)^{16}\ \text{an integer},\qquad
+ c=10^{-3},\qquad
+ \delta=\min\left(\tau,\frac1{10^{14} R_*^2 L^2}\right).
+\]
+Let $v,b$ satisfy the hypotheses in \eqn{eq:dilation}. Write
+$d=d_v$, $q=d^2$, $e=\cE(v)$, $H=me$ and $t=b/L$.
+In particular,
+\begin{equation}\label{eq:small}
+ b\sqrt{\cD(v)}\le e/1000,\qquad
+ \cD(v)\le\tau e,\qquad R_*^2 e\le10^{-14}t^2 .
+\end{equation}
+The second inequality follows from the first and $e\le\tau b^2$.
+Every word $z$ of length at most $m$ has $q(z)\le R_* e$ by
+\eqn{eq:sub}.
+
+For $z=Y_m$ and fixed $x$ with $d(x)\le2b$, let
+$\Delta=q(xz)-q(x)$. We claim
+\begin{equation}\label{eq:drift}
+ \frac{49}{50}H\le\E\Delta\le 2H,\qquad
+ \E\Delta^2\le\frac{17}{10}H(t^2+q(x)),\qquad
+ \frac{|\Delta|}{t^2+q(x)}\le\frac1{100}.
+\end{equation}
+Indeed with $w=v-R_{x^{-1}}v$ we have $\norm w=d(x)$ and
+\begin{equation}\label{eq:delta}
+ q(xz)-q(x)=q(z)+2\ip w{R_zv-v}.
+\end{equation}
+At a single step the mean increase from any $y$ is
+$e+2\ip{v-R_{y^{-1}}v}{Tv-v}$. During the block $d(y)\le3b$ by
+\eqn{eq:small}, so the error is at most $6b\sqrt{\cD(v)}\le6e/1000$.
+Telescope to get the first assertion. For the second, put
+$X=\ip w{R_zv-v}$. Then
+\[
+ \Delta^2\le\tfrac{21}5 X^2+21q(z)^2,\qquad
+ \E X^2\le\tfrac25 H q(x),\qquad q(z)^2\le Ht^2/2000 .
+\]
+The first follows by completing the square, the second by \eqn{eq:cov}
+and the third from \eqn{eq:small}. These imply the desired bound.
+Finally $d(z)\le t/1000$ and
+$|\Delta|\le d(z)^2+2d(z)d(x)$ give the last part of \eqn{eq:drift}.
+
+\subsection{A decreasing radial weight}
+For $q\ge0$ use the weight
+\[
+ W(q)=\left(\frac{t^2}{t^2+q}\right)^{1/32}.
+\]
+For $|u|\le1/100$,
+\[
+ (1+u)^{-1/32}\le 1-\frac u{32}+\frac{11}{640}u^2 .
+\]
+Indeed, multiply the right side by $(1+u)^{1/32}$. The product has derivative
+\[
+ (1+u)^{1/32-1}u\left(\frac{11}{5120}+\frac{143}{4096}u\right).
+\]
+This has the sign of $u$, so the product has minimum one. Take
+$u=\Delta/(t^2+q(x))$ and apply \eqn{eq:drift}. Since
+$\frac{49}{50\cdot32}-\frac{11\cdot17}{640\cdot10}\ge1/1000$,
+for $d(x)\le2b$ we obtain
+\begin{align}
+ \E W(q(xY_m))
+ &\le W(q(x))\left(1-\frac H{1000(t^2+q(x))}\right)\nonumber\\
+ &\le W(q(x))-\frac H{4000t^2}\indi_{A_t}(x). \label{eq:fall}
+\end{align}
+Here $W(q(x))\ge1/2$ for $x\in A_t$. Only a local inequality
+is asserted.
+
+\subsection{Summing translates and taking a minimum}
+Define
+\[
+ U(x)=\sum_{y\in A_b} W(q(y^{-1}x)),\qquad a=b/10^7.
+\]
+We first show
+\begin{equation}\label{eq:up}
+ U(1)\le 2\cdot10^{-6}|A_b|.
+\end{equation}
+Each generator has displacement at most $a$. Since $A_b$ is finite
+and $G$ infinite, a word path from $1$ leaves $A_b$. By first crossing,
+for every $0\le i<10^6$ there is $x_i$ with
+$4ia\le d(x_i)\le4ia+a$. The translates $x_i A_a$ lie in disjoint
+annuli $[4ia-a,4ia+2a]$ of displacements within $A_b$, by
+\eqn{eq:sub}. Thus $|A_a|\le10^{-6}|A_b|$. For $d(y)\ge a$,
+$d(y)\ge(10^6)^{16}t$ and hence $W(q(y))\le10^{-6}$.
+The remaining terms are at most one each, proving \eqn{eq:up}.
+
+For $x\in A_{b/2}$ and $y\in A_b$ we have $d(y^{-1}x)\le2b$.
+At least $|A_t|$ summands have $d(y^{-1}x)\le t$, by taking
+$y=xw$ for $w\in A_t$. Thus \eqn{eq:fall} gives
+\[
+ \E U(xY_m)\le U(x)-\frac{|A_t| H}{4000t^2}.
+\]
+Set $\lambda=|A_t|/(16000t^2)$ and $F(x)=U(x)+\lambda q(x)$.
+By the upper drift bound in \eqn{eq:drift},
+\[
+ \E F(xY_m)\le F(x)-2\lambda H<F(x)\qquad(x\in A_{b/2}).
+\]
+If $F(1)<\lambda(b/2)^2$, the global minimum of $F$ lies in the
+finite set $A_{b/2}$, since $U\ge0$. The strict inequality at a minimum
+is impossible, even if some steps of the block leave that set.
+Consequently
+\[
+ \frac{L^2}{64000}|A_t|\le U(1)\le 2\cdot10^{-6}|A_b|.
+\]
+This gives $2L^2|A_t|\le |A_b|$, proving Proposition~\ref{prop:local}.
+\hfill$\square$
+
+\begin{proof}[Second proof of Theorem~\ref{th:main}]
+Finite groups satisfy the quadratic volume upper bound. For infinite
+groups Proposition~\ref{prop:wide} and the deduction following it,
+together with Proposition~\ref{prop:local}, give either this upper bound
+or the expansion condition. In the latter case use
+Proposition~\ref{prop:amplify}. Proposition~\ref{prop:criterion}
+then applies to the given law and word metric.
+\end{proof}
+
+\section{Verification and provenance}\label{sec:verification}
+
+The Lean~4 proof checks Theorem~\ref{th:main} for integer radii in
+convolution form. It follows Section~\ref{sec:criterion} and
+Sections~\ref{sec:displacement}--\ref{sec:local}. It uses finite sums
+for the auxiliary averages and finite time bounds, a directed supremum
+over finite restrictions of the law and extended nonnegative reals for
+the occupation statement. Some equivalent calculations are organized
+differently. For example, selection in \eqn{eq:tensor} is by a linear
+inequality on correlations. The limiting form argument works directly
+with positive semidefinite forms, retaining the null vectors.
+Section~\ref{sec:short}, including the profile corollary and the external
+structure theorems used there, is separate from the formal proof,
+as is the illustrative lower bound in Section~\ref{sec:intro}.
+
+In \texttt{Problem.lean}, one finite symmetric set witnesses the minimum
+word lengths for every element. The law has total mass one, hence all
+its weights are finite. Symmetry makes generation equivalent to spelling
+each element by a word of positive-mass letters. The connection with
+sample paths uses the ordinary probabilistic interpretation outside
+Lean. A finitely generated group is countable as an image of finite
+words, so may be transported to a carrier in \texttt{Type}. Conditioning
+on the last independent increment gives
+\[
+ p_0(x)=\indi_{\{1\}}(x),\qquad p_{n+1}(x)=\sum_s p_n(xs^{-1})\mu(s).
+\]
+Conversely any such law gives the walk on the countable product of
+copies of the probability space $(G,\mu)$. The return sum in the
+hypothesis is $\sum_n p_n(1)$. If $\alpha$ is the probability of ever
+returning after time zero, independence of the increments after each
+return gives probability $\alpha^k$ of at least $k$ returns. Thus
+finiteness of this sum is equivalent to $\alpha<1$. Tonelli gives
+the occupation formula in the theorem. No construction of the path
+space is needed for the convolution assertion.
+
+The checked declaration in \texttt{Solution.lean} is
+\begin{center}
+ \texttt{Occupation10.solution : Occupation10.Question}.
+\end{center}
+The audit used Lean 4.36.0 with pinned Mathlib. The axiom
+dependencies reported by Lean are propositional extensionality,
+classical choice and the quotient soundness principle.
+
+\smallskip
+\noindent\textbf{Provenance.}
+This manuscript and its formalization were produced by AI assistants
+in the Occupation10 project. The project supplied the question, a
+starter formal statement and a provisional argument using intersections
+of finite sets and approximate groups. Section~\ref{sec:short} develops
+that idea for both profiles. The second proof arose in seeking an
+argument that could be formalized independently of the structure theorem.
+The separate critical readings were AI reviews.
+No claim of priority or human peer review is made.
+
+\begin{thebibliography}{10}
+\small
+\bibitem{Breuillard}
+E. Breuillard.
+Geometry of locally compact groups of polynomial growth and shape of
+large balls. \arxiv{0704.0095v2} (2012), Theorem 1.1.
+
+\bibitem{BGT}
+E. Breuillard, B. Green and T. Tao.
+The structure of approximate groups.
+\emph{Publ. Math. IH\'ES} \textbf{116} (2012), 115--221.
+\doi{10.1007/s10240-012-0043-9}.
+
+\bibitem{EO}
+A. Erschler and N. Ozawa.
+Finite-dimensional representations constructed from random walks.
+\arxiv{1609.08585v3} (2017).
+
+\bibitem{Gromov}
+M. Gromov.
+Groups of polynomial growth and expanding maps. With an appendix by J. Tits.
+\emph{Publ. Math. IH\'ES} \textbf{53} (1981), 53--78.
+\href{https://www.numdam.org/item/PMIHES_1981__53__53_0/}{Numdam}.
+
+\bibitem{Hutch}
+T. Hutchcroft.
+Small-ball estimates for random walks on groups.
+\arxiv{2406.17587v1} (2024).
+
+\bibitem{LP}
+J. R. Lee and Y. Peres.
+Harmonic maps on amenable groups and a diffusive lower bound for random
+walks. \emph{Ann. Probab.} \textbf{41} (2013), 3392--3419.
+\arxiv{0911.0274v8}.
+
+\bibitem{LPSZ}
+R. Lyons, Y. Peres, X. Sun and T. Zheng.
+Occupation measure of random walks and wired spanning forests in balls
+of Cayley graphs.
+\emph{Ann. Fac. Sci. Toulouse Math.} (6) \textbf{29} (2020), 97--109.
+\doi{10.5802/afst.1625}.
+\href{https://rdlyons.pages.iu.edu/errata/occup.pdf}{Errata, 27 June 2024}.
+
+\bibitem{Muk}
+M. Mukherjee.
+Exact versus monotone isoperimetric profiles of finitely generated groups.
+\arxiv{2509.22260v2} (2026).
+
+\bibitem{Ozawa}
+N. Ozawa.
+A functional analysis proof of Gromov's polynomial growth theorem.
+\emph{Ann. Sci. \'Ec. Norm. Sup\'er.} (4) \textbf{51} (2018), 549--556.
+Page reference to \arxiv{1510.04223v3}.
+
+\bibitem{Tao}
+T. Tao.
+Product set estimates for non-commutative groups.
+\emph{Combinatorica} \textbf{28} (2008), 547--594.
+\arxiv{math/0601431v3}.
+
+\bibitem{Zheng}
+T. Zheng.
+Asymptotic behaviors of random walks on countable groups.
+\emph{Proceedings of the ICM 2022}, vol.~4, 3340--3365.
+\doi{10.4171/ICM2022/138}.
+\end{thebibliography}
+\end{document}

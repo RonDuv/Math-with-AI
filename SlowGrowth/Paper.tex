@@ -1,0 +1,590 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[margin=1.04in,headheight=14pt]{geometry}
+\usepackage{color,fancyhdr}
+\definecolor{deep}{rgb}{0.05,0.25,0.37}
+\usepackage[colorlinks=true,allcolors=deep,pdfauthor={Generated with OpenAI Codex},pdftitle={An intermediate-growth group below the first Grigorchuk growth exponent}]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deep}A smaller upper growth exponent}
+\fancyhead[R]{\small\color{deep}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathbb N}
+\newcommand{\vol}{V}
+\newcommand{\level}{\mathcal X}
+\newcommand{\sel}{\mathcal A}
+\newcommand{\cross}{\tau}
+\newcommand{\sect}[2]{#1|_{#2}}
+\allowdisplaybreaks
+\title{\color{deep}\bfseries An intermediate-growth group below the first Grigorchuk growth exponent}
+\author{Generated with OpenAI Codex}
+\date{14 December 2026}
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\relax\fi
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\relax\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\hypersetup{pdfcreator={LaTeX},
+  pdfproducer={pdfTeX},
+  pdfstartpage={},
+  pdfstartview={}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct a finitely generated group satisfying
+\(\log |B(n)|=O(n^{16/21})\) whose growth exceeds every polynomial
+along a sequence of radii. This answers the strict upper-exponent
+question for intermediate growth. The group acts on a rooted tree
+whose first level is arranged as a finite path. For each fixed word,
+folding a random symmetric interval at successive midpoints bounds its
+expected number of traversals. We put many independently chosen
+intervals in series. A union bound controls the number of exceptional
+blocks for every short word. Halving the time interval on those blocks
+gives one path that works for all words. At the end of the path a
+single special gate allows us to place independent copies of a
+nontrivial permutation in disjoint subtrees.
+\end{abstract}
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\small\raggedright
+\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}
+\hyphenpenalty=10000\relax
+\hrule height 0.35pt\relax\vskip 6pt
+Project initiated and shared by Ron Duvdevani. I selected the question and directed the AI workflow. Codex generated the mathematical argument, manuscript and Lean code. I claim no personal mathematical credit or priority for these arguments. I do not claim to understand or to have independently verified every step. I am sharing this draft for independent scrutiny.
+\par\smallskip
+\mbox{\textbf{Lean coverage}\enspace\textit{Main theorem formalized}.}
+The audit checked \texttt{\detokenize{SlowGrowth.solution}} against cached imports. A single marked group violates every polynomial upper bound and has an eventual growth exponent strictly below the first Grigorchuk benchmark. The statement quantifies over such an exponent. The proof uses $16/21$ and then $13/17$. Later improvements in the addendum are outside this comparison.
+\par\vskip 6pt\hrule height 0.35pt\relax
+\end{minipage}\par\medskip
+
+\section{The statement}
+
+Write \(\lambda\) for the root greater than 2 of
+\(x^3-x^2-2x-4=0\) and \(\alpha_0=\log 2/\log\lambda\).
+Bartholdi's upper bound \cite[Theorem 1.1]{B} uses the parameter
+\(2/\lambda\). Erschler and Zheng \cite[Theorem A]{EZ} proved that
+the first Grigorchuk group has growth exponent exactly \(\alpha_0\),
+with a limit in the log-log formula below.
+
+\begin{theorem}\label{thm:main}
+There is a group \(G\) with a finite generating set \(S\) of involutions
+such that its closed word balls have volumes \(\vol(n)=|B_S(n)|\)
+satisfying
+\[
+ \forall a,C\in\N\quad \exists n\in\N\quad \vol(n)>C(n+1)^a,
+ \qquad
+ \log\vol(n)=O(n^{16/21}).
+\]
+In particular, at every sufficiently large integer \(n\),
+\(\log\vol(n)\le n^{13/17}\), and
+\[
+ \limsup_{n\to\infty}\frac{\log\log\vol(n)}{\log n}
+ \le \frac{16}{21}<\frac{13}{17}<\alpha_0 .
+\]
+\end{theorem}
+
+The main step is a uniform traversal bound in a single finite path.
+The use of traversals is motivated by Bartholdi, Nekrashevych and
+Zheng \cite[Sections 2 and 4]{BNZ}. Here we count section words
+directly, in the spirit of the section estimates in \cite{B,BGM}.
+We will first construct the path. All sampling will be from finite sets.
+The chosen path, the group and the generating set will then remain
+fixed at every radius.
+
+\paragraph{Where the saving comes from.}
+If the sum of section lengths on \(d\) slots is at most
+\(\rho n+O(1)\), then a ball-counting argument works at an exponent
+\(a\) when \(d^{1-a}\rho^a<1\). Our boxes have \(2R\) slots with
+\(R=2^k\). Folding \(k\) times gives a factor
+\(p^k=R^{-\log_2(255/128)}\), where \(p=128/255\).
+For words of length up to \(R^2\), the cost \(2R\) of restarting a
+box at a time cut fits within the traversal budget \(2R^2p^k\).
+We use \(R^2\) blocks, each made of
+\(O(k)\) boxes. The resulting degree is \(O(kR^3)\), with
+\(\rho=O(k^2(128/255)^k)\). The strict inequality
+\(8^5(128/255)^{16}<1\) leaves room for these polynomial factors in
+\(k\) at \(a=16/21\). Section~\ref{sec:scale} fixes all constants.
+
+\section{The finite path problem}\label{sec:finite}
+
+Set \(H=\F^8\oplus\F\) and \(t=(0,1)\in H\).
+A command is either \(c\) or an element of \(H\). The resulting alphabet
+\(\sel\) has 513 letters, including \(0\in H\). The vertices of a finite
+path will be called slots. Its edges alternate between edges of type
+\(c\) and gates. Each gate carries a nonzero linear functional on \(H\).
+Command \(c\) swaps the two slots of every \(c\)-edge. Command \(h\in H\)
+swaps the two slots of each gate whose functional takes value 1 on
+\(h\). Unmentioned slots stay fixed. These are permutations because
+edges of either type are pairwise disjoint. Restriction to any interval
+of slots means using just its internal edges.
+
+Let \(I\) have at least two slots, with left and right endpoints
+\(\ell\) and \(r\). During a word \(w\) of length \(n\), command
+\(w_s\) acts from time \(s\) to \(s+1\), for \(0\le s<n\). Count
+a \emph{traversal} for each departure time \(s\) from \(\ell\)
+whose trajectory reaches \(r\) at some \(u\) with
+\(s<u\le n\) and stays strictly between \(\ell\) and \(r\) at all
+integer times strictly between \(s\) and \(u\). Both \(s\) and the
+starting slot are fixed, so the trajectory and first arrival are unique.
+Write \(\cross_I(w)\) for the number of such times, using the action on
+\(I\). We count only left to right.
+
+\begin{lemma}\label{lem:basic}
+For intervals \(J\subset I\) each having at least two slots,
+and words \(w,w'\), one has
+\begin{align}
+ \cross_I(w)&\le |w|,\qquad
+ \cross_I(w)\le\cross_J(w),\label{eq:mono}\\
+ \cross_I(ww')&\le\cross_I(w)+\cross_I(w')+|I| .\label{eq:split}
+\end{align}
+\end{lemma}
+\begin{proof}
+There are \(|w|\) possible departure times.
+During an \(I\)-traversal, take the first hit of the right endpoint
+of \(J\) and the last visit to its left endpoint before that hit.
+Since steps move at most one slot, this gives a \(J\)-traversal
+using only edges inside \(J\). Its departure time determines the
+original traversal. In fact, from the left endpoint of \(J\) at
+that time, invert the moves in \(I\) back to the most recent visit
+to the left endpoint of \(I\), possibly the current time. Thus
+different traversals in \(I\) give different ones in \(J\).
+
+In the concatenation, a traversal that neither finishes by
+\(|w|\) nor starts at or after \(|w|\) is determined by the slot
+occupied at time \(|w|\), by the same inversion argument. There
+are at most \(|I|\) such traversals.
+\end{proof}
+
+\subsection{One random box}
+
+A box at stage zero is a single \(c\)-edge, including its two slots.
+At the next stage, put two identical copies of the current box \(I\)
+side by side, joined by one new gate. Label this gate by a uniformly
+chosen nonzero linear functional \(\chi\) on \(\F^8\), extended by
+zero on the last summand of \(H\). This choice is independent of
+all preceding choices. Denote the new box by \(I\chi I\). At each stage
+reflection preserves every label and edge type. Write \(p=128/255\).
+
+\begin{lemma}[Folding]\label{lem:fold}
+For any fixed word \(w\), conditional on \(I\),
+\[
+ \E_{\chi}\cross_{I\chi I}(w)\le p\,\cross_I(w).
+\]
+Consequently a random stage \(k\) box has \(2^{k+1}\) slots and
+expected traversal count at most \(p^k |w|\).
+\end{lemma}
+\begin{proof}
+If \(I\) has \(b\) slots, number those in the double box from \(0\)
+to \(2b-1\). The map
+\[
+ F(x)=\min(x,2b-1-x)
+\]
+intertwines each command in the double box with the same command
+in \(I\), numbered from zero. The right copy is reflected, and
+a move at the new gate fixes the folded position \(b-1\).
+
+For each departure time \(s\), start at zero and follow the folded
+position \(y_j\), \(s\le j\le |w|\). This entire sequence is independent
+of \(\chi\). If it has no return to zero after \(s\), there is no
+traversal of the double box. Otherwise let \(u\) be its first such
+return. This is the only possible arrival time in a traversal
+starting at \(s\), since the two outer endpoints are exactly the
+preimages of zero. Success requires that \(y_j\) first reach \(b-1\)
+before \(u\). Thus \(s\) must already count for \(I\).
+
+The moving slot changes halves precisely when \(y_j=b-1\) and
+\(w_j=h\in H\) with \(\chi(h)=1\). Hence success at \(u\) requires
+\[
+ \chi\left(\sum_{\substack{s\le j<u\\ y_j=b-1,\ w_j\in H}}w_j\right)=1 .
+\]
+The vector being tested is fixed before sampling \(\chi\).
+If its first eight coordinates vanish the probability is zero.
+Otherwise 128 of the 255 choices give 1, by pairing all functionals
+via translation by a functional taking value 1 there. Summing over
+\(s\) proves the estimate, regardless of dependencies among visits or
+departures. Iteration and \eqref{eq:mono} give the last assertion.
+\end{proof}
+
+\paragraph{Example.}
+After two doublings with labels \(\chi_1,\chi_2\), the eight slots
+and their folded coordinates are
+\[
+\begin{array}{@{}ccccccccccccccc@{}}
+0&\overset{c}{-}&1&\overset{\chi_1}{-}&2&\overset{c}{-}&3&
+\overset{\chi_2}{-}&4&\overset{c}{-}&5&\overset{\chi_1}{-}&6&\overset{c}{-}&7\\
+\downarrow&&\downarrow&&\downarrow&&\downarrow&&
+\downarrow&&\downarrow&&\downarrow&&\downarrow\\
+0&&1&&2&&3&&3&&2&&1&&0
+\end{array}
+\]
+The choice of \(\chi_2\) affects only the half occupied by the
+particle. Even if it visits the middle gate many times before
+returning to folded coordinate 0, only one binary test is needed.
+The repeated label \(\chi_1\) is essential to the fold.
+
+\subsection{Simultaneous selection and time splitting}
+
+Fix a positive integer \(k\) and set
+\[
+ R=2^k,\qquad T=R^2,\qquad M=T,\qquad
+ L=4k+12,\qquad E=\lceil 2T p^k\rceil,\qquad B=2RL .
+\]
+Make \(M\) blocks \(I_1,\ldots,I_M\), each consisting of \(L\)
+independent stage \(k\) boxes in series. Use independent samples
+across blocks as well. The intervening gates between boxes and
+between blocks can use any fixed nonzero functional of the first eight
+coordinates. Each block has \(B\) slots.
+
+\begin{lemma}\label{lem:choice}
+The boxes can be chosen so that for every \(1\le n\le T\) and
+every word \(w\) of length \(n\), fewer than \(n\) blocks have
+\(\cross_{I_j}(w)>E\).
+\end{lemma}
+\begin{proof}
+For a fixed word, a single box has probability at most \(1/2\) of
+exceeding \(E\), by Lemma~\ref{lem:fold} and Markov's inequality.
+If a block exceeds \(E\), each of its \(L\) boxes does too, by
+\eqref{eq:mono}. For \(n\) specified distinct blocks this event costs
+at most \(2^{-Ln}\) in probability. There are at most \(M^n\)
+choices of those blocks and at most \(1024^n\) words of length \(n\).
+The union of all failures has probability at most
+\[
+ \sum_{n=1}^{T}(1024 M\,2^{-L})^n
+ =\sum_{n=1}^{T}(4T)^{-n}\le 1/4 .
+\]
+Fix a choice with no failures.
+\end{proof}
+
+A word of length \(T\) could in principle have almost all blocks
+exceptional. The next argument uses the same property on shorter
+subwords, paying for restarts only in exceptional blocks.
+
+\begin{proposition}\label{prop:path}
+Put
+\[
+ D=(2E+B+2)(2k+1)+B,\qquad \theta=D/T .
+\]
+For every path \(P\) containing the chosen blocks as subintervals,
+with their internal edges unchanged, and every word \(w\), one has
+\[
+ \cross_P(w)\le \frac{1}{M}\sum_{j=1}^M\cross_{I_j}(w)
+ \le \theta |w|+D .
+\]
+\end{proposition}
+\begin{proof}
+For \(n=2^i\le T\) let \(S_n\) be the maximum of
+\(\sum_{j\in J}\cross_{I_j}(w)\) over words of length \(n\) and
+sets \(J\) of at most \(2n\) block indices. We have \(S_1\le 2\).
+For \(n>1\), use Lemma~\ref{lem:choice} to bound the sum over
+nonexceptional indices by \(2nE\). Split the word in two equal
+halves for the fewer than \(n\) remaining indices, paying \(B\)
+per index by \eqref{eq:split}. Each half is now summed over at
+most \(2(n/2)\) indices. Thus
+\[
+ S_n\le 2nE+nB+2S_{n/2},\qquad
+ \frac{S_T}{T}\le (2E+B+2)(2k+1).
+\]
+
+For an arbitrary word, take successive pieces of length \(T\), with
+possibly one shorter final piece. For that piece the same bound follows
+by appending identity commands. Sum \eqref{eq:split} for each block
+across these pieces. As \(M=T\), the average over all blocks is
+at most \((|w|/T+1)(S_T/T+B)\), proving the second inequality.
+The first follows from \eqref{eq:mono}.
+\end{proof}
+
+\subsection{Fixing the scale}\label{sec:scale}
+
+Take \(k=2048\), and put
+\[
+ m=RLM+1,\qquad U=2m,\qquad d=U+1=2RLM+3 .
+\]
+The path \(P\) on \(\level=\{0,\ldots,U\}\) has \(c\)-edges
+\((1,2),(3,4),\ldots,(U-1,U)\).
+The blocks occupy slots \(1,\ldots,U-2\) consecutively. The
+gate \((0,1)\) has any nonzero label on the first eight coordinates,
+and the final gate \((U-2,U-1)\) uses only the last coordinate.
+All other gates use the choice of Lemma~\ref{lem:choice} and
+the intervening labels specified above. To make a single
+deterministic choice one may order the masks by their binary values,
+use the least allowed fixed label wherever free, and take the
+lexicographically first successful list of box samples.
+
+We record the strict estimate
+\begin{equation}\label{eq:slack}
+ \rho=4\theta>0,\qquad \rho^{16}d^5<1 .
+\end{equation}
+In fact \(L\le 5k\), \(R^{-1}\le p^k\), \(E/T\le 3p^k\)
+and \(B/T\le 10k p^k\). Substitution gives
+\(\rho\le512 k^2p^k\) and \(d\le 16k\,8^k\).
+Consequently
+\[
+ \rho^{16}d^5\le
+ 2^{571}\big(8^5(128/255)^{16}\big)^{2048}
+ < 2^{571}(2/3)^{2048}<1 .
+\]
+The middle inequality is the integer comparison
+\(3\cdot 2^{127}<2\cdot255^{16}\).
+This calculation uses a fixed finite scale, however large.
+
+\section{The group and the upper bound}\label{sec:group}
+
+Use right actions and read words from left to right. On the set
+\(\level^*\) of all finite strings, each command fixes the empty
+string and acts on the first slot by its permutation in \(P\).
+The remaining suffix is unchanged, with two exceptions.
+\begin{itemize}
+ \item At slot 0, command \(c\) acts on the suffix by \(c\).
+ \item At slot \(U\), command \(h\in H\) acts on the suffix by \(h\).
+\end{itemize}
+These rules define permutations by induction on string length.
+Indeed \(c^2=1\), and the product of the commands \(h,h'\) acts as
+\(h+h'\), since every gate uses a linear functional and the recursive
+slot is fixed. The same induction proves both identities.
+Let \(G\) be the subgroup of these permutations generated by all the
+commands. Equality is pointwise equality on all finite strings.
+Take \(S\) to be their images with the identity removed.
+
+For a word representing \(g\) and a starting slot \(i\), record
+the actions applied to the suffix as the slot follows its trajectory.
+Their product, the \emph{section} \(\sect{g}{i}\), satisfies
+\[
+ (iv)g=(i g)\,(v\,\sect{g}{i})
+ \quad (v\in\level^*).
+\]
+Here \(ig\) denotes the new first slot. In particular the permutation
+of the first level and these \(d\) sections determine \(g\), and
+\(\sect{(g g')}{i}=\sect{g}{i}\,\sect{g'}{ig}\).
+
+\begin{lemma}\label{lem:sections}
+Every word of length \(n\) has section representatives of lengths
+\(n_i\) with
+\[
+ \sum_{i\in\level} n_i\le 2\cross_P(w)+2d
+ \le 2\theta n+2D+2d .
+\]
+\end{lemma}
+\begin{proof}
+On each trajectory record only commands applied to the suffix,
+including a possible identity \(H\)-command at \(U\). The records
+are of two types, \(c\) at 0 and \(H\) at \(U\).
+Each run of one type can be represented by at most one letter,
+by the identities just proved. If a record has \(b\) successive
+changes from \(c\) to \(H\), it has at most \(2b+2\) runs.
+For each such change, after the recorded \(c\) at 0 and by
+the next recorded \(H\) at \(U\), a traversal of \(P\) occurs.
+Take the first hit of \(U\) in this segment and the last preceding
+visit to 0. These departure times are distinct for a fixed
+trajectory because the segments are disjoint. They are distinct
+across starting slots because at any given time only one
+trajectory is at 0. Thus the sum of all the \(b\)'s is at most
+\(\cross_P(w)\). Apply Proposition~\ref{prop:path}.
+\end{proof}
+
+Set \(a=16/21\). For all sufficiently large \(n\), every element
+of the ball of radius \(n\) admits section representatives with
+\(\sum n_i\le \rho n\), by Lemma~\ref{lem:sections} and identity
+padding. By \eqref{eq:slack}, \(\rho<1\) and
+\(\delta=d^{1-a}\rho^a<1\). Counting by the first permutation
+and the tuple of section lengths gives
+\begin{equation}\label{eq:ball}
+ \vol(n)\le d!(n+1)^d
+ \max_{\substack{n_i\in\N\\\sum n_i\le\rho n}}
+ \prod_{i\in\level}\vol(n_i).
+\end{equation}
+This only overcounts, since the recorded permutation and section
+elements suffice to recover the original element.
+Concavity gives
+\(\sum_i n_i^a\le d^{1-a}(\sum_i n_i)^a\le\delta n^a\).
+Choose \(C\) large enough that
+\[
+ \log(d!)+d\log(n+1)\le (1-\delta)C n^a
+\]
+at every positive integer \(n\) where we apply \eqref{eq:ball},
+and \(\log\vol(n)\le Cn^a\) also holds throughout the finite initial
+range. This is possible since \(\log(n+1)=o(n^a)\) and \(\vol(0)=1\).
+Strong induction using \(n_i\le\rho n<n\) in \eqref{eq:ball}
+proves \(\log\vol(n)\le C n^a\) for all \(n\).
+
+\section{Independent copies in the same group}\label{sec:lower}
+
+For \(i\in\level\) and a permutation \(g\) of strings fixing the
+empty string, denote by \(\iota_i(g)\) the permutation acting by \(g\)
+on suffixes after the first letter \(i\) and fixing all other strings.
+The map \(\iota_i\) is an injective homomorphism on these permutations.
+We will establish membership in \(G\) for the copies we use.
+Write \(g^v=v^{-1}gv\).
+
+\begin{lemma}\label{lem:isolated}
+The element \(K=(ct)^4\) is nontrivial. Both \(\iota_0(K)\)
+and \(\iota_1(K)\) are products of four conjugates of \(K\) in \(G\).
+\end{lemma}
+\begin{proof}
+Command \(t\) swaps only the last gate and has section \(t\) at
+\(U\). On the four slots \(U-3,\ldots,U\), \(ct\) acts as a
+4-cycle and has exactly one section \(t\), with all others trivial.
+Elsewhere it acts by \(c\) with its only possible nontrivial
+section \(c\) at 0. It follows that \(K\) fixes the first level
+and has section \(t\) exactly on the four indicated slots, trivial
+elsewhere. This detects \(K\ne 1\) because \(t\) moves two slots.
+
+Choose a word \(v\) moving \(U-3\) to 0 one step left at every
+command. Each required gate can be opened since its label is
+nonzero. No one of the four slots can reach 0 before the final
+time, so along these four trajectories the sections of \(v\) are
+products of \(H\)-letters only. They commute with \(t\).
+By the section product formula, \(A=K^v\) thus fixes the first
+level and has sections \(t\) on a set containing 0 and identity
+elsewhere.
+
+Now \(cAcA\) fixes the first level. At 0 its section is \(ctct\).
+At any other slot it is a product of two elements in \(\{1,t\}\),
+since \(c\) permutes the nonzero slots and has trivial section
+there. Squaring gives
+\[
+ \iota_0(K)=(cAcA)^2=(K^{vc}K^v)^2 .
+\]
+An \(H\)-letter opening the first gate moves slot 0 to 1
+with trivial section at 0. Conjugating by it proves the second
+claim.
+\end{proof}
+
+\begin{lemma}\label{lem:lift}
+For each \(i=0,1\), any command word \(w\) has a lift \(L_i(w)\)
+of length at most \(C_0 |w|\), fixing \(i\) and with section at
+\(i\) equal to the element represented by \(w\). The constant
+\(C_0\) depends only on the chosen path.
+\end{lemma}
+\begin{proof}
+From 0 move right to \(U\) by a path word \(q\), one slot at a
+time. All sections along this trajectory are trivial. Hence
+\(q h q^{-1}\) lifts \(h\) at 0, while \(c\) lifts itself.
+Conjugation by a command opening the first gate gives lifts
+at 1. Concatenating these fixed lifts proves the assertion.
+\end{proof}
+
+Represent products of conjugates \(\prod_j K^{w_j}\) with cost
+\(\sum_j(1+|w_j|)\), using the actual conjugating words. By the
+two lemmas, a product of cost \(b\) has copies under each
+\(\iota_i\), \(i=0,1\), represented by products of cost at most
+\(C_1 b\), for a fixed integer \(C_1\ge1\).
+Indeed for each factor take the four conjugates for
+\(\iota_i(K)\) and conjugate each of them by \(L_i(w_j)\).
+If the four fixed conjugating words have lengths at most \(b_0\)
+in either construction, \(C_1=4(1+b_0+C_0)\) suffices.
+Every such representation yields an ordinary word of length at
+most eight times its cost.
+
+Starting at \(K\), at depth \(j\) we obtain \(2^j\) nontrivial
+elements supported inside the respective disjoint sets of strings
+beginning with the \(2^j\) binary prefixes of length \(j\).
+Each has length at most \(8C_1^j\).
+Taking one copy or none at every prefix gives \(2^{2^j}\) distinct
+elements, because restricting to a prefix detects that choice.
+Thus
+\[
+ \vol\big(8(2C_1)^j\big)\ge 2^{2^j}.
+\]
+For any fixed polynomial upper bound the logarithm at these radii
+would be \(O(j+1)\), which contradicts the displayed estimate.
+
+\section{Comparison and verification boundary}
+
+The cubic in the statement is negative at 2 and positive at \(247/100\),
+and strictly increasing on \([2,\infty)\). Thus
+\(\lambda<247/100\). The integer comparison
+\(247^{13}<2^{17}100^{13}\) gives \(13/17<\alpha_0\).
+Since \(16/21<13/17<1\), the constant in our upper bound is absorbed
+by \(n^{13/17}\) at every sufficiently large \(n\). In particular
+growth is subexponential. The lower construction rules out every
+polynomial and makes the iterated logarithm well defined eventually.
+Taking logarithms of \(\log\vol(n)\le Cn^{16/21}\) and dividing by
+\(\log n\) proves Theorem~\ref{thm:main}.
+Conversely a strict inequality for the upper limit would permit an
+exponent strictly between that upper limit and \(\alpha_0\), giving
+the eventual inequality after exponentiation. This is the strict
+upper-exponent question.
+
+\subsection*{Map to the Lean proof}
+
+The companion Lean 4 project proves the affirmative declaration
+\[
+ \texttt{SlowGrowth.solution : SlowGrowth.Question}.
+\]
+The question quantifies over a group in \texttt{Type} and one finite
+generating set. It requires generation, the quantified failure of a
+polynomial bound, and the eventual inequality with a fixed positive
+exponent strictly below both 1 and the exact benchmark. In
+\texttt{Problem.lean}, the identity pads a word to the radius of the
+ball. The solution proves the ball interpretation, constructs the group
+and proves the estimates without assuming a result about any previously
+known group.
+
+\begin{itemize}
+\raggedright
+\item \texttt{Path.folding}, \texttt{Sampling.parameters} and
+\texttt{Path.good\_track} under the \texttt{SlowGrowth} namespace
+give the finite construction and its all-word estimate.
+The finite probability bounds use cardinalities. Lean joins each box
+directly to its reflection and uses the sufficient bound of at most
+\(n\) exceptional blocks. The fixed choice is existential.
+\item In \texttt{SlowGrowth.Path.Track}, \texttt{mem\_ball} relates
+the ball to evaluated command lists. Permutations in Lean compose
+right to left, so \texttt{ev\_app} reverses the order of factors
+while preserving the chronological order of moves.
+\texttt{section\_bound}, \texttt{total\_allowance} and \texttt{recover}
+give the section encoding. The formal count allows all \(d^d\)
+first-level functions, a harmless enlargement of \(d!\).
+\texttt{SlowGrowth.Entropy.power\_bound} gives the \(16/21\) estimate,
+and \texttt{below\_of\_power} in the same namespace uses \(13/17\).
+\item The lemmas \texttt{K\_ne}, \texttt{isolated} and \texttt{lifts} in the track
+namespace supply the lower construction.
+The lower bound follows by taking products of the two copies at each
+stage. The proof in \texttt{SlowGrowth.nonPolynomial\_of\_branch}
+uses the length of the word for \(K\) plus two as its cost multiplier.
+\end{itemize}
+
+The formal target uses the eventual inequality. The explanation via
+the limsup, the historical comparison and the bibliographic discussion
+are outside this verification.
+
+\subsection*{Provenance and reproducibility}
+OpenAI Codex and collaborating AI agents developed the argument and
+prepared the manuscript and Lean files from the supplied problem,
+starter project and research instructions. Separate AI readers examined
+the mathematical argument and its correspondence with the Lean proofs.
+No human review or priority claim is implied.
+
+The accompanying project pins Lean 4.36.0 and a specific Mathlib
+revision. Its default target is \texttt{Solution}. The audit checked
+the positive statement against cached imports, including a comparison
+with a separately defined ball recursion. Lean reported propositional
+extensionality, classical choice and soundness of quotients as the
+axiom dependencies of the solution.
+
+\begin{thebibliography}{9}
+\bibitem{B}
+L. Bartholdi,
+\emph{The growth of Grigorchuk's torsion group},
+International Mathematics Research Notices (1998), no.~20, 1049--1054.
+\href{https://doi.org/10.1155/S1073792898000622}{doi:10.1155/S1073792898000622}.
+\bibitem{BNZ}
+L. Bartholdi, V. Nekrashevych and T. Zheng,
+\emph{Growth of groups with linear Schreier graphs},
+\href{https://arxiv.org/abs/2205.01792}{arXiv:2205.01792}, 2022.
+\bibitem{BGM}
+J. Brieussel, T. Godin and B. Mohammadi,
+\emph{Numerical upper bounds on growth of automata groups},
+International Journal of Algebra and Computation \textbf{32} (2022),
+159--191. \href{https://arxiv.org/abs/1810.00544}{arXiv:1810.00544}.
+\bibitem{EZ}
+A. Erschler and T. Zheng,
+\emph{Growth of periodic Grigorchuk groups},
+Inventiones Mathematicae \textbf{219} (2020), 1069--1155.
+\href{https://doi.org/10.1007/s00222-019-00922-0}{doi:10.1007/s00222-019-00922-0}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,51 @@
+name = "liouville"
+version = "0.1.0"
+defaultTargets = ["Solution", "Witness"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "Problem"
+
+[[lean_lib]]
+name = "Lift"
+globs = ["Lift.+"]
+
+[[lean_lib]]
+name = "Power"
+
+[[lean_lib]]
+name = "Reduction"
+globs = ["Reduction.+"]
+
+[[lean_lib]]
+name = "DoubleWeight"
+
+[[lean_lib]]
+name = "Exterior"
+
+[[lean_lib]]
+name = "Tensor"
+
+[[lean_lib]]
+name = "RankTest"
+
+[[lean_lib]]
+name = "Boundary"
+
+[[lean_lib]]
+name = "Ray"
+
+[[lean_lib]]
+name = "Schedule"
+
+[[lean_lib]]
+name = "Witness"
+globs = ["Witness", "Witness.+"]
+
+[[lean_lib]]
+name = "Solution"

@@ -1,0 +1,760 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=29mm,top=27mm,bottom=30mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{color}
+\definecolor{ink}{rgb}{0.075,0.255,0.369}
+\usepackage[colorlinks,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={An arithmetic length spectrum in smooth pinched negative curvature}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{ink}{Arithmetic lengths in pinched negative curvature}}
+\fancyhead[R]{\small\textcolor{ink}{Research manuscript}}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+\setlength{\emergencystretch}{1.8em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\T}{\mathsf T}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\hyp}{g_{\mathrm{hyp}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\se}{\varepsilon}
+\title{\color{ink}\bfseries An arithmetic length spectrum in smooth\\[3pt] pinched negative curvature}
+\author{Generated with OpenAI Codex}
+\date{\small 15 December 2026 \enspace $\cdot$ \enspace AI-generated manuscript for review}
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\relax\fi
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\relax\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\hypersetup{pdfauthor={Generated with OpenAI Codex},
+  pdfcreator={LaTeX},
+  pdfproducer={pdfTeX},
+  pdfstartpage={},
+  pdfstartview={}}
+\begin{document}
+\maketitle
+\vspace{-1.3em}
+\begin{abstract}
+We construct a complete simply connected smooth negatively curved
+three-manifold with a discrete free group of rank two whose translation
+lengths generate a lattice. The metric can have all sectional curvatures
+arbitrarily close to $-1$. Two transverse coordinates store the two halves
+of a reduced word. A symmetric matrix field along each side of an ideal
+triangle turns a contracting direction through a right angle while turning
+an expanding direction through the same net angle. We realize the resulting
+linear system as an exact family of unit geodesics in a thin tube. The time
+between successive sections is then independent of the word.
+\end{abstract}
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\small\raggedright
+\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}
+\hyphenpenalty=10000\relax
+\hrule height 0.35pt\relax\vskip 6pt
+Project initiated and shared by Ron Duvdevani. I selected the question and directed the AI workflow. Codex generated the mathematical argument, manuscript and Lean code. I claim no personal mathematical credit or priority for these arguments. I do not claim to understand or to have independently verified every step. I am sharing this draft for independent scrutiny.
+\par\smallskip
+\mbox{\textbf{Lean coverage}\enspace\textit{Partial formalization}.}
+\texttt{\detokenize{Lengths.Calib.geometry}} gives a geometry criterion. \texttt{\detokenize{Lengths.Words.refute_of_periods}} and \texttt{\detokenize{Lengths.Words.refute_of_chart_arcs}} deduce arithmeticity from prescribed periods or compatible arcs. The main result is not proved in Lean. The written proof constructs a single invariant pinched metric realizing all the required arcs.
+\par\vskip 6pt\hrule height 0.35pt\relax
+\end{minipage}\par\medskip
+
+\section{The question and the example}
+For an isometry $a$ let $\ell(a)=\inf_x d(x,ax)$. An axial isometry
+translates some unit-speed line a positive distance. The question is
+whether, on every complete simply connected smooth Riemannian manifold
+with $-b^2\le K\le -a^2<0$, the axial lengths of each discrete
+non-elementary group generate a dense subgroup of $\RR$. Non-elementarity
+can be expressed by two axes with disjoint endpoint pairs. We give a
+negative answer.
+
+\begin{theorem}\label{thm:main}
+For each $0<\se<1$ there is a smooth complete metric $g$ on $\HH^3$
+with
+\[
+             -1-\se<K_g<-1+\se
+\]
+and a discrete group of isometries $W=\langle R_0,R_1,R_2\rangle$
+isomorphic to the free product of three groups of order two. There is
+a number $c>0$ such that every cyclically reduced word $w$ of length
+$n\ge 2$ in the three involutions is axial with
+$\ell(w)=nc$. The even subgroup $\Gamma$ is free of rank two and
+non-elementary. Its axial lengths generate $2c\ZZ$.
+\end{theorem}
+
+The conjecture is discussed by Roblin \cite[\S1D]{Roblin} and
+Paulin--Pollicott--Schapira \cite[\S8.1]{PPS}. See also
+\cite[Remark 1.2]{CK} for a version with only an upper curvature bound.
+The known sufficient conditions include dimension two, rank-one symmetric
+geometry, a nontrivial connected component in the limit set and the presence
+of a parabolic element \cite{Dalbo,Kim,Roblin}. In this example the limit
+set is a Cantor set, all nonidentity elements of $\Gamma$ are axial, and
+the metric is modified in dimension three. No ergodic theorem is used in
+the construction.
+
+\paragraph{Why the dimension matters.}
+In each of three long passages we use a family of unit geodesics, with
+one transverse coordinate contracting and the other expanding. Reversing
+a passage exchanges their roles. Inside a block, the two choices of exit
+are distinguished in the plane of a fixed ideal triangle. To retain
+both halves of a word, the transverse variation normal to that plane on
+entry must become planar on exit, and conversely. Parallel transport along
+a side by itself would preserve the plane. The main local construction,
+in Sections~\ref{sec:steer}--\ref{sec:tube}, achieves the exchange by
+changing the curvature along the side. A direct rotation of an orthogonal
+pair of expanding and contracting fields would violate the symmetry
+required of the derivative of a gradient. A small, explicitly chosen
+difference of angles removes this obstruction.
+
+\section{A metric at the three ends}\label{sec:ends}
+Start with real hyperbolic three-space of curvature $-1$ and a fixed
+ideal triangle in a totally geodesic plane $P$. At each vertex
+$i\in\{0,1,2\}$ choose an upper half-space presentation $(u,v,z)$,
+$z>0$, in which that vertex is at infinity, $P=\{v=0\}$, and the other
+vertices are $(\pm1,0)$ on the finite boundary. Write
+\[
+ X=u/z,\qquad Y=v/z,\qquad
+ \tau=\log\sqrt{u^2+v^2+z^2},\qquad r^2=X^2+Y^2.
+\]
+A subscript will indicate the vertex when needed. From
+$\hyp=z^{-2}(\dd u^2+\dd v^2+\dd z^2)$ one obtains
+\begin{equation}\label{eq:hyp}
+ \hyp=(1+r^2)\,\dd\tau^2+\dd X^2+\dd Y^2
+       -\frac{(X\,\dd X+Y\,\dd Y)^2}{1+r^2}.
+\end{equation}
+The half-spaces $\tau_i\ge A$ shrink to the three distinct vertices in
+the closed ball compactification as $A\to\infty$. Fix $A$ so their
+closures there are disjoint. Enlarge it if necessary so each half-space
+misses the opposite side.
+
+Define
+\begin{equation}\label{eq:t}
+ t=\tau-f(X,Y),\qquad
+ f(X,Y)=\tfrac12\log\frac{1+X^2}{1+Y^2}.
+\end{equation}
+Near $r=0$ use the tensor
+\begin{equation}\label{eq:h}
+ h=\dd t^2+\alpha^2+\beta^2-4XY\,\alpha\beta,\qquad
+ \alpha=\dd X+X\,\dd t,\quad \beta=\dd Y-Y\,\dd t.
+\end{equation}
+Products of one-forms denote symmetric products, with
+$(\alpha\beta)(v,v)=\alpha(v)\beta(v)$. The transverse matrix has
+off-diagonal entries $-2XY$, so $h$ is positive for $r<1$. The field
+\begin{equation}\label{eq:V}
+ V=\partial_t-X\partial_X+Y\partial_Y
+\end{equation}
+has $h$-dual $\dd t$ and unit norm. A unit gradient field has geodesic
+integral curves by symmetry of its covariant derivative.
+
+\begin{lemma}\label{lem:end}
+For any $\eta>0$ there is a metric $g_0$ uniformly equivalent to
+$\hyp$, identical to it off the three half-spaces, with
+$|K_{g_0}+1|<\eta$. For some $0<r_0<1/4$ it equals $h$ where
+$\tau_i>A+1$ and $r_i<r_0$. The restriction to $P$ is hyperbolic,
+$P$ is totally geodesic, and $g_0=\hyp$ as tensors along $P$.
+For any $D>A+2$ the formula
+\begin{equation}\label{eq:reflection}
+ R_i(\tau,X,Y)=(2D-\tau,Y,X)
+\end{equation}
+is a hyperbolic isometry and preserves $g_0$ on $|\tau_i-D|<1$.
+\end{lemma}
+\begin{proof}
+In the coordinates $(t,X,Y)$ the coefficients of $h-\hyp$ vanish to
+order at least three in $(X,Y)$. Indeed, substituting
+$\dd f=X\,\dd X/(1+X^2)-Y\,\dd Y/(1+Y^2)$ in \eqref{eq:hyp}, the
+terms through degree two in both metrics are
+\[
+ (1+r^2)\dd t^2+2(X\,\dd X-Y\,\dd Y)\dd t+
+ \dd X^2+\dd Y^2-4XY\,\dd X\,\dd Y.
+\]
+The coefficients are independent of $t$. Add to $\hyp$ the difference
+$h-\hyp$ multiplied by a smooth cutoff in $\tau$ increasing from zero
+to one on $[A,A+1]$ and a smooth radial cutoff equal to one up to
+$r_0$ and zero beyond $2r_0$. Use fixed profiles, the latter evaluated
+at $r/r_0$. The $C^2$ size of the change is $O(r_0)$ in these
+coordinates, uniformly over all three ends. The original metric and
+its inverse are uniformly bounded there with bounded derivatives up to
+order two. Continuity of the coordinate curvature formula gives the
+claim by decreasing $r_0$.
+
+On $Y=0$ both tensors have the full value
+$\dd t^2+(\dd X+X\,\dd t)^2+\dd Y^2$. Reflection across $P$ preserves
+all cutoffs and metrics, giving total geodesicity by uniqueness of the
+geodesic initial value problem. Finally, \eqref{eq:reflection} preserves
+\eqref{eq:hyp}, sends $t$ to $2D-t$, and exchanges $\alpha,\beta$.
+The radial cutoff is unchanged and the longitudinal one is constant in
+the indicated collar.
+\end{proof}
+
+\section{Turning two transverse variations}\label{sec:steer}
+Use the Euclidean frame $e_1,e_2$ of $\RR^2$ and write
+$e(q)=(\cos q,\sin q)^\T$. A prime denotes differentiation in $s$.
+The norm of a matrix below is the Euclidean operator norm.
+
+\begin{lemma}\label{lem:turn}
+Given $\eta>0$ there is a smooth symmetric matrix $S(s)$, $s\in\RR$,
+with $\|S'+S^2-I\|<\eta$. For some $M>0$ it equals
+$\diag(1,-1)$ for $s\le -M$ and $\diag(-1,1)$ for $s\ge M$.
+For any $L>M$, the solution of $w'=S(s)w$ with
+$w(-L)=(p,q)^\T$ satisfies
+\begin{equation}\label{eq:turn}
+                  w(L)=(e^{-2L}q,-e^{2L}p)^\T .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take a smooth $m_0$ equal to $\pi/2$ on $(-\infty,-1]$ and to zero on
+$[1,\infty)$. Put $m(s)=m_0(s/M)$, and let
+\[
+ \theta=m+\tfrac12\arctan m',\quad
+ \phi=m-\tfrac12\arctan m',\quad
+ B=\big[e(\theta),e(\phi+\pi/2)\big],\quad
+ J=B\diag(e^{-s},e^s).
+\]
+Here $\det B=\cos(\theta-\phi)>0$. If $J_1,J_2$ are the columns,
+\[
+ \ip{J_1}{J_2'}-\ip{J_1'}{J_2}
+ =2\sin(\theta-\phi)-(\theta'+\phi')\cos(\theta-\phi)=0.
+\]
+Thus $J^\T J'$ is symmetric and so is $S=J'J^{-1}$. With
+$E=\diag(-1,1)$ we have
+\[
+ S=(B'+BE)B^{-1},\qquad
+ S'+S^2=J''J^{-1}=I+(B''+2B'E)B^{-1}.
+\]
+The inverse of $B$ stays bounded as $M$ increases, while the first
+two derivatives of $B$ go uniformly to zero, by the scaling of the
+first three derivatives of $m$. This gives the required bound for
+large $M$. At the left end $B=[e_2,-e_1]$ and at the right end $B=I$.
+Applying $J(L)J(-L)^{-1}$ now gives \eqref{eq:turn}.
+\end{proof}
+
+We will specify a whole family of trajectories by the equation in
+Lemma~\ref{lem:turn}. The symmetry condition permits exact agreement of
+first metric derivatives on the central line. The curvature margin
+allows the family to be confined to an arbitrarily small neighborhood.
+
+\begin{lemma}[Local change of metric]\label{lem:cut}
+Let $k_0,k_1$ be smooth Riemannian metrics in product coordinates
+$(s,w)$ around a compact segment $I\times\{0\}$, agreeing to first
+order there and coinciding on end collars. Suppose all sectional
+curvatures of both metrics on the segment lie in an open interval
+$U$. In any sufficiently small tube one may change $k_0$ to agree with
+$k_1$ in a smaller tube, making no change on the end collars and
+keeping sectional curvatures in $U$ throughout the tube.
+\end{lemma}
+\begin{proof}
+Write $F=k_1-k_0$ and $\rho=|w|$. On a fixed small tube compactness
+gives $F=O(\rho^2)$ and $\partial F=O(\rho)$. For $R$ small and
+$N\ge1$ large put
+\[
+ \chi(\rho)=\psi\big(N^{-1}\log(R/\rho)\big),
+\]
+where $\psi$ is smooth, takes values in $[0,1]$, equals zero on
+$(-\infty,0]$ and one on $[1,\infty)$. Set $\chi(0)=1$.
+The metric $k=k_0+\chi F$ is positive definite. Since
+$|\partial\chi|\le C/(N\rho)$ and
+$|\partial^2\chi|\le C/(N\rho^2)$ on the annulus, its second derivatives
+are the convex combination of those of $k_0,k_1$ with an error
+$O(1/N)$. Its lower derivatives are uniformly close to their common
+values on the central segment as $R\to0$.
+
+For a fixed metric and first derivative the lowered curvature tensor is
+affine in second derivatives. Consequently, on frames orthonormal
+for the common metric at $(s,0)$, the sectional curvature of $k$ at
+$(s,w)$ differs from the convex combination of the two sectional
+curvatures at $(s,0)$ by $o_{R\to0}(1)+O(1/N)$, uniformly. Here one
+uses the same coordinate components of the frame and divides by its
+Gram determinant at $(s,w)$, uniformly close to one. Compactness of
+the frames over the segment gives a positive margin in $U$. Choose
+$R$ small and then $N$ large. The inner radius $Re^{-N}$ is positive.
+\end{proof}
+
+\section{Realizing the passage along a side}\label{sec:tube}
+Fix $\eta=\se/8$ in Lemmas~\ref{lem:end} and~\ref{lem:turn}. Use the
+curvature convention
+$R(u,v)w=\nabla_u\nabla_v w-\nabla_v\nabla_u w-\nabla_{[u,v]}w$,
+so the sectional numerator is $\ip{R(u,v)v}{u}$.
+For distinct vertices $i,j$, denote by $\sigma_{ij}\in\{1,-1\}$ the
+location of vertex $j$ in the upper half-space chart at $i$. Orient the
+side from $i$ to $j$. On this side
+\begin{equation}\label{eq:side}
+ t_i=\log 2-s,\quad t_j=\log 2+s,\quad
+ X_i=\sigma_{ij}e^{-t_i},\quad X_j=\sigma_{ji}e^{-t_j},\quad
+ Y_i=Y_j=0 ,
+\end{equation}
+where $s$ is signed arclength. Indeed $t=\log z$ on $P$, and the
+change between the two presentations on the side has $z_i z_j=4$.
+In the upper half-plane of $P$, inversion centered at $\sigma_{ij}$
+sends that vertex to infinity. Its scale factor must be $4$ since
+the images of infinity and the remaining vertex must be distance $2$
+apart on the real line. This proves the height formula, including for
+a reversed choice of horizontal orientation.
+
+For a large $L>M+4$, set
+\[
+              T=L+\log 2,\qquad d_0=e^{-T},\qquad \mu=e^{-2L}.
+\]
+We refer to $t_i=T$ and $t_j=T$ near the respective ends of this side
+as the sections. All coordinates on a section will be the $X,Y$ of
+the indicated end.
+
+\begin{proposition}\label{prop:side}
+For $L$ sufficiently large there is a smooth metric $k$ on $\HH^3$,
+equal to $g_0$ outside compact thin tubes about the three sides, with
+$|K_k+1|<\se$. For each ordered pair $i\ne j$ there are signs
+$a_{ij},b_{ij}\in\{\pm1\}$ with the following property. For every
+sufficiently small $u,v\in\RR$ a unit geodesic travels in time $2L$
+from
+\begin{equation}\label{eq:sections}
+ (X_i,Y_i)=(\sigma_{ij}d_0+a_{ij}\mu v,u)
+ \quad\text{to}\quad
+ (X_j,Y_j)=(\sigma_{ji}d_0+b_{ij}\mu u,v)
+\end{equation}
+on the two sections. Near them its velocities are $-V_i$ and $V_j$,
+respectively. The bounds on $|u|,|v|$ can be chosen positive and common
+to all six ordered pairs.
+\end{proposition}
+
+\begin{proof}
+We give the construction for one orientation of each side. Reversal
+will give the other. The side is a $g_0$-geodesic. Choose a parallel
+orthonormal frame of its normal bundle with the first vector tangent
+to $P$ and the second normal to $P$. These lines are parallel since
+$P$ is totally geodesic. At either end this frame is
+$(\epsilon_1\partial_X,\epsilon_2\partial_Y)$ in $(t,X,Y)$ coordinates
+along the side, for two constant signs, possibly different at the two
+ends. This follows from \eqref{eq:h} on $Y=0$.
+
+\paragraph{End coordinates.}
+Use $|s|\le L+1$ with slightly larger open intervals understood. In
+$L-2\le |s|\le L+1$, choose $L$ so large that $g_0=h$ near the
+side. With the end's $t$ given by \eqref{eq:side}, prescribe the map
+from $(s,w_1,w_2)$ into that end by
+\begin{equation}\label{eq:collar}
+         X=\sigma e^{-t}+\epsilon_1 w_1,\qquad Y=\epsilon_2 w_2 ,
+\end{equation}
+where $\sigma$ is the corresponding offset sign. Then
+\begin{equation}\label{eq:model}
+ g_0=\dd s^2+(\dd w-Sw\,\dd s)^\T H(\dd w-Sw\,\dd s),\qquad
+ H=\begin{pmatrix}1&-2\epsilon_1\epsilon_2 XY\\
+                   -2\epsilon_1\epsilon_2 XY&1\end{pmatrix}.
+\end{equation}
+Indeed $\alpha=\epsilon_1(\dd w_1+w_1\dd t)$ and
+$\beta=\epsilon_2(\dd w_2-w_2\dd t)$. Here and below $S=S(s)$ is the
+matrix of Lemma~\ref{lem:turn}. Its constant values on the two ends
+give exactly the signs in \eqref{eq:model}.
+
+\paragraph{Coordinates through the middle.}
+Use $g_0$-Fermi coordinates $(l,z_1,z_2)$ along the segment with this
+normal frame. They are obtained by exponentiating transverse vectors
+based at arclength $l$. In these coordinates $g_0$ has Euclidean value
+and all its first derivatives vanish at $z=0$. Indeed, the coordinate
+frame there is parallel in the longitudinal direction, and straight
+radial lines in transverse coordinate planes are geodesics through the
+axis. Polarization and torsion freeness make all connection coefficients
+zero there.
+
+In the interior choose the coordinate map
+\begin{equation}\label{eq:fermi}
+          l=s-\tfrac12 w^\T S(s)w,\qquad z=w.
+\end{equation}
+Write the exact end maps \eqref{eq:collar} in the same Fermi coordinates.
+At $w=0$ their values are $(s,0)$ and their differentials are the
+identity. Moreover, their longitudinal component satisfies
+\begin{equation}\label{eq:quadratic}
+                  l=s-\tfrac12 w^\T S(s)w+O(|w|^3).
+\end{equation}
+To see this, index $s$ by $0$ and the transverse coordinates by $a,b$.
+For a map with the specified first derivative along the axis,
+\[
+ \partial_b(g_0)_{0a}(s,0)
+   =\partial_b\partial_a l(s,0)+\partial_s\partial_b z_a(s,0)
+   =\partial_b\partial_a l(s,0).
+\]
+The mixed derivative on the left is $-S_{ab}$ by
+\eqref{eq:model}. Symmetry of $S$ makes \eqref{eq:quadratic} consistent.
+
+Interpolate the Fermi-coordinate maps linearly with smooth weights in
+$s$ on $L-2\le |s|\le L-1$, using \eqref{eq:fermi} below this range
+and the exact maps above it. The weights are translates or reflections
+of one fixed smooth profile. This gives coordinates on a sufficiently
+thin tube. Local invertibility holds along the axis, and injectivity
+on a uniform tube follows by compactness and injectivity on the segment.
+Indeed, collisions in tubes of radii tending to zero would have both
+preimages limiting, along a subsequence, to the same axis point, where
+local invertibility excludes them. The three compact segments are disjoint,
+so the tubes may be taken disjoint.
+
+Denote the transverse block of $g_0$ in the resulting coordinates by
+$H(s,w)$. Everywhere on the segment we have
+\begin{align}
+ (g_0)_{00}&=1+O(|w|^2),&
+ (g_0)_{0a}&=-(Sw)_a+O(|w|^2),&
+ H(s,0)&=I. \label{eq:jet}
+\end{align}
+In fact \eqref{eq:quadratic} holds throughout. Also the quantities
+$Q_{abc}(s)=\partial_c H_{ab}(s,0)$ satisfy
+\begin{equation}\label{eq:Q}
+                    |Q_{abc}|+|Q_{abc}'|\le C e^{-L}
+\end{equation}
+with $C$ independent of large $L$. In the Fermi representation,
+$Q_{abc}=\partial_c\partial_a z_b+\partial_c\partial_b z_a$
+at the axis. These terms vanish in \eqref{eq:fermi} and interpolate
+linearly on the transition bands. At the ends the formula for $H$ in
+\eqref{eq:model} shows directly that the linear terms and their
+$s$-derivatives are $O(e^{-t})$. This proves \eqref{eq:Q}. No control
+of the widths of the Fermi tubes as $L$ grows is required.
+
+\paragraph{The new metric.}
+Set everywhere in this tube
+\begin{equation}\label{eq:g1}
+ g_1=\dd s^2+(\dd w-Sw\,\dd s)^\T H(s,w)(\dd w-Sw\,\dd s).
+\end{equation}
+It agrees with $g_0$ on $|s|\ge L-1$ and to first order on the whole
+central line by \eqref{eq:jet}. Its field
+$U=\partial_s+\sum_a(Sw)_a\partial_{w_a}$ has dual $\dd s$ and unit
+norm. Hence $w'=Sw$ prescribes exact geodesics of $g_1$.
+
+We check the curvature at $w=0$ in the orthonormal coordinate frame
+$E_0,E_1,E_2$. The frame is parallel along the axis for both metrics
+because their first derivatives agree there. The transverse sectional
+curvature of $g_1$ is the same as for $g_0$. Indeed all the second
+derivatives used by $R_{1212}$ involve only the common transverse
+block, and all terms of lower order agree. For the two planes through
+$E_0$, the full radial curvature operator is
+\begin{equation}\label{eq:radial}
+             R_{g_1}(\,\cdot\,,E_0)E_0=-(S'+S^2)
+             \quad\text{on }E_0^\perp.
+\end{equation}
+Varying the initial vector for $w'=Sw$ gives Jacobi fields with
+components $J(s)v$ in the parallel frame, for every $v\in\RR^2$.
+The Jacobi equation and invertibility of $J$ give \eqref{eq:radial}.
+
+The remaining curvature entries, with exactly one index $0$, are
+$O(e^{-L})$. Here are details of that estimate. The second derivatives
+in the lowered curvature formula are, up to permutations, of types
+$\partial_a\partial_b(g_1)_{0c}$ and
+$\partial_0\partial_a(g_1)_{bc}$. They are bounded by a constant times
+$\|S\||Q|+|Q'|$ since $(g_1)_{0c}=-(HSw)_c$. The other terms are
+quadratic expressions in the first derivatives at the Euclidean metric.
+When $Q=0$ the only first derivatives are
+$\partial_b(g_1)_{0a}=-S_{ab}$ and their symmetric counterparts.
+These data are invariant under $w\mapsto-w$, so the quadratic terms
+with three transverse indices vanish by parity. Their size for general
+$Q$ is $O(|Q|+|Q|^2)$ since $S$ is uniformly bounded. This proves the
+estimate by \eqref{eq:Q}.
+
+In the basis of two-vectors with first two entries $E_a\wedge E_0$
+and last entry $E_1\wedge E_2$, the two diagonal blocks of the curvature
+form (with the sectional sign) therefore differ from $-I$ in operator
+norm by at most $\eta$. The off-diagonal block tends to zero as $L$
+increases. Take $L$ so large that all sectional curvatures of $g_1$
+on the line differ from $-1$ by less than $\se/2$.
+Lemma~\ref{lem:cut}, applied on the three disjoint tubes, gives $k$
+with the desired bound. It equals $g_1$ on some positive inner radius
+along each segment.
+
+\paragraph{Passage formula.}
+The transverse coordinates at $s=-L$ and $s=L$ are related by
+\eqref{eq:turn}. With the signs of \eqref{eq:collar} this is exactly
+\eqref{eq:sections}, where $u$ is the initial $Y$ and $v$ the final
+$Y$. More explicitly, denoting the frame signs by superscripts
+$\mathrm{in},\mathrm{out}$, one gets
+\[
+ a_{ij}=-\epsilon_1^{\mathrm{in}}\epsilon_2^{\mathrm{out}},
+ \qquad b_{ij}=\epsilon_1^{\mathrm{out}}\epsilon_2^{\mathrm{in}} .
+\]
+The solutions depend linearly on $(u,v)$ and are uniformly small
+on the fixed compact interval when these numbers are small. They
+therefore stay inside the inner tubes. Near the two sections
+$U=-V_i$ and $U=V_j$, respectively. Traversing the same curves in
+reverse exchanges $u,v$ and the roles of $a_{ij},b_{ij}$. Taking the
+minimum of the finitely many admissible radii finishes the proof.
+\end{proof}
+
+We impose two harmless size conditions when making these choices.
+First take $L$ so large that $d_0<r_0/10$ and $T>A+3$.
+Second, the compact changes from $g_0$ to $k$ can be kept out of the
+sets $\{\tau_i\ge T-1/2\}$. In fact the alterations have
+$|s|\le L-1$ on each tube. Along the corresponding side the value of
+$\tau_i$ for either incident end is
+$\tfrac12\log(1+e^{2t_i})\le\tfrac12\log(1+e^{2(T-1)})<T-1/2$
+for large $T$, and the opposite end misses the side. Shrinking tube
+radii suffices. In particular, the long passages used below encounter
+only the end metric.
+
+\section{Extending the metric by isometries}\label{sec:dev}
+Choose $D>T+3$, to be increased once more below. Use the three
+involutions $R_i$ from \eqref{eq:reflection}. Write $F_i=\{\tau_i=D\}$
+and $B_i=\{\tau_i\ge D\}$. In the \emph{original hyperbolic metric}
+the $F_i$ are planes, the $B_i$ are half-spaces with disjoint closures
+in the compactification, and
+\[
+                  \delta=\min_{i\ne j} d_{\hyp}(F_i,F_j)>0.
+\]
+For example, if points on different planes approached one another in
+hyperbolic distance, a convergent subsequence in the closed ball would
+give a common limit. The involution $R_i$ preserves $F_i$ setwise
+and interchanges the two sides. Put $C=\bigcap_i\{\tau_i\le D\}$.
+
+\begin{lemma}\label{lem:tiling}
+The images of $C$ by $W$ cover $\HH^3$ locally finitely with disjoint
+interiors. Each face separates precisely two incident blocks, $wC$ and
+$wR_iC$ at $wF_i$. There are no relations among the generators other
+than $R_i^2=1$. The tensor $k$ on $C$ extends by these maps to a smooth
+complete $W$-invariant metric $g$ with $|K_g+1|<\se$.
+\end{lemma}
+\begin{proof}
+A reduced word is a product $R_{i_1}\cdots R_{i_m}$ with successive
+indices different. For such a word, the half-spaces
+\[
+    B_{i_1},\quad R_{i_1}B_{i_2},\quad\ldots,\quad
+    R_{i_1}\cdots R_{i_{m-1}} B_{i_m}
+\]
+are strictly nested. Each successive boundary is at hyperbolic
+distance at least $\delta$ from the preceding one, by applying the
+inverse prefix and using $R_i F_i=F_i$. The image of the interior of
+$C$ under the word lies inside the last open half-space. This proves
+the assertion about relations and disjoint interiors. For any $o$ in
+the interior of $C$, the hyperbolic distance from $o$ to the last
+closed half-space is at least $(m-1)\delta$, by crossing the successive
+boundaries. This proves local finiteness and also
+\begin{equation}\label{eq:orbit}
+            d_{\hyp}(o,wo)\ge (m-1)\delta.
+\end{equation}
+
+If a point is outside $C$, it belongs to the interior of just one
+$B_i$. Apply $R_i$ and repeat if necessary. The next label must be
+different and failure to stop would put the original point in
+arbitrarily deep nested half-spaces, contradicting the distance bound.
+Thus the blocks cover. A block of word length at least two has no
+point in $C$ by strict nesting. The intersection of $C$ and $R_iC$
+is precisely $F_i$ since their other constraints are inactive on
+$F_i$. Translation gives the incidence claim.
+
+Prescribe $g=(w^{-1})^*k$ in $wC$. Lemma~\ref{lem:end} and the support
+condition following Proposition~\ref{prop:side} give equality of the
+two smooth formulas on a collar at each face. This definition is
+$W$-invariant. On $C$ the end construction and the compact further
+changes give uniform comparison with $\hyp$. The same constants hold
+on every translate since $W$ acts by hyperbolic isometries. Thus for
+a constant $B\ge1$,
+\begin{equation}\label{eq:bilip}
+       B^{-1}d_{\hyp}(x,y)\le d_g(x,y)\le B d_{\hyp}(x,y).
+\end{equation}
+Completeness and equality of the topologies follow, and the curvature
+bounds hold throughout by construction.
+\end{proof}
+
+In particular this is an action on a manifold without boundary.
+The maps identifying adjacent blocks across a face can move points of
+the face. We used no convexity of a block for the new metric. The orbit
+of $o$ is discrete and its stabilizer is trivial by the same nesting
+argument. Evaluation at $o$ therefore isolates the identity for the
+compact-open topology.
+
+\section{Closing every reduced word}\label{sec:words}
+The geodesics of Proposition~\ref{prop:side} occupy a fixed compact
+set after restricting $|u|,|v|\le d_1$ for some $0<d_1<d_0$.
+Take $D$ so large that this compact set is in the interior of $C$.
+All remaining choices of $D$ will be lower bounds independent of word
+length. Put
+\[
+              H_*=2(D-T),\qquad \lambda=e^{-H_*}.
+\]
+
+\paragraph{Crossing one face.}
+In the coordinates of a block, leave its outgoing section $t_j=T$
+with velocity $V_j$. In a formal continuation of that end the formulas
+at elapsed time $q$ are
+\begin{equation}\label{eq:edge}
+     t=T+q,\qquad X=X^+e^{-q},\qquad Y=Y^+e^q,\qquad 0\le q\le H_*.
+\end{equation}
+After crossing $F_j$ use the coordinates of the adjacent block,
+obtained by $R_j$. There $t'=2D-t$, $X'=Y$, $Y'=X$, and velocity
+is $-V_j$ in that block. Thus the next incoming section is reached
+at time $H_*$, with coordinates
+\begin{equation}\label{eq:seam}
+                   X^-_{\rm next}=\lambda^{-1}Y^+,\qquad
+                   Y^-_{\rm next}=\lambda X^+ .
+\end{equation}
+These formulas describe an actual unit geodesic whenever
+$|X^+|,|X^-_{\rm next}|\le 2d_0$. Indeed throughout the formal
+continuation $|X|,|Y|\le2d_0$, by monotonicity of their absolute
+values. Thus $r<r_0$ and $|f|<1/2$. Differentiation gives
+\[
+        \frac{\dd\tau}{\dd q}
+        =1-\frac{X^2}{1+X^2}-\frac{Y^2}{1+Y^2}
+        =\frac{1-X^2Y^2}{(1+X^2)(1+Y^2)}>0.
+\]
+The endpoint values of $\tau$ straddle $D$, so there is exactly one
+crossing. On the first part $\tau\ge T-1/2$ and on the second
+$\tau'=2D-\tau\ge T-1/2$. The corresponding parts are in the exact
+$h$ regions, away from all other faces. Smooth matching follows from
+the collar isometry. In particular it is the \emph{sum} of the two
+times that is fixed. We do not need the crossing to occur at $t=D$.
+
+\paragraph{Periodic data.}
+Let $i_1,\ldots,i_n$ be cyclically reduced, $n\ge2$, and extend the
+indices periodically to $\ZZ$. In block number $k$ enter at label
+$i_k$ and leave at label $i_{k+1}$. Denote its incoming $Y$ by
+$u_k$ and its outgoing $Y$ by $v_k$. According to
+\eqref{eq:sections} and \eqref{eq:seam}, all matching conditions reduce to
+\begin{align}
+ u_{k+1}
+   &=\lambda\big(\sigma_{i_{k+1}i_k}d_0+
+               b_{i_ki_{k+1}}\mu u_k\big),\label{eq:up}\\
+ v_k
+   &=\lambda\big(\sigma_{i_{k+1}i_{k+2}}d_0+
+               a_{i_{k+1}i_{k+2}}\mu v_{k+1}\big).\label{eq:down}
+\end{align}
+They are independent. Each of the two right-hand side rules on
+$n$-periodic vectors is a contraction in the sup norm, with factor
+$\lambda\mu<1$. The respective fixed points satisfy
+\[
+         \max_k\{|u_k|,|v_k|\}
+          \le \frac{\lambda d_0}{1-\lambda\mu}.
+\]
+Choose $D$ once and for all so that this bound is below $d_1$.
+Then \eqref{eq:sections} also gives the required bounds $2d_0$ on
+the $X$ coordinates at every section. This proves simultaneous
+admissibility for every period and every choice of reduced labels.
+
+\paragraph{The translated line.}
+Use the initial block $C$ with incoming label $i_0=i_n$ and outgoing
+label $i_1$. On leaving it pass to $R_{i_1}C$, then to
+$R_{i_1}R_{i_2}C$, and continue by right multiplication. Use the
+preceding periodic data in each corresponding block frame.
+The incoming and outgoing velocities in the formulas coincide on
+overlapping subarcs, giving a smooth unit geodesic. After $n$ steps
+the position and velocity are the images of their initial values
+by $w=R_{i_1}\cdots R_{i_n}$. The elapsed time is
+\begin{equation}\label{eq:period}
+                      nc,\qquad c=2L+H_*=2(D-\log 2)>0 .
+\end{equation}
+Repeating by powers of $w$ in both directions gives a complete unit
+geodesic $\gamma$ satisfying $w\gamma(t)=\gamma(t+nc)$.
+The Cartan--Hadamard theorem applies because the underlying space
+is simply connected and the smooth metric $g$ is complete with
+negative sectional curvature. Hence $\gamma$ is an isometric embedding
+of $\RR$ for the ambient Riemannian distance.
+
+For any point $x$ and integer $m>0$, the triangle inequality gives
+\[
+ mnc\le 2d_g(x,\gamma(0))+d_g(x,w^m x)
+     \le 2d_g(x,\gamma(0))+m\,d_g(x,wx).
+\]
+Letting $m$ increase and testing $x=\gamma(0)$ proves $\ell(w)=nc$.
+
+\section{The subgroup and the length spectrum}\label{sec:finish}
+Every product in $W$ reduces by deleting pairs of adjacent identical
+letters. Equal first and last letters of a reduced word of length at
+least two can then be removed by conjugation until the word is cyclically
+reduced. Length is invariant under conjugacy, and a one-letter word
+fixes a point ($\tau=D$, $X=Y=0$ in its end chart). Consequently
+\eqref{eq:period} accounts for all axial lengths in $W$, including
+those of inverse words and powers.
+
+Let $\Gamma$ be the kernel of word length modulo two. It is generated
+by $A_1=R_0R_1$ and $A_2=R_0R_2$, since an even word is a product of
+pairs $R_iR_j=(R_0R_i)^{-1}(R_0R_j)$. The group is free on these
+generators. For instance, the free product presentation of $W$ is
+equivalently the semidirect product of the free group on $A_1,A_2$
+by the involution sending each generator to its inverse, as the
+substitutions $R_i=R_0A_i$ for $i=1,2$ show. Every nonidentity element
+of $\Gamma$ is conjugate in $W$ to a cyclically reduced even word of
+length at least two. Its translation length thus belongs to $2c\ZZ$,
+and $\ell(A_1)=2c$.
+
+For completeness consider any choices of signs $s,t\in\{-1,1\}$.
+The reduced words for $A_1^{sm}$ and $A_2^{tm}$, $m>0$, have a
+common prefix of at most one letter. Thus
+$A_1^{-sm}A_2^{tm}$ has reduced length at least $4m-2$.
+By \eqref{eq:orbit} and \eqref{eq:bilip},
+\[
+          d_g(A_1^{sm}o,A_2^{tm}o)\ge B^{-1}(4m-3)\delta.
+\]
+Replacing $o$ in either orbit by a chosen point on the corresponding
+axis changes the distance by a bounded amount. These are points on the
+two signed rays at equal parameters $2cm$. This proves the four
+unbounded-distance tests for disjoint endpoint pairs. In particular
+$\Gamma$ is non-elementary. This finishes the proof of
+Theorem~\ref{thm:main}. \hfill$\square$
+
+\paragraph{Context.}
+The orbit map from the Cayley tree of $W$ to $(\HH^3,g)$ is a
+quasi-isometric embedding by \eqref{eq:orbit}, \eqref{eq:bilip}
+and the upper bound from the three generator displacements. Its
+boundary image is the limit set, a Cantor set. Indeed the target is
+a proper geodesic Gromov hyperbolic space by curvature comparison.
+The boundary embedding for quasi-isometric embeddings
+\cite[III.H.3]{BH} identifies ends with the endpoints of the
+corresponding quasi-geodesic rays. Every accumulating orbit sequence
+has a subsequence with successively longer common initial words, and
+hence limits to one of these endpoints. Passing to the finite-index
+subgroup does not change this set.
+For the free action of $\Gamma$, after constant rescaling to curvature
+at most $-1$, Dal'bo's Theorem A \cite{Dalbo} shows that the geodesic
+flow on the nonwandering set of the quotient is not topologically
+mixing. This uses no assumption about the mass of a measure.
+
+\section*{Provenance and formal verification}
+This text and the construction were produced by OpenAI's Codex in
+response to a research request. Separate AI workers investigated a
+different geometric construction, checked the literature, reviewed
+the argument and worked on Lean. No human authorship, independent
+human peer review or priority is claimed. The proof above is a
+conventional mathematical argument.
+
+The accompanying Lean 4 target in \texttt{Problem.lean} uses
+\texttt{Lengths.Pinched} for the atlas, metric, curvature and path
+distance, \texttt{Lengths.Axis} for an isometrically parametrized
+axis translating by the displacement infimum, and
+\texttt{Lengths.Independent} for the four ray tests in
+Section~\ref{sec:finish}. The conclusion here has sign
+$\neg\,\texttt{Lengths.Question}$. The elementary implication from
+an example with a common positive length unit is
+\texttt{Lengths.refute} in \texttt{Sanity.lean}. The geometric
+construction and its application to this target have not yet been
+fully verified in Lean.
+
+\begin{thebibliography}{9}
+\bibitem{BH}
+M.~R. Bridson and A. Haefliger.
+\emph{Metric Spaces of Non-Positive Curvature}.
+Grundlehren der mathematischen Wissenschaften 319, Springer, 1999.
+\bibitem{CK}
+I. Choi and D.~M. Kim.
+Non-arithmeticity of length spectra of subgroups of mapping class groups.
+\href{https://arxiv.org/abs/2605.13064v1}{arXiv:2605.13064v1}, 2026.
+\bibitem{Dalbo}
+F. Dal'bo.
+Topologie du feuilletage fortement stable.
+\emph{Ann. Inst. Fourier} \textbf{50} (2000), 981--993.
+\href{https://doi.org/10.5802/aif.1781}{doi:10.5802/aif.1781}.
+\bibitem{Kim}
+I. Kim.
+Length spectrum in rank one symmetric space is not arithmetic.
+\emph{Proc. Amer. Math. Soc.} \textbf{134} (2006), 3691--3696.
+\href{https://doi.org/10.1090/S0002-9939-06-08373-0}{doi:10.1090/S0002-9939-06-08373-0}.
+\bibitem{PPS}
+F. Paulin, M. Pollicott and B. Schapira.
+\emph{Equilibrium States in Negative Curvature}.
+Astérisque \textbf{373} (2015).
+\href{https://www.imo.universite-paris-saclay.fr/~frederic.paulin/preprints/countgibbs.pdf}{Author version, 25 February 2014}.
+\bibitem{Roblin}
+T. Roblin.
+\emph{Ergodicité et équidistribution en courbure négative}.
+Mém. Soc. Math. France (N.S.) \textbf{95} (2003).
+\href{https://doi.org/10.24033/msmf.408}{doi:10.24033/msmf.408}.
+\end{thebibliography}
+\end{document}

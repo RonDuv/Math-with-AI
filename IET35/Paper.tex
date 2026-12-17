@@ -1,0 +1,139 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\supp}{\operatorname{Mov}}
+\newcommand{\Fix}{\operatorname{Fix}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\title{A support argument for Katok's free subgroup question\\for interval exchanges}
+\author{Generated with OpenAI Codex}
+\date{Discovery draft for independent review \enspace $\cdot$ \enspace 16 December 2026}
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\relax\fi
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\relax\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\hypersetup{pdftitle={A support argument for Katok's free subgroup question for interval exchanges},
+  pdfauthor={Generated with OpenAI Codex},
+  pdfcreator={LaTeX},
+  pdfproducer={pdfTeX},
+  pdfstartpage={},
+  pdfstartview={}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a negative answer to Katok's question for ordinary interval exchanges. A polynomial count of simultaneous continuity intervals turns a uniformly sparse random word into an exact relation. In the absence of such a law there would be a pair with a positive lower bound for the measure moved by every nonidentity free word. We rule this out by splitting an almost invariant set into parts and recording the action on one part exactly while recording the images of the other parts only to low precision. A tree of commutators and a recurrence argument give a nonsummable sequence of improvements in support. This discovery draft presents the original written argument for independent scrutiny.
+\end{abstract}
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\small\raggedright
+\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}
+\hyphenpenalty=10000\relax
+\hrule height 0.35pt\relax\vskip 6pt
+Project initiated and shared by Ron Duvdevani. I selected the question and directed the AI workflow. Codex generated the mathematical argument, manuscript and Lean code. I claim no personal mathematical credit or priority for these arguments. I do not claim to understand or to have independently verified every step. I am sharing this draft for independent scrutiny.
+\par\smallskip
+\mbox{\textbf{Lean coverage}\enspace\textit{Main theorem formalized}.}
+The audit checked \texttt{\detokenize{IET35.solution}} against cached imports. For each pair, some nonidentity free word fixes every point. The two proofs overlap only partly. This discovery draft projects a mean to intervals and rounds labels. Lean uses a finitely additive invariant mean, towers and finite dyadic descent. The audit examined the written argument separately.
+\par\vskip 6pt\hrule height 0.35pt\relax
+\end{minipage}\par\medskip
+\section{Statement and elementary bounds}
+An ordinary interval exchange of $I=[0,1)$ is a bijection which acts by a real translation on each cell of a finite partition into intervals $[l,r)$. Equality is pointwise and the rightmost factor acts first. The cell images are disjoint and cover $I$, by bijectivity. Inverting translates them back. For composition, refine each cell of the map applied first by intersecting it with the translates back of cells of the second map. Nonempty intersections are half-open and the shifts add.
+\begin{theorem}\label{main}
+For every pair of ordinary interval exchanges $A,B$ of $I$, there is a nonidentity word $w\in\F(a,b)$ with $w(A,B)x=x$ for every $x\in I$. In particular this group contains no copy of the nonabelian free group of rank two.
+\end{theorem}
+We write $w$ also for its evaluation when acting on points, $|w|$ for free reduced length, and $\supp(w)$ for the moved set. Nontriviality of words always means in the abstract free group. We write $[u,v]=uvu^{-1}v^{-1}$ and use $[u^{-1},v^{-1}]$ when comparing $uv$ with $vu$ at a point.
+
+Fix the pair. There is a constant $C$ such that each word of length $n\ge1$ admits a presentation with at most $Cn$ cuts. Indeed, when a new letter is applied, each of its cuts has just one preimage under the preceding permutation. Use both generators and both inverses as basic letters. All translations and cuts for \emph{all} words of length at most $n$ belong to lists of size $O((n+1)^d)$ for some fixed $d$. A translation is a sum of at most $n$ basic shifts, and a cut is a basic cut minus such a sum. Counting integral multiplicities proves the bound. Thus the whole ball has a common partition of polynomial size and every point has polynomially many possible images. There is no separation assumption on these lists.
+
+We use the following free group facts. A nonidentity element acts on the Cayley tree by translation along a unique axis, as is seen by cyclically reducing it and repeating the cyclically reduced word in both directions. The setwise stabilizer of this axis acts by translations, since the action is free on vertices and without inversions. It embeds in $\mathbb Z$ and is the centralizer of each of its nonidentity elements, since the commutator of two translations fixes a vertex. In particular it is malnormal, since a common nontrivial element forces two axes to coincide. A coset of a cyclic subgroup meets the ball of radius $L$ in at most $4L+1$ elements, by taking differences from one such element and using that the length of a nonzero power is at least its absolute exponent.
+
+\section{From faithfulness to a uniform lower bound on support}
+Suppose a pair generates freely. For a finitely supported random nonidentity free word $U$ put $q=\sup_x\PP(Ux\ne x)$. Take an independent copy $V$. Conjugate $U$ by one of $1,a,b$ to obtain $U'$ for which $[(U')^{-1},V^{-1}]$ is nontrivial. Otherwise all three conjugates have the axis of $V$, forcing both generators to stabilize one axis. For each fixed choice, the two independent words $U',V$ move each point with probabilities at most $q$. If their products disagree at $x$, either both move $x$, or $U'$ moves $x$ and $V$ moves $U'x$, or $V$ moves $x$ and $U'$ moves $Vx$. Each event has probability at most $q^2$ by independence, conditioning on the first move when appropriate. Taking a union bound over the three choices gives displacement probability at most $9q^2$ at every point for the chosen commutator.
+
+If $9q<1$, iterate this construction using two independent copies of the latest law. The maximum length grows at most by $L\mapsto4L+4$, whereas the bound on nine times the displacement probability squares. A union bound over one representative from each cell of the simultaneous partition therefore gives positive probability of an identity permutation. Every word produced is nontrivial, a contradiction.
+
+It follows by finite minimax and compactness that there is a finitely additive probability $m$ on all subsets of $I$ with
+\begin{equation}\label{gap}
+m(\supp(w))\ge1/9\qquad(w\ne1).
+\end{equation}
+Indeed each finite list of words produces only finitely many movement patterns of points. The matrix with these patterns as columns has the stated lower value against all probability distributions on its rows. Apply minimax to get a measure on finitely many points, then use the finite intersection property in $[0,1]^{\mathcal P(I)}$. The compact convex set of means satisfying \eqref{gap} is preserved by the four pushforwards by conjugacy. Taking Cesàro averages of the iterates of their average and a cluster point gives a stationary such $m$.
+
+Here stationarity implies invariance. Let $Z_1,\ldots,Z_n$ be independent uniform letters, $Y_i(x)=Z_i\cdots Z_1x$. At fixed $x$, the reverse chain rule for mutual information and invertibility of the suffix give
+\[
+ \log(C'(n+1)^d)\ge H(Y_n(x))
+ =\sum_{i=1}^n I(Z_i;Y_i(x)).
+\]
+Indeed the full list determines $Y_n$, and given the later letters the channel for the $i$th letter is just the channel to $Y_i$ followed by a bijection. For any subset $E$, each summand dominates $I(Z_i;1_E(Y_i(x)))$. Integrate in $x$ against $m$. All functions in question have finite range. For a fixed input distribution mutual information is convex in the channel by the log-sum inequality. The integrated summand therefore dominates the information in the binary channel with success probabilities $m(z^{-1}E)$ conditional on letter $z$, by stationarity at time $i-1$. This last information is at most $\log(C'(n+1)^d)/n$ for every $n$, hence zero. All four conditional probabilities are equal and thus equal to $m(E)$.
+
+Replace every endpoint $x$ by $F(x)=m([0,x))$. On a cell $[l,r)$ translated by $s$, invariance on all subintervals implies that $F(x+s)-F(x)$ is constant on $[l,r]$. The projected cells with empty cells discarded give ordinary exchanges as the projected image cells also partition the interval. The operation respects refinements and composition, since a monotone map preserves minima and maxima in the endpoint formula for intersection, and empty intersections stay empty. If $s\ne0$ on a cell of positive mass, its new shift is nonzero. Subdivide into finitely many cells shorter than $|s|$. Some subcell has positive mass and is disjoint from its translate, so their projected positive-length cells are disjoint as well. Consequently the new pair satisfies \eqref{gap} with ordinary Lebesgue length in place of $m$.
+
+\section{Excluding a positive lower bound}
+Now fix any pair with $\mu(\supp(w))\ge\delta>0$ for every nonidentity word, where $\mu$ is ordinary length. Constants in order bounds may depend on the pair and $\delta$. For a large integer $t$ set
+\[
+ D=2^{t^4},\quad N=2^{(t+1)^4-t^2},\quad k=t^4.
+\]
+Given a nonidentity $u$ with $|u|\le D$, put $S=\supp(u)$ and $R=\Fix(u)$. We shall construct a nonidentity $u'$ with
+\begin{equation}\label{step}
+ |u'|\le 2^{(t+1)^4},\qquad
+ \mu(\supp(u'))\le\mu(S)-1/(2t).
+\end{equation}
+All estimates are uniform in $u$ at this scale. Starting with a generator and iterating gives a contradiction by divergence of the harmonic series.
+
+\subsection{A partition with small boundary under \texorpdfstring{$u$}{u}}
+Color $I$ by $t^{16}$ consecutive equal intervals. For $x\in S$ take the multiset of colors of $u^j x$, $0\le j<t^6$. Replace a color $i$ of multiplicity $m$ by tokens $(i,1),\ldots,(i,m)$. Choose a uniform random total order on all possible tokens, shared by all points. Give $x$ the label of its first token. The token sets for $x$ and $ux$ differ by at most one deletion and one insertion. Their first tokens can differ only if the earliest token of the union lies in the symmetric difference. This has probability at most $2/t^6$. Choose one ordering with $\mu$-measure of disagreements on $S$ at most $2/t^6$ by averaging. Each label class has measure at most $t^6/t^{16}$ since its color occurs along the orbit segment. All classes are unions of cells of a partition of size at most $D$ times a fixed polynomial in $t$, by cutting at the boundaries of $S$ and pulling back the color intervals through $u^j$.
+
+For each positive abstract word $W$ of length $N$ fix a presentation with at most $CN$ cuts. Charge each cut in $S$ to its label, and average over the $2^N$ words. Discard labels with charge greater than $(4C/\delta)N$ times their mass. The remaining labels have total mass at least $3\delta/4$. Greedily group some of them into $k$ disjoint sets $E_i$ each of mass between $t^{-5}$ and $2t^{-5}$, possible for large $t$ since $2kt^{-5}=2/t$. Let $E$ be their union. Then
+\[
+ \mu(E)\ge 1/t,\qquad \mu(E\mathbin{\triangle}u^{-1}E)\le 2/t^6.
+\]
+The expected cut counts on $E_i$ and $E$ are respectively $O(N/t^5)$ and $O(N/t)$. The total size of the original common partition of the $E_i$ is $D\,\mathrm{poly}(t)=o(N/t^a)$ for any fixed $a$.
+
+\subsection{Cheap approximate preservation and one exact restriction}
+For each $i$ at least half the positive words $W$ simultaneously have $O(N/t^5)$ cuts in $E_i$ and $O(N/t)$ in $E$, by Markov's inequality with four times the respective upper bounds. Record $W$ on $E_i$ exactly. Its cells there are obtained from the fixed endpoints and the listed cuts, with $O(N/t^5)$ pieces. Each cut or shift belongs to a polynomial-size list in $N$ and costs $O(\log N)=O(t^4)$ bits. Thus the record costs $O(N/t)$ bits.
+
+For all $E_j$ record their images $W(E_j)$ only approximately. The total number of interval components across the images is $O(N/t)$, since each cut internal to the disjoint $E_j$ splits just one cell. Round each endpoint down to a grid of mesh $1/(Nt^{30})$, allowing empty rounded intervals. The symmetric difference summed over all labels is $O(t^{-31})$. Record the sorted endpoints with multiplicities and labels and a left/right bit. A sorted list of $m=O(N/t)$ endpoints from $Nt^{30}+1$ grid points costs
+\[
+ \log_2\binom{Nt^{30}+m}{m}=O((N/t)\log t)
+\]
+bits by the elementary binomial bound, padding the maximum size or recording the length. The labels cost $O((N/t)\log t)$ bits as well. Equal records determine equal rounded sets, since the signed endpoint counts determine each indicator. The two records together cost $o(N)$ bits.
+
+Consequently for each $i$ there are exponentially many words with identical records. Fix one $W_0$ from this class and take differences $h_i=W_0^{-1}W$. There are at least $2^{N-o(N)}$ distinct abstract choices for $h_i$, each of length at most $2N$. They fix $E_i$ pointwise and satisfy
+\[
+  \mu(h_i E_j\mathbin{\triangle}E_j)=O(t^{-31})\qquad(1\le j\le k)
+\]
+by preservation of Lebesgue length.
+
+\subsection{Combining the parts}
+Use a binary tree of commutators on the $k$ leaves, splitting as equally as possible. The resulting expression has $O(k^2)$ leaf occurrences, as each leaf has depth at most $\lceil\log_2 k\rceil$. Choose leaf values from their respective lists so that the result $h$ does not commute with $u$ in the abstract group. Indeed, the range at each node still has exponentially many words. Fixing a nontrivial value $v$ of the right child, any two values $w,w'$ of the left child giving the same commutator satisfy $(w')^{-1}w\in C(v)$. The range shrinks by a factor at most $O(k^2 N)$ by the cyclic coset bound on a ball containing all these words. Losing this factor at each of $O(\log k)$ levels leaves $2^{N-o(N)}$ choices, more than can commute with $u$.
+
+For $x\in E_i$ outside an exceptional set of measure $O(k^2t^{-31})$, every intermediate point in the leaf-by-leaf evaluation of $h$ remains in $E_i$, by measure preservation and the union bound on exits. There the $i$th leaf and its inverse act trivially. Replacing that leaf throughout by $1$ makes the tree identity since every node above it becomes trivial. Thus
+\[
+ \mu(E\cap\supp(h))=O(k^3t^{-31}),\qquad |h|=O(k^2N).
+\]
+
+\subsection{Localization and final estimate}
+For any $v$ not commuting abstractly with $u$, put $L=R\cap\supp(v)$ and $\ell=\mu(L)$. Given $K\ge2$, some $1\le b<K$ satisfies
+\[
+  \mu(L\cap v^bL)\ge\ell^2-1/(K-1).
+\]
+Indeed integrate the square of the sum of the indicators of $v^jL$, $0\le j<K$, lower bound by the square of the integral and remove the diagonal. Replace $v$ by
+\[
+ v'=[u,v^b]=u v^b u^{-1}v^{-b}.
+\]
+Its moved mass on $R$ is at most $\ell-\ell^2+1/(K-1)$, since it fixes $R$ outside $L$ and fixes $L\cap v^b L$. It still does not commute abstractly with $u$. Otherwise $v^b u^{-1}v^{-b}$ would commute with $u$, so $v^b$ would stabilize the axis of $u$ and $v$ would have the same axis. Moreover $v'$ fixes any $x$ for which $v$ fixes $x$ and $u^{-1}x$, regardless of $b$.
+
+Starting at $h$, use $K=1000t^2$ and at most $32t$ steps, stopping when the moved mass on $R$ is at most $1/(4t)$. Until stopping it drops by at least $\ell^2/2$ each step, so its reciprocal increases by at least $1/2$ whenever the new mass is nonzero. Thus the stopping time exists. The final word $u'$ fixes every $x\in E$ for which all $u^{-j}x$, $0\le j\le 32t$, lie in $E$ and are fixed by $h$, by induction on the steps. The loss is at most
+\[
+ 32t\,\mu(E\mathbin{\triangle} uE)+(32t+1)\mu(E\cap\supp(h))=o(1/t).
+\]
+Since $E\subseteq S$ has mass at least $1/t$ and $u'$ moves at most $1/(4t)$ on $R$, this proves the support bound of \eqref{step}. Each step costs $|v'|\le2|u|+2K|v|$. Therefore
+\[
+ |u'|\le N\exp(O(t\log t))\le2^{(t+1)^4}.
+\]
+This proves \eqref{step} and completes the argument for Theorem~\ref{main}.
+
+\section*{Status and provenance}
+AI-generated discovery draft. The random commutator argument develops a method of S. Gouëzel, \emph{Almost Every Pair of Interval Exchange Transformations Does Not Generate a Free Group}, arXiv:2610.29993v1. The AI-assisted audit examined this argument separately from the Lean proof of the same conclusion. The formal statement uses a pair indexed by the two Booleans, evaluated by the universal homomorphism of the free group. Its injectivity is equivalent to trivial kernel, and the image would be the required subgroup. Conversely any embedding would supply such a pair.
+\end{document}
